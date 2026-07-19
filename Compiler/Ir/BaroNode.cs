@@ -19,3 +19,5 @@ public record BaroSourceSection(
     int EndOffset,
     string Module
 );
+
+public record BaroIdentifier(string Name, BaroSourceSection SourceSection) : BaroNode, IBaroNode;

@@ -2,7 +2,7 @@ namespace Compiler.Ir;
 
 public interface IBaroExpression : IBaroNode;
 
-public record BaroMacroCall(BaroIdentifier Name, List<BaroMacroCallArgument> Settings, List<BaroMacroCallArgument> Arguments)
+public record BaroCall(BaroIdentifier Name, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
     : BaroNode, IBaroExpression;
 
 public record BaroStringLiteral(string Value) : BaroNode, IBaroExpression;
@@ -11,7 +11,7 @@ public record BaroIntegerLiteral(long Value) : BaroNode, IBaroExpression;
 
 public record BaroFloatLiteral(double Value) : BaroNode, IBaroExpression;
 
-public record BaroMacroCallArgument(BaroIdentifier? Name, IBaroExpression Expression) : BaroNode;
+public record BaroCallArgument(BaroIdentifier? Name, IBaroExpression Expression) : BaroNode;
 
 public record BaroPinAccess(IBaroExpression Component, BaroIdentifier PinName) : BaroNode, IBaroExpression;
 
