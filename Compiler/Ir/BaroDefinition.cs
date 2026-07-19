@@ -1,11 +1,17 @@
 namespace Compiler.Ir;
 
-public interface IBaroDefinition;
+public interface IBaroDefinition : IBaroNode;
 
-public record BaroMacroDefinition(Visibility Visibility, string Name, List<String> Parameters, BaroBlock Body) : IBaroDefinition;
+public record BaroMacroDefinition(Visibility Visibility, string Name, List<string> Parameters, BaroBlock Body)
+    : BaroNode, IBaroDefinition;
 
-public enum Visibility { Public, Private }
+public enum Visibility
+{
+    Public,
+    Private
+}
 
-public record BaroBlock(List<IBaroStatement> Statements);
+public record BaroBlock(List<IBaroStatement> Statements) : BaroNode;
 
-public record BaroConstDefinition(Visibility Visibility, string Name, IBaroExpression Value) : IBaroDefinition;
+public record BaroConstDefinition(Visibility Visibility, string Name, IBaroExpression Value)
+    : BaroNode, IBaroDefinition;
