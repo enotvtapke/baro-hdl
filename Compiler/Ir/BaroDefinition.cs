@@ -8,4 +8,4 @@ public enum Visibility { Public, Private }
 
 public record BaroBlock(List<IBaroStatement> Statements);
 
-public record BaroConstDefinition(Visibility Visibility, string Name, IBaroConstExpression Value) : IBaroDefinition;
+public record BaroConstDefinition(Visibility Visibility, string Name, IBaroExpression Value) : IBaroDefinition;

@@ -2,28 +2,22 @@ namespace Compiler.Ir;
 
 public interface IBaroExpression;
 
-public record BaroMacroCall(string Name, List<BaroMacroCallSetting> Settings, List<BaroMacroCallArgument> Arguments)
+public record BaroMacroCall(string Name, List<BaroMacroCallArgument> Settings, List<BaroMacroCallArgument> Arguments)
     : IBaroExpression;
 
-public interface IBaroConstExpression : IBaroExpression;
+public record BaroStringLiteral(string Value) : IBaroExpression;
 
-public record BaroStringExpression(string Value) : IBaroConstExpression;
+public record BaroIntegerLiteral(long Value) : IBaroExpression;
 
-public record BaroIntegerExpression(long Value) : IBaroConstExpression;
-
-public record BaroFloatExpression(double Value) : IBaroConstExpression;
-
-public record BaroConstReference(string Name) : IBaroConstExpression;
+public record BaroFloatLiteral(double Value) : IBaroExpression;
 
 public record BaroMacroCallArgument(string? Name, IBaroExpression Expression);
-
-public record BaroMacroCallSetting(string? Name, IBaroConstExpression Expression);
 
 public record BaroPinAccess(IBaroExpression Component, string PinName) : IBaroExpression;
 
 public record BaroWireMerge(List<IBaroExpression> Wires) : IBaroExpression;
 
-public record BaroVarReference(string Name) : IBaroExpression;
+public record BaroReference(string Name) : IBaroExpression;
 
 public enum BinaryOp
 {
@@ -36,7 +30,12 @@ public enum BinaryOp
     Or,
     Xor,
     Greater,
-    Equals,
+    GreaterEqual,
+    Less,
+    LessEqual,
+    Equal,
+    NotEqual,
+    
 }
 
 public enum UnaryOp
