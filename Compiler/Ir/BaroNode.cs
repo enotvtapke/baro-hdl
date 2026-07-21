@@ -20,4 +20,4 @@ public record BaroSourceSection(
     string Module
 );
 
-public record BaroIdentifier(string Name, BaroSourceSection SourceSection) : BaroNode, IBaroNode;
+public record BaroIdentifier(string Name) : BaroNode, IBaroNode;

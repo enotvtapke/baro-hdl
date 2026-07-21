@@ -1,40 +1,57 @@
 grammar Baro;
 
-baroModule : (baroImport NEWLINE)* (const NEWLINE | macro NEWLINE)* (inputDeclStmt NEWLINE)* (varDefStmt NEWLINE)* EOF;
+@lexer::members {
+    int _depth = 0;
+}
 
-baroImport : IMPORT path=STRING (AS alias=IDENT)?;
+baroModule
+    : sep? (topLevel (sep topLevel)*)? sep? EOF
+    ;
 
-const : PUB? CONST IDENT '=' expr ;
+topLevel
+    : baroImport # ImportTopLevel
+    | const# ConstTopLevel
+    | macro# MacroTopLevel
+    | inputDecl# InputTopLevel
+    | varDefStmt# VarDefTopLevel
+    ;
 
-macro : PUB? MACRO IDENT '(' (macroParam (',' macroParam)*)? ')' block;
+baroImport : IMPORT path=STRING (AS alias=IDENT)? ;
 
-macroParam : IDENT ('=' expr)? ;
-macroArg : ((IDENT | IDENT) '=')? expr ;
-macroConstArg : (IDENT '=')? expr ;
+const : PUB? CONST IDENT '=' NEWLINE* expr ;
 
-block : '{' (varDefStmt NEWLINE)* '}' ;
+macro : PUB? MACRO IDENT '(' (macroParam (',' macroParam)*)? ')' macroBody ;
+
+inputDecl : INPUT IDENT ;
+
+macroParam : IDENT ('=' NEWLINE* expr)? ;
+
+macroBody : '{' sep? (varDefStmt (sep varDefStmt)*)? sep? '}' ;
+
+macroCallArg : (IDENT '=')? expr ;
+
+macroCallConstArg : (IDENT '=')? expr ;
 
 expr :
-    primary                                        # PrimaryExpr
-    | macroCall                                    # CallExpr
-    | '(' expr ')'                                 # ParenExpr
-    | IDENT '.' IDENT                            # WireAccessExpr
-    | IDENT '.' IDENT                            # ModuleAccessExpr
-    | expr op=('*' | '/' | '%') expr               # MulDivModExpr
-    | expr op=('+' | '-') expr                     # AddSubExpr
-    | expr op=('==' | '!=' | '<=' | '<' | '>=' | '>') expr # CompExpr
-    | expr op='&&' expr                            # AndExpr
-    | expr op='^^' expr                            # XorExpr
-    | expr op='||' expr                            # OrExpr
+    primary                                                          # PrimaryExpr
+    | macroCall                                                      # CallExpr
+    | '(' expr ')'                                                   # ParenExpr
+    | expr NEWLINE* '.' IDENT                                        # DotExpr
+    | expr op=('*' | '/' | '%')            NEWLINE* expr             # MulDivModExpr
+    | expr op=('+' | '-')                  NEWLINE* expr             # AddSubExpr
+    | expr op=('==' | '!=' | '<=' | '<' | '>=' | '>') NEWLINE* expr  # CompExpr
+    | expr op='&&'                         NEWLINE* expr             # AndExpr
+    | expr op='^^'                         NEWLINE* expr             # XorExpr
+    | expr op='||'                         NEWLINE* expr             # OrExpr
     ;
-    
-macroCall : IDENT ('[' (macroConstArg (',' macroConstArg)*)? ']')? '(' (macroArg (',' macroArg)*)? ')' ;
 
-primary : STRING | DECIMAL | IDENT | IDENT ;
+macroCall : IDENT ('[' (macroCallConstArg (',' macroCallConstArg)*)? ']')? '(' (macroCallArg (',' macroCallArg)*)? ')' ;
 
-varDefStmt : OUTPUT? IDENT '=' expr ;
+primary : STRING | DECIMAL | IDENT ;
 
-inputDeclStmt : INPUT IDENT;
+varDefStmt : OUTPUT? IDENT '=' NEWLINE* expr ;
+
+sep : NEWLINE+ ;
 
 MACRO: 'macro';
 IMPORT: 'import';
@@ -44,12 +61,15 @@ INPUT: 'input';
 OUTPUT: 'output';
 PUB: 'pub';
 
-NEWLINE : ';' ; 
-LINE_COMMENT : '//' (~[\r\n])* -> skip;
-WS : [ \n\r\t]+ -> skip;
+LPAREN : '(' { _depth++; } ;
+RPAREN : ')' { _depth--; } ;
+LBRACK : '[' { _depth++; } ;
+RBRACK : ']' { _depth--; } ;
+
+NEWLINE : ( [ \t]* ('\r'? '\n') )+ { if (_depth > 0) Skip(); } ;
+LINE_COMMENT : '//' ~[\r\n]* -> skip ;
+WS : [ \t]+ -> skip ;
 
 IDENT: [A-Za-z_][a-zA-Z_0-9]* ;
-//UIDENT: [A-Z][a-zA-Z_0-9]* ;
-//LIDENT: [a-z][a-zA-Z_0-9]* ;
 DECIMAL: [0-9]+ ;
-STRING: '"'(~["])*'"';
+STRING: '"' (~["])* '"' ;
