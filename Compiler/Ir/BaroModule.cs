@@ -6,4 +6,4 @@ public record BaroModule(
     List<IBaroTopLevelStatement> TopLevelStatements
 ) : BaroNode;
 
-public record BaroImport(string Path, string? Alias) : BaroNode;
+public record BaroImport(string Path, string? Alias = null) : BaroNode;
