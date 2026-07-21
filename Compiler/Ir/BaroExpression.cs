@@ -11,6 +11,8 @@ public record BaroIntegerLiteral(long Value) : BaroNode, IBaroExpression;
 
 public record BaroFloatLiteral(double Value) : BaroNode, IBaroExpression;
 
+public record BaroNotConnectedLiteral : BaroNode, IBaroExpression;
+
 public record BaroCallArgument(IBaroExpression Expression, BaroIdentifier? Name = null) : BaroNode;
 
 public record BaroPinAccess(IBaroExpression Component, BaroIdentifier PinName) : BaroNode, IBaroExpression;
