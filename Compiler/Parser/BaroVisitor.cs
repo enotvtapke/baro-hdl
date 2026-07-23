@@ -1,19 +1,15 @@
 using Antlr4.Runtime;
+using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser.Generated;
 
 namespace Compiler.Parser;
 
-
-public class BaroVisitor : BaroBaseVisitor<Ir.BaroNode>
+public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, string module = "") : BaroBaseVisitor<BaroNode>
 {
-    private readonly string _module;
+    private readonly string _module = module;
+    private readonly DiagnosticsContainer _diagnosticsContainer = diagnosticsContainer;
 
-    public BaroVisitor(string module = "")
-    {
-        _module = module;
-    }
-    
     private enum Phase
     {
         Imports,
@@ -28,7 +24,7 @@ public class BaroVisitor : BaroBaseVisitor<Ir.BaroNode>
         var definitions = new List<IBaroDefinition>();
         var inputs = new List<BaroInputDeclaration>();
         var statements = new List<BaroDefineVarStatement>();
-        
+
         var maxPhase = Phase.Imports;
         foreach (var topLevel in context.topLevel())
         {
@@ -59,14 +55,12 @@ public class BaroVisitor : BaroBaseVisitor<Ir.BaroNode>
 
             if (phase < maxPhase)
             {
-                // TODO: replace with a proper collected diagnostic once the
-                // diagnostics pipeline exists; throwing halts on the first error.
-                var at = node.SourceSection;
-                throw new InvalidOperationException(
-                    $"{_module}:{at.StartLine}:{at.StartCol}: {phase} appears out of order — " +
-                    "imports must come first, then declarations, then input parameters and then the main body.");
+                _diagnosticsContainer.Error(
+                    node.SourceSection,
+                    "Imports must come first, then declarations, then input parameters and then the main body."
+                );
             }
-            
+
             maxPhase = phase > maxPhase ? phase : maxPhase;
         }
 
@@ -88,19 +82,19 @@ public class BaroVisitor : BaroBaseVisitor<Ir.BaroNode>
 
     public override BaroNode VisitVarDefTopLevel(BaroParser.VarDefTopLevelContext context)
         => Visit(context.varDefStmt());
-    
-    private BaroSourceSection Section(ParserRuleContext context)
+
+    private SourceSection Section(ParserRuleContext context)
     {
         var start = context.Start;
         var stop = context.Stop ?? start;
-        return new BaroSourceSection(
+        return new SourceSection(
             StartLine: start.Line,
             StartCol: start.Column,
             StartOffset: start.StartIndex,
             EndLine: stop.Line,
             EndCol: stop.Column,
             EndOffset: stop.StopIndex,
-            Module: _module
+            SourceFile: new SourceFile(...)
         );
     }
 
@@ -208,7 +202,7 @@ public class BaroVisitor : BaroBaseVisitor<Ir.BaroNode>
     {
         return base.VisitVarDefStmt(context);
     }
-    
+
     public override BaroNode VisitSep(BaroParser.SepContext context)
     {
         return base.VisitSep(context);
