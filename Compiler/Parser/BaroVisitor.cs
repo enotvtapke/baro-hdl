@@ -1,13 +1,14 @@
 using Antlr4.Runtime;
+using Antlr4.Runtime.Tree;
 using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser.Generated;
 
 namespace Compiler.Parser;
 
-public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, string module = "") : BaroBaseVisitor<BaroNode>
+public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile sourceFile) : BaroBaseVisitor<BaroNode>
 {
-    private readonly string _module = module;
+    private readonly SourceFile _sourceFile = sourceFile;
     private readonly DiagnosticsContainer _diagnosticsContainer = diagnosticsContainer;
 
     private enum Phase
@@ -67,144 +68,186 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, string modul
         return new BaroModule(imports, definitions, inputs, statements) { SourceSection = Section(context) };
     }
 
-    // Each topLevel alternative just wraps one sub-rule — unwrap and delegate.
-    public override BaroNode VisitImportTopLevel(BaroParser.ImportTopLevelContext context)
-        => Visit(context.baroImport());
+    public override BaroNode VisitBaroImport(BaroParser.BaroImportContext context) =>
+        new BaroImport(Path: Unescape(context.path.Text), Alias: context.alias?.Text)
+            { SourceSection = Section(context) };
 
-    public override BaroNode VisitConstTopLevel(BaroParser.ConstTopLevelContext context)
-        => Visit(context.@const());
+    public override BaroNode VisitConst(BaroParser.ConstContext context) =>
+        new BaroConstDefinition(
+            Visibility: context.PUB() != null ? Visibility.Public : Visibility.Private,
+            Name: Ident(context.IDENT()),
+            Value: VisitExpr(context.expr())
+        )
+        {
+            SourceSection = Section(context)
+        };
 
-    public override BaroNode VisitMacroTopLevel(BaroParser.MacroTopLevelContext context)
-        => Visit(context.macro());
+    public override BaroNode VisitMacro(BaroParser.MacroContext context) =>
+        new BaroMacroDefinition(
+            Visibility: context.PUB() != null ? Visibility.Public : Visibility.Private,
+            Name: Ident(context.IDENT()),
+            Parameters: context.macroParam().Select(VisitMacroParam).ToList(),
+            Body: VisitMacroBody(context.macroBody())
+        )
+        {
+            SourceSection = Section(context)
+        };
 
-    public override BaroNode VisitInputTopLevel(BaroParser.InputTopLevelContext context)
-        => Visit(context.inputDecl());
+    public override BaroParameter VisitMacroParam(BaroParser.MacroParamContext context) =>
+        new(
+            Name: Ident(context.IDENT()),
+            DefaultValue: VisitExprOrNull(context.expr())
+        )
+        {
+            SourceSection = Section(context)
+        };
 
-    public override BaroNode VisitVarDefTopLevel(BaroParser.VarDefTopLevelContext context)
-        => Visit(context.varDefStmt());
+    public override BaroBlock VisitMacroBody(BaroParser.MacroBodyContext context) =>
+        new BaroBlock(context.defineVarStmt().Select(VisitDefineVarStmt).ToList())
+        {
+            SourceSection = Section(context)
+        };
 
-    private SourceSection Section(ParserRuleContext context)
+    public override BaroNode VisitInputDecl(BaroParser.InputDeclContext context) =>
+        new BaroInputDeclaration(Ident(context.IDENT()))
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroDefineVarStatement VisitDefineVarStmt(BaroParser.DefineVarStmtContext context) =>
+        new BaroDefineVarStatement(
+            context.OUTPUT() != null,
+            Name: Ident(context.IDENT()),
+            Value: VisitExpr(context.expr())
+        )
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroNode VisitStringLiteralExpr(BaroParser.StringLiteralExprContext context) =>
+        new BaroStringLiteral(Unescape(context.STRING().GetText()))
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroNode VisitIntLiteralExpr(BaroParser.IntLiteralExprContext context) =>
+        new BaroIntLiteral(long.Parse(context.DECIMAL().GetText()))
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroNode VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
+        new BaroReference(Ident(context.IDENT()))
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroNode VisitCallExpr(BaroParser.CallExprContext context) =>
+        VisitMacroCall(context.macroCall());
+
+    public override BaroNode VisitParenExpr(BaroParser.ParenExprContext context) =>
+        Visit(context.expr());
+
+    public override BaroNode VisitDotExpr(BaroParser.DotExprContext context) =>
+        new BaroPinAccess(VisitExpr(context.expr()), Ident(context.IDENT()))
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroNode VisitMulDivModExpr(BaroParser.MulDivModExprContext context) =>
+        BinOp(context.op, context.l, context.r, context);
+
+    public override BaroNode VisitAddSubExpr(BaroParser.AddSubExprContext context) =>
+        BinOp(context.op, context.l, context.r, context);
+
+    public override BaroNode VisitCompExpr(BaroParser.CompExprContext context) =>
+        BinOp(context.op, context.l, context.r, context);
+
+    public override BaroNode VisitAndExpr(BaroParser.AndExprContext context) =>
+        BinOp(context.op, context.l, context.r, context);
+
+    public override BaroNode VisitXorExpr(BaroParser.XorExprContext context) =>
+        BinOp(context.op, context.l, context.r, context);
+
+    public override BaroNode VisitOrExpr(BaroParser.OrExprContext context) =>
+        BinOp(context.op, context.l, context.r, context);
+
+    public override BaroCall VisitMacroCall(BaroParser.MacroCallContext context) =>
+        new BaroCall(
+            Name: Ident(context.IDENT()),
+            Settings: context.macroCallArg().Select(VisitMacroCallArg).ToList(),
+            Arguments: context.macroCallArg().Select(VisitMacroCallArg).ToList()
+        )
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroCallArgument VisitMacroCallArg(BaroParser.MacroCallArgContext context)
     {
-        var start = context.Start;
-        var stop = context.Stop ?? start;
-        return new SourceSection(
+        return new BaroCallArgument(
+            VisitExpr(context.expr()),
+            context.IDENT() == null ? null : Ident(context.IDENT())
+        )
+        {
+            SourceSection = Section(context)
+        };
+    }
+
+    private IBaroExpression VisitExpr(BaroParser.ExprContext context) =>
+        (IBaroExpression)Visit(context);
+
+    private IBaroExpression? VisitExprOrNull(BaroParser.ExprContext? context) =>
+        context is null ? null : VisitExpr(context);
+
+    private BaroBinaryOp BinOp(IToken op, BaroParser.ExprContext left, BaroParser.ExprContext right,
+        ParserRuleContext context) =>
+        new BaroBinaryOp(ToBinaryOp(op.Text), VisitExpr(left), VisitExpr(right))
+        {
+            SourceSection = Section(context)
+        };
+
+    private SourceSection Section(ParserRuleContext context) =>
+        Section(context.Start, context.Stop ?? context.Start);
+
+    private SourceSection Section(ITerminalNode node) =>
+        Section(node.Symbol, node.Symbol);
+
+    private SourceSection Section(IToken start, IToken stop) =>
+        new SourceSection(
             StartLine: start.Line,
             StartCol: start.Column,
             StartOffset: start.StartIndex,
-            EndLine: stop.Line,
-            EndCol: stop.Column,
             EndOffset: stop.StopIndex,
-            SourceFile: new SourceFile(...)
+            SourceFile: _sourceFile
         );
+
+    private BaroIdentifier Ident(ITerminalNode node) =>
+        new(node.GetText()) { SourceSection = Section(node) };
+
+    private static string Unescape(string s)
+    {
+        return s[1..^1];
     }
 
-    public override BaroNode VisitBaroImport(BaroParser.BaroImportContext context)
+    private static BinaryOp ToBinaryOp(string op)
     {
-        return base.VisitBaroImport(context);
-    }
-
-    public override BaroNode VisitConst(BaroParser.ConstContext context)
-    {
-        return base.VisitConst(context);
-    }
-
-    public override BaroNode VisitMacro(BaroParser.MacroContext context)
-    {
-        return base.VisitMacro(context);
-    }
-
-    public override BaroNode VisitInputDecl(BaroParser.InputDeclContext context)
-    {
-        return base.VisitInputDecl(context);
-    }
-
-    public override BaroNode VisitMacroParam(BaroParser.MacroParamContext context)
-    {
-        return base.VisitMacroParam(context);
-    }
-
-    public override BaroNode VisitMacroBody(BaroParser.MacroBodyContext context)
-    {
-        return base.VisitMacroBody(context);
-    }
-
-    public override BaroNode VisitMacroCallArg(BaroParser.MacroCallArgContext context)
-    {
-        return base.VisitMacroCallArg(context);
-    }
-
-    public override BaroNode VisitMacroCallConstArg(BaroParser.MacroCallConstArgContext context)
-    {
-        return base.VisitMacroCallConstArg(context);
-    }
-
-    public override BaroNode VisitAndExpr(BaroParser.AndExprContext context)
-    {
-        return base.VisitAndExpr(context);
-    }
-
-    public override BaroNode VisitMulDivModExpr(BaroParser.MulDivModExprContext context)
-    {
-        return base.VisitMulDivModExpr(context);
-    }
-
-    public override BaroNode VisitXorExpr(BaroParser.XorExprContext context)
-    {
-        return base.VisitXorExpr(context);
-    }
-
-    public override BaroNode VisitPrimaryExpr(BaroParser.PrimaryExprContext context)
-    {
-        return base.VisitPrimaryExpr(context);
-    }
-
-    public override BaroNode VisitCallExpr(BaroParser.CallExprContext context)
-    {
-        return base.VisitCallExpr(context);
-    }
-
-    public override BaroNode VisitCompExpr(BaroParser.CompExprContext context)
-    {
-        return base.VisitCompExpr(context);
-    }
-
-    public override BaroNode VisitDotExpr(BaroParser.DotExprContext context)
-    {
-        return base.VisitDotExpr(context);
-    }
-
-    public override BaroNode VisitParenExpr(BaroParser.ParenExprContext context)
-    {
-        return base.VisitParenExpr(context);
-    }
-
-    public override BaroNode VisitAddSubExpr(BaroParser.AddSubExprContext context)
-    {
-        return base.VisitAddSubExpr(context);
-    }
-
-    public override BaroNode VisitOrExpr(BaroParser.OrExprContext context)
-    {
-        return base.VisitOrExpr(context);
-    }
-
-    public override BaroNode VisitMacroCall(BaroParser.MacroCallContext context)
-    {
-        return base.VisitMacroCall(context);
-    }
-
-    public override BaroNode VisitPrimary(BaroParser.PrimaryContext context)
-    {
-        return base.VisitPrimary(context);
-    }
-
-    public override BaroNode VisitVarDefStmt(BaroParser.VarDefStmtContext context)
-    {
-        return base.VisitVarDefStmt(context);
-    }
-
-    public override BaroNode VisitSep(BaroParser.SepContext context)
-    {
-        return base.VisitSep(context);
+        return op switch
+        {
+            "*" => BinaryOp.Mul,
+            "/" => BinaryOp.Div,
+            "%" => BinaryOp.Mod,
+            "+" => BinaryOp.Add,
+            "-" => BinaryOp.Sub,
+            "==" => BinaryOp.Equal,
+            "!=" => BinaryOp.NotEqual,
+            "<" => BinaryOp.Less,
+            "<=" => BinaryOp.LessEqual,
+            ">" => BinaryOp.Greater,
+            ">=" => BinaryOp.GreaterEqual,
+            "&&" => BinaryOp.And,
+            "^^" => BinaryOp.Xor,
+            "||" => BinaryOp.Or,
+            _ => throw new InvalidOperationException($"Binary operation '{op}' is unknown")
+        };
     }
 }

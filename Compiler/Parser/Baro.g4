@@ -9,11 +9,11 @@ baroModule
     ;
 
 topLevel
-    : baroImport # ImportTopLevel
-    | const# ConstTopLevel
-    | macro# MacroTopLevel
-    | inputDecl# InputTopLevel
-    | varDefStmt# VarDefTopLevel
+    : baroImport
+    | const
+    | macro
+    | inputDecl
+    | defineVarStmt
     ;
 
 baroImport : IMPORT path=STRING (AS alias=IDENT)? ;
@@ -22,34 +22,32 @@ const : PUB? CONST IDENT '=' NEWLINE* expr ;
 
 macro : PUB? MACRO IDENT '(' (macroParam (',' macroParam)*)? ')' macroBody ;
 
-inputDecl : INPUT IDENT ;
-
 macroParam : IDENT ('=' NEWLINE* expr)? ;
 
-macroBody : '{' sep? (varDefStmt (sep varDefStmt)*)? sep? '}' ;
+macroBody : '{' sep? (defineVarStmt (sep defineVarStmt)*)? sep? '}' ;
 
-macroCallArg : (IDENT '=')? expr ;
+inputDecl : INPUT IDENT ;
 
-macroCallConstArg : (IDENT '=')? expr ;
+defineVarStmt : OUTPUT? IDENT '=' NEWLINE* expr ;
 
 expr :
-    primary                                                          # PrimaryExpr
-    | macroCall                                                      # CallExpr
-    | '(' expr ')'                                                   # ParenExpr
-    | expr NEWLINE* '.' IDENT                                        # DotExpr
-    | expr op=('*' | '/' | '%')            NEWLINE* expr             # MulDivModExpr
-    | expr op=('+' | '-')                  NEWLINE* expr             # AddSubExpr
-    | expr op=('==' | '!=' | '<=' | '<' | '>=' | '>') NEWLINE* expr  # CompExpr
-    | expr op='&&'                         NEWLINE* expr             # AndExpr
-    | expr op='^^'                         NEWLINE* expr             # XorExpr
-    | expr op='||'                         NEWLINE* expr             # OrExpr
+    STRING                                                              # StringLiteralExpr
+    | DECIMAL                                                           # IntLiteralExpr
+    | IDENT                                                             # ReferenceExpr
+    | macroCall                                                         # CallExpr
+    | '(' expr ')'                                                      # ParenExpr
+    | expr NEWLINE* '.' IDENT                                           # DotExpr
+    | l=expr op=('*' | '/' | '%')            NEWLINE* r=expr            # MulDivModExpr
+    | l=expr op=('+' | '-')                  NEWLINE* r=expr            # AddSubExpr
+    | l=expr op=('==' | '!=' | '<=' | '<' | '>=' | '>') NEWLINE* r=expr # CompExpr
+    | l=expr op='&&'                         NEWLINE* r=expr            # AndExpr
+    | l=expr op='^^'                         NEWLINE* r=expr            # XorExpr
+    | l=expr op='||'                         NEWLINE* r=expr            # OrExpr
     ;
 
-macroCall : IDENT ('[' (macroCallConstArg (',' macroCallConstArg)*)? ']')? '(' (macroCallArg (',' macroCallArg)*)? ')' ;
+macroCall : IDENT ('[' (macroCallArg (',' macroCallArg)*)? ']')? '(' (macroCallArg (',' macroCallArg)*)? ')' ;
 
-primary : STRING | DECIMAL | IDENT ;
-
-varDefStmt : OUTPUT? IDENT '=' NEWLINE* expr ;
+macroCallArg : (IDENT '=')? expr ;
 
 sep : NEWLINE+ ;
 

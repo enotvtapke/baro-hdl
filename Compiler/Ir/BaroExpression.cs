@@ -7,7 +7,7 @@ public record BaroCall(BaroIdentifier Name, List<BaroCallArgument> Settings, Lis
 
 public record BaroStringLiteral(string Value) : BaroNode, IBaroExpression;
 
-public record BaroIntegerLiteral(long Value) : BaroNode, IBaroExpression;
+public record BaroIntLiteral(long Value) : BaroNode, IBaroExpression;
 
 public record BaroFloatLiteral(double Value) : BaroNode, IBaroExpression;
 

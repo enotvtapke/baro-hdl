@@ -4,8 +4,6 @@ public record SourceSection(
     int StartLine,
     int StartCol,
     int StartOffset,
-    int EndLine,
-    int EndCol,
     int EndOffset,
     SourceFile SourceFile
 );
