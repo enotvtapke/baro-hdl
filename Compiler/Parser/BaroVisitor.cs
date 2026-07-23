@@ -74,7 +74,7 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile s
 
     public override BaroNode VisitConst(BaroParser.ConstContext context) =>
         new BaroConstDefinition(
-            Visibility: context.PUB() != null ? Visibility.Public : Visibility.Private,
+            Visibility: context.PUB() is not null ? Visibility.Public : Visibility.Private,
             Name: Ident(context.IDENT()),
             Value: VisitExpr(context.expr())
         )
@@ -84,7 +84,7 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile s
 
     public override BaroNode VisitMacro(BaroParser.MacroContext context) =>
         new BaroMacroDefinition(
-            Visibility: context.PUB() != null ? Visibility.Public : Visibility.Private,
+            Visibility: context.PUB() is not null ? Visibility.Public : Visibility.Private,
             Name: Ident(context.IDENT()),
             Parameters: context.macroParam().Select(VisitMacroParam).ToList(),
             Body: VisitMacroBody(context.macroBody())
@@ -116,7 +116,7 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile s
 
     public override BaroDefineVarStatement VisitDefineVarStmt(BaroParser.DefineVarStmtContext context) =>
         new BaroDefineVarStatement(
-            context.OUTPUT() != null,
+            context.OUTPUT() is not null,
             Name: Ident(context.IDENT()),
             Value: VisitExpr(context.expr())
         )
@@ -186,7 +186,7 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile s
     {
         return new BaroCallArgument(
             VisitExpr(context.expr()),
-            context.IDENT() == null ? null : Ident(context.IDENT())
+            context.IDENT() is null ? null : Ident(context.IDENT())
         )
         {
             SourceSection = Section(context)
