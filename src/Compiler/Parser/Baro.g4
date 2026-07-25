@@ -45,7 +45,7 @@ expr :
     | l=expr op='||'                         NEWLINE* r=expr            # OrExpr
     ;
 
-macroCall : IDENT ('[' (macroCallArg (',' macroCallArg)*)? ']')? '(' (macroCallArg (',' macroCallArg)*)? ')' ;
+macroCall : IDENT ('[' (settings+=macroCallArg (',' settings+=macroCallArg)*)? ']')? '(' (args+=macroCallArg (',' args+=macroCallArg)*)? ')' ;
 
 macroCallArg : (IDENT '=')? expr ;
 

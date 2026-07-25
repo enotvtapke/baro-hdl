@@ -175,8 +175,8 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile s
     public override BaroCall VisitMacroCall(BaroParser.MacroCallContext context) =>
         new BaroCall(
             Name: Ident(context.IDENT()),
-            Settings: context.macroCallArg().Select(VisitMacroCallArg).ToList(),
-            Arguments: context.macroCallArg().Select(VisitMacroCallArg).ToList()
+            Settings: context._settings.Select(VisitMacroCallArg).ToList(),
+            Arguments: context._args.Select(VisitMacroCallArg).ToList()
         )
         {
             SourceSection = Section(context)
