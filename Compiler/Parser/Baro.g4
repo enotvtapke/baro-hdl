@@ -70,4 +70,5 @@ WS : [ \t]+ -> skip ;
 
 IDENT: [A-Za-z_][a-zA-Z_0-9]* ;
 DECIMAL: [0-9]+ ;
+// TODO add escaping
 STRING: '"' (~["])* '"' ;
