@@ -19,7 +19,7 @@ public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile s
         MainBody
     }
 
-    public override BaroNode VisitBaroModule(BaroParser.BaroModuleContext context)
+    public override BaroModule VisitBaroModule(BaroParser.BaroModuleContext context)
     {
         var imports = new List<BaroImport>();
         var definitions = new List<IBaroDefinition>();
