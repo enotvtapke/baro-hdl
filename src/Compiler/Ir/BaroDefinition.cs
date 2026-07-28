@@ -2,8 +2,13 @@ namespace Compiler.Ir;
 
 public interface IBaroDefinition : IBaroNode;
 
-public record BaroMacroDefinition(Visibility Visibility, BaroIdentifier Name, List<BaroParameter> Parameters, BaroBlock Body)
-    : BaroNode, IBaroDefinition;
+public record BaroMacroDefinition(
+    Visibility Visibility,
+    BaroIdentifier Name,
+    List<BaroParameter> Settings,
+    List<BaroParameter> Parameters,
+    BaroBlock Body
+) : BaroNode, IBaroDefinition;
 
 public record BaroParameter(BaroIdentifier Name, IBaroExpression? DefaultValue = null)
     : BaroNode;

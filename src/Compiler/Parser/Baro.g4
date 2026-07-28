@@ -20,7 +20,9 @@ baroImport : IMPORT path=STRING (AS alias=IDENT)? ;
 
 const : PUB? CONST IDENT '=' NEWLINE* expr ;
 
-macro : PUB? MACRO IDENT '(' (macroParam (',' macroParam)*)? ')' macroBody ;
+macro : PUB? MACRO IDENT 
+    ('[' (settings+=macroParam (',' settings+=macroParam)*)? ']')? 
+    '(' (params+=macroParam (',' params+=macroParam)*)? ')' macroBody ;
 
 macroParam : IDENT ('=' NEWLINE* expr)? ;
 
