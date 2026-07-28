@@ -7,19 +7,12 @@ using Xunit.Abstractions;
 
 namespace Compiler.UnitTests.Parser;
 
-public class BaroVisitorTest
+public class AstToIrTranslatorTest(ITestOutputHelper testOutputHelper)
 {
-    private readonly ITestOutputHelper _testOutputHelper;
-
-    public BaroVisitorTest(ITestOutputHelper testOutputHelper)
-    {
-        _testOutputHelper = testOutputHelper;
-    }
-
     [Fact]
     public void BaroVisitor_Test()
     {
-        _testOutputHelper.WriteLine(ParseFromTestData("Basic.trm").ToString());
+        testOutputHelper.WriteLine(ParseFromTestData("Basic.trm").ToString());
     }
 
     private BaroModule ParseFromTestData(string testDataPath)
@@ -48,6 +41,6 @@ public class BaroVisitorTest
             throw new InvalidOperationException($"Parsing failed: {parser.NumberOfSyntaxErrors} syntax error(s).");
         }
 
-        return new BaroVisitor(diagnostics, sourceFile).VisitBaroModule(tree);
+        return new AstToIrTranslator(diagnostics, sourceFile).VisitBaroModule(tree);
     }
 }

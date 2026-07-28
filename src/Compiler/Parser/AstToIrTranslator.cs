@@ -6,7 +6,7 @@ using Compiler.Parser.Generated;
 
 namespace Compiler.Parser;
 
-public class BaroVisitor(DiagnosticsContainer diagnosticsContainer, SourceFile sourceFile) : BaroBaseVisitor<BaroNode>
+public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, SourceFile sourceFile) : BaroBaseVisitor<BaroNode>
 {
     private readonly SourceFile _sourceFile = sourceFile;
     private readonly DiagnosticsContainer _diagnosticsContainer = diagnosticsContainer;
