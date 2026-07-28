@@ -35,7 +35,7 @@ defineVarStmt : OUTPUT? IDENT '=' NEWLINE* expr ;
 expr :
     STRING                                                              # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
-    | IDENT                                                             # ReferenceExpr
+    | reference                                                             # ReferenceExpr
     | macroCall                                                         # CallExpr
     | '(' expr ')'                                                      # ParenExpr
     | expr NEWLINE* '.' IDENT                                           # DotExpr
@@ -46,8 +46,10 @@ expr :
     | l=expr op='^^'                         NEWLINE* r=expr            # XorExpr
     | l=expr op='||'                         NEWLINE* r=expr            # OrExpr
     ;
+    
+reference : IDENT;
 
-macroCall : IDENT ('[' (settings+=macroCallArg (',' settings+=macroCallArg)*)? ']')? '(' (args+=macroCallArg (',' args+=macroCallArg)*)? ')' ;
+macroCall : reference ('[' (settings+=macroCallArg (',' settings+=macroCallArg)*)? ']')? '(' (args+=macroCallArg (',' args+=macroCallArg)*)? ')' ;
 
 macroCallArg : (IDENT '=')? expr ;
 

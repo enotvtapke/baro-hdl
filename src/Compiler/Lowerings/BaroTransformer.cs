@@ -95,7 +95,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
     {
         return node with
         {
-            Name = VisitAndCast(node.Name),
+            Callee = VisitAndCast(node.Callee),
             Settings = node.Settings.Select(VisitAndCast).ToList(),
             Arguments = node.Arguments.Select(VisitAndCast).ToList()
         };

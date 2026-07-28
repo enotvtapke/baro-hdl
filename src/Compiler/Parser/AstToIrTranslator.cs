@@ -137,11 +137,14 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
+    public override BaroReference VisitReference(BaroParser.ReferenceContext context) =>
         new BaroReference(Ident(context.IDENT()))
         {
             SourceSection = Section(context)
         };
+
+    public override BaroNode VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
+        VisitReference(context.reference());
 
     public override BaroNode VisitCallExpr(BaroParser.CallExprContext context) =>
         VisitMacroCall(context.macroCall());
@@ -175,7 +178,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
     public override BaroCall VisitMacroCall(BaroParser.MacroCallContext context) =>
         new BaroCall(
-            Name: Ident(context.IDENT()),
+            Callee: VisitReference(context.reference()),
             Settings: context._settings.Select(VisitMacroCallArg).ToList(),
             Arguments: context._args.Select(VisitMacroCallArg).ToList()
         )

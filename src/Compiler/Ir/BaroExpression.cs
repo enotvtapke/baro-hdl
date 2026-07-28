@@ -2,7 +2,7 @@ namespace Compiler.Ir;
 
 public interface IBaroExpression : IBaroNode;
 
-public record BaroCall(BaroIdentifier Name, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
+public record BaroCall(BaroReference Callee, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
     : BaroNode, IBaroExpression;
 
 public record BaroStringLiteral(string Value) : BaroNode, IBaroExpression;
