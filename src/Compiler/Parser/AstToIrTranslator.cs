@@ -6,11 +6,9 @@ using Compiler.Parser.Generated;
 
 namespace Compiler.Parser;
 
-public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, SourceFile sourceFile) : BaroBaseVisitor<BaroNode>
+public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, SourceFile sourceFile)
+    : BaroBaseVisitor<IBaroNode>
 {
-    private readonly SourceFile _sourceFile = sourceFile;
-    private readonly DiagnosticsContainer _diagnosticsContainer = diagnosticsContainer;
-
     private enum Phase
     {
         Imports,
@@ -56,7 +54,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
             if (phase < maxPhase)
             {
-                _diagnosticsContainer.Error(
+                diagnosticsContainer.Error(
                     node.SourceSection,
                     "Imports must come first, then declarations, then input parameters and then the main body."
                 );
@@ -68,12 +66,12 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         return new BaroModule(imports, definitions, inputs, statements) { SourceSection = Section(context) };
     }
 
-    public override BaroNode VisitBaroImport(BaroParser.BaroImportContext context) =>
-        new BaroImport(Path: Unescape(context.path.Text), Alias: context.alias?.Text)
+    public override BaroImport VisitBaroImport(BaroParser.BaroImportContext context) =>
+        new(Path: Unescape(context.path.Text), Alias: context.alias?.Text)
             { SourceSection = Section(context) };
 
-    public override BaroNode VisitConst(BaroParser.ConstContext context) =>
-        new BaroConstDefinition(
+    public override BaroConstDefinition VisitConst(BaroParser.ConstContext context) =>
+        new(
             Visibility: context.PUB() is not null ? Visibility.Public : Visibility.Private,
             Name: Ident(context.IDENT()),
             Value: VisitExpr(context.expr())
@@ -82,8 +80,8 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitMacro(BaroParser.MacroContext context) =>
-        new BaroMacroDefinition(
+    public override BaroMacroDefinition VisitMacro(BaroParser.MacroContext context) =>
+        new(
             Visibility: context.PUB() is not null ? Visibility.Public : Visibility.Private,
             Name: Ident(context.IDENT()),
             Parameters: context._settings.Select(VisitMacroParam).ToList(),
@@ -104,19 +102,19 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         };
 
     public override BaroBlock VisitMacroBody(BaroParser.MacroBodyContext context) =>
-        new BaroBlock(context.defineVarStmt().Select(VisitDefineVarStmt).ToList())
+        new(context.defineVarStmt().Select(VisitDefineVarStmt).ToList())
         {
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitInputDecl(BaroParser.InputDeclContext context) =>
-        new BaroInputDeclaration(Ident(context.IDENT()))
+    public override BaroInputDeclaration VisitInputDecl(BaroParser.InputDeclContext context) =>
+        new(Ident(context.IDENT()))
         {
             SourceSection = Section(context)
         };
 
     public override BaroDefineVarStatement VisitDefineVarStmt(BaroParser.DefineVarStmtContext context) =>
-        new BaroDefineVarStatement(
+        new(
             context.OUTPUT() is not null,
             Name: Ident(context.IDENT()),
             Value: VisitExpr(context.expr())
@@ -125,59 +123,59 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitStringLiteralExpr(BaroParser.StringLiteralExprContext context) =>
-        new BaroStringLiteral(Unescape(context.STRING().GetText()))
+    public override BaroStringLiteral VisitStringLiteralExpr(BaroParser.StringLiteralExprContext context) =>
+        new(Unescape(context.STRING().GetText()))
         {
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitIntLiteralExpr(BaroParser.IntLiteralExprContext context) =>
-        new BaroIntLiteral(long.Parse(context.DECIMAL().GetText()))
+    public override BaroIntLiteral VisitIntLiteralExpr(BaroParser.IntLiteralExprContext context) =>
+        new(long.Parse(context.DECIMAL().GetText()))
         {
             SourceSection = Section(context)
         };
 
     public override BaroReference VisitReference(BaroParser.ReferenceContext context) =>
-        new BaroReference(Ident(context.IDENT()))
+        new(Ident(context.IDENT()))
         {
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
+    public override BaroReference VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
         VisitReference(context.reference());
 
-    public override BaroNode VisitCallExpr(BaroParser.CallExprContext context) =>
+    public override BaroCall VisitCallExpr(BaroParser.CallExprContext context) =>
         VisitMacroCall(context.macroCall());
 
-    public override BaroNode VisitParenExpr(BaroParser.ParenExprContext context) =>
-        Visit(context.expr());
+    public override IBaroExpression VisitParenExpr(BaroParser.ParenExprContext context) =>
+        VisitExpr(context.expr());
 
-    public override BaroNode VisitDotExpr(BaroParser.DotExprContext context) =>
-        new BaroPinAccess(VisitExpr(context.expr()), Ident(context.IDENT()))
+    public override BaroPinAccess VisitDotExpr(BaroParser.DotExprContext context) =>
+        new(VisitExpr(context.expr()), Ident(context.IDENT()))
         {
             SourceSection = Section(context)
         };
 
-    public override BaroNode VisitMulDivModExpr(BaroParser.MulDivModExprContext context) =>
+    public override BaroBinaryOp VisitMulDivModExpr(BaroParser.MulDivModExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
 
-    public override BaroNode VisitAddSubExpr(BaroParser.AddSubExprContext context) =>
+    public override BaroBinaryOp VisitAddSubExpr(BaroParser.AddSubExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
 
-    public override BaroNode VisitCompExpr(BaroParser.CompExprContext context) =>
+    public override BaroBinaryOp VisitCompExpr(BaroParser.CompExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
 
-    public override BaroNode VisitAndExpr(BaroParser.AndExprContext context) =>
+    public override BaroBinaryOp VisitAndExpr(BaroParser.AndExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
 
-    public override BaroNode VisitXorExpr(BaroParser.XorExprContext context) =>
+    public override BaroBinaryOp VisitXorExpr(BaroParser.XorExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
 
-    public override BaroNode VisitOrExpr(BaroParser.OrExprContext context) =>
+    public override BaroBinaryOp VisitOrExpr(BaroParser.OrExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
 
     public override BaroCall VisitMacroCall(BaroParser.MacroCallContext context) =>
-        new BaroCall(
+        new(
             Callee: VisitReference(context.reference()),
             Settings: context._settings.Select(VisitMacroCallArg).ToList(),
             Arguments: context._args.Select(VisitMacroCallArg).ToList()
@@ -186,16 +184,14 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroCallArgument VisitMacroCallArg(BaroParser.MacroCallArgContext context)
-    {
-        return new BaroCallArgument(
+    public override BaroCallArgument VisitMacroCallArg(BaroParser.MacroCallArgContext context) =>
+        new(
             VisitExpr(context.expr()),
             context.IDENT() is null ? null : Ident(context.IDENT())
         )
         {
             SourceSection = Section(context)
         };
-    }
 
     private IBaroExpression VisitExpr(BaroParser.ExprContext context) =>
         (IBaroExpression)Visit(context);
@@ -203,9 +199,10 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     private IBaroExpression? VisitExprOrNull(BaroParser.ExprContext? context) =>
         context is null ? null : VisitExpr(context);
 
-    private BaroBinaryOp BinOp(IToken op, BaroParser.ExprContext left, BaroParser.ExprContext right,
-        ParserRuleContext context) =>
-        new BaroBinaryOp(ToBinaryOp(op.Text), VisitExpr(left), VisitExpr(right))
+    private BaroBinaryOp BinOp(
+        IToken op, BaroParser.ExprContext left, BaroParser.ExprContext right, ParserRuleContext context
+    ) =>
+        new(ToBinaryOp(op.Text), VisitExpr(left), VisitExpr(right))
         {
             SourceSection = Section(context)
         };
@@ -217,12 +214,12 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         Section(node.Symbol, node.Symbol);
 
     private SourceSection Section(IToken start, IToken stop) =>
-        new SourceSection(
+        new(
             StartLine: start.Line,
             StartCol: start.Column,
             StartOffset: start.StartIndex,
             EndOffset: stop.StopIndex,
-            SourceFile: _sourceFile
+            SourceFile: sourceFile
         );
 
     private BaroIdentifier Ident(ITerminalNode node) =>
@@ -233,9 +230,8 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         return s[1..^1];
     }
 
-    private static BinaryOp ToBinaryOp(string op)
-    {
-        return op switch
+    private static BinaryOp ToBinaryOp(string op) =>
+        op switch
         {
             "*" => BinaryOp.Mul,
             "/" => BinaryOp.Div,
@@ -253,5 +249,4 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             "||" => BinaryOp.Or,
             _ => throw new InvalidOperationException($"Binary operation '{op}' is unknown")
         };
-    }
 }
