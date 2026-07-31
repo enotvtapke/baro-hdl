@@ -21,7 +21,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
     protected TNode? VisitAndCastNullable<TNode>(TNode? node) where TNode : class, IBaroNode
         => node is null ? null : VisitAndCast(node);
 
-    public override BaroNode VisitBaroModule(BaroModule node)
+    public override BaroModule VisitBaroModule(BaroModule node)
     {
         return node with
         {
@@ -32,12 +32,12 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroImport(BaroImport node)
+    public override BaroImport VisitBaroImport(BaroImport node)
     {
         return node;
     }
 
-    public override BaroNode VisitBaroMacroDefinition(BaroMacroDefinition node)
+    public override BaroMacroDefinition VisitBaroMacroDefinition(BaroMacroDefinition node)
     {
         return node with
         {
@@ -48,7 +48,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroConstDefinition(BaroConstDefinition node)
+    public override BaroConstDefinition VisitBaroConstDefinition(BaroConstDefinition node)
     {
         return node with
         {
@@ -57,7 +57,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroParameter(BaroParameter node)
+    public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
         return node with
         {
@@ -66,7 +66,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroBlock(BaroBlock node)
+    public override BaroBlock VisitBaroBlock(BaroBlock node)
     {
         return node with
         {
@@ -74,7 +74,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroDefineVarStatement(BaroDefineVarStatement node)
+    public override BaroDefineVarStatement VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
         return node with
         {
@@ -83,7 +83,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroInputDeclaration(BaroInputDeclaration node)
+    public override BaroInputDeclaration VisitBaroInputDeclaration(BaroInputDeclaration node)
     {
         return node with
         {
@@ -91,7 +91,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroCall(BaroCall node)
+    public override BaroCall VisitBaroCall(BaroCall node)
     {
         return node with
         {
@@ -101,7 +101,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroCallArgument(BaroCallArgument node)
+    public override BaroCallArgument VisitBaroCallArgument(BaroCallArgument node)
     {
         return node with
         {
@@ -110,27 +110,27 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroStringLiteral(BaroStringLiteral node)
+    public override BaroStringLiteral VisitBaroStringLiteral(BaroStringLiteral node)
     {
         return node;
     }
 
-    public override BaroNode VisitBaroIntLiteral(BaroIntLiteral node)
+    public override BaroIntLiteral VisitBaroIntLiteral(BaroIntLiteral node)
     {
         return node;
     }
 
-    public override BaroNode VisitBaroFloatLiteral(BaroFloatLiteral node)
+    public override BaroFloatLiteral VisitBaroFloatLiteral(BaroFloatLiteral node)
     {
         return node;
     }
 
-    public override BaroNode VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
+    public override BaroNotConnectedLiteral VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
     {
         return node;
     }
 
-    public override BaroNode VisitBaroPinAccess(BaroPinAccess node)
+    public override BaroPinAccess VisitBaroPinAccess(BaroPinAccess node)
     {
         return node with
         {
@@ -139,7 +139,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroWireMerge(BaroWireMerge node)
+    public override BaroWireMerge VisitBaroWireMerge(BaroWireMerge node)
     {
         return node with
         {
@@ -147,7 +147,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroReference(BaroReference node)
+    public override BaroReference VisitBaroReference(BaroReference node)
     {
         return node with
         {
@@ -155,7 +155,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroBinaryOp(BaroBinaryOp node)
+    public override BaroBinaryOp VisitBaroBinaryOp(BaroBinaryOp node)
     {
         return node with
         {
@@ -164,7 +164,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroUnaryOp(BaroUnaryOp node)
+    public override BaroUnaryOp VisitBaroUnaryOp(BaroUnaryOp node)
     {
         return node with
         {
@@ -172,7 +172,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroNode VisitBaroIdentifier(BaroIdentifier node)
+    public override BaroIdentifier VisitBaroIdentifier(BaroIdentifier node)
     {
         return node;
     }
