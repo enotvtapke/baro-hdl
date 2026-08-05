@@ -1,3 +1,6 @@
+
+using Compiler.FileSystem;
+
 namespace Compiler.Diagnostics;
 
 public record SourceSection(
@@ -8,4 +11,4 @@ public record SourceSection(
     SourceFile SourceFile
 );
 
-public record SourceFile(string Path, string Text);
+public record SourceFile(AbsolutePath Path, string Text);

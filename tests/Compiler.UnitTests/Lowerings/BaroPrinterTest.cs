@@ -1,4 +1,5 @@
 using Compiler.Diagnostics;
+using Compiler.FileSystem;
 using Compiler.Ir;
 using Compiler.Lowerings;
 using static Compiler.UnitTests.TestUtils;
@@ -88,7 +89,7 @@ public class BaroPrinterTest
     [Fact]
     public void Print_RendersNodesWithoutSurfaceSyntax()
     {
-        var section = new SourceSection(1, 0, 0, 0, new SourceFile("path/Tmp.trm", ""));
+        var section = new SourceSection(1, 0, 0, 0, new SourceFile(new AbsolutePath("/tmp/Fake.trm"), ""));
         var wire = new BaroReference(new BaroIdentifier("a") { SourceSection = section })
             { SourceSection = section };
 

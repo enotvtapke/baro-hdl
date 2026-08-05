@@ -1,5 +1,6 @@
 using Antlr4.Runtime;
 using Compiler.Diagnostics;
+using Compiler.FileSystem;
 using Compiler.Ir;
 using Compiler.Parser;
 using Compiler.Parser.Generated;
@@ -8,9 +9,9 @@ namespace Compiler.UnitTests;
 
 internal static class TestUtils
 {
-    internal static BaroModule Parse(string text, string path="path/Tmp.trm")
+    internal static BaroModule Parse(string text, string path="/tmp/Fake.trm")
     {
-        var sourceFile = new SourceFile(path, text);
+        var sourceFile = new SourceFile(new AbsolutePath(path), text);
         var diagnostics = new DiagnosticsContainer();
         
         var lexer = new BaroLexer(new AntlrInputStream(text));
