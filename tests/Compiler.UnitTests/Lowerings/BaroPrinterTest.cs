@@ -1,0 +1,105 @@
+using Compiler.Diagnostics;
+using Compiler.Ir;
+using Compiler.Lowerings;
+using static Compiler.UnitTests.TestUtils;
+
+namespace Compiler.UnitTests.Lowerings;
+
+public class BaroPrinterTest
+{
+    [Fact]
+    public void Print_FormatsWholeModule()
+    {
+        const string source = """
+                              import "std/math.baro"
+                                import   "std/io.baro"   as io
+
+                              const THRESHOLD =   "85"
+                              
+                              const LIMIT = 3
+
+                              
+                              pub macro SmartSensor(tempIn) {
+                                      isCritical = Greater(tempIn, THRESHOLD)
+                                  output alarmOut = isCritical
+                              }
+
+                                input waterTemp
+                              monitor = SmartSensor(waterTemp)
+                              
+                              output siren = monitor.alarmOut
+                              """;
+
+        Assert.Equal(
+            """
+            import "std/math.baro"
+            import "std/io.baro" as io
+
+            const THRESHOLD = "85"
+            const LIMIT = 3
+
+            pub macro SmartSensor(tempIn) {
+                isCritical = Greater(tempIn, THRESHOLD)
+                output alarmOut = isCritical
+            }
+
+            input waterTemp
+
+            monitor = SmartSensor(waterTemp)
+            output siren = monitor.alarmOut
+
+            """,
+            BaroPrinter.Print(Parse(source))
+        );
+    }
+
+    [Theory]
+    // Precedence is preserved without redundant parentheses.
+    [InlineData("x = (a + b) * c", "x = (a + b) * c")]
+    [InlineData("x = a + b * c", "x = a + b * c")]
+    [InlineData("x = (a * b) + c", "x = a * b + c")]
+    // Left-associativity: the right operand of a same-precedence node needs parentheses.
+    [InlineData("x = a - (b - c)", "x = a - (b - c)")]
+    [InlineData("x = (a - b) - c", "x = a - b - c")]
+    [InlineData("x = a || b && c ^^ d", "x = a || b && c ^^ d")]
+    [InlineData("x = (a || b) && c", "x = (a || b) && c")]
+    // Pin access binds tighter than any operator.
+    [InlineData("x = (a + b).out", "x = (a + b).out")]
+    [InlineData("x = a.out + b.out", "x = a.out + b.out")]
+    // Calls and their argument lists.
+    [InlineData("x=F[s=1,t=2](a,b)", "x = F[s = 1, t = 2](a, b)")]
+    [InlineData("x=F()", "x = F()")]
+    public void Print_RoundTripsExpressions(string source, string expected) =>
+        Assert.Equal(expected + "\n", BaroPrinter.Print(Parse(source)));
+
+    [Fact]
+    public void Print_IsIdempotent()
+    {
+        const string source = """
+                              pub macro M[gain = 2 * 3](a, b = "1") {
+                                  output o = (a && b) == gain
+                              }
+                              """;
+
+        var once = BaroPrinter.Print(Parse(source));
+        Assert.Equal(once, BaroPrinter.Print(Parse(once)));
+    }
+
+    [Fact]
+    public void Print_RendersNodesWithoutSurfaceSyntax()
+    {
+        var section = new SourceSection(1, 0, 0, 0, new SourceFile("path/Tmp.trm", ""));
+        var wire = new BaroReference(new BaroIdentifier("a") { SourceSection = section })
+            { SourceSection = section };
+
+        Assert.Equal(
+            "Merge(!a, _, 1.5, 2.0)",
+            BaroPrinter.Print(new BaroWireMerge([
+                new BaroUnaryOp(UnaryOp.Not, wire) { SourceSection = section },
+                new BaroNotConnectedLiteral { SourceSection = section },
+                new BaroFloatLiteral(1.5) { SourceSection = section },
+                new BaroFloatLiteral(2.0) { SourceSection = section }
+            ]) { SourceSection = section })
+        );
+    }
+}

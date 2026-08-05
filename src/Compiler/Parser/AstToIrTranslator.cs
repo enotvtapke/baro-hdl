@@ -84,8 +84,8 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         new(
             Visibility: context.PUB() is not null ? Visibility.Public : Visibility.Private,
             Name: Ident(context.IDENT()),
-            Parameters: context._settings.Select(VisitMacroParam).ToList(),
-            Settings: context._params.Select(VisitMacroParam).ToList(),
+            Settings: context._settings.Select(VisitMacroParam).ToList(),
+            Parameters: context._params.Select(VisitMacroParam).ToList(),
             Body: VisitMacroBody(context.macroBody())
         )
         {

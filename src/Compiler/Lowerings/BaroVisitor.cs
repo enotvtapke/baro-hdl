@@ -2,7 +2,7 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings;
 
-internal abstract class BaroVisitor<T>
+public abstract class BaroVisitor<T>
 {
     public T Visit(IBaroNode node)
     {

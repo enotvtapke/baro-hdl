@@ -1,46 +1,21 @@
-using Antlr4.Runtime;
-using Compiler.Diagnostics;
-using Compiler.Ir;
-using Compiler.Parser;
-using Compiler.Parser.Generated;
-using Xunit.Abstractions;
+using Compiler.Lowerings;
+using static Compiler.UnitTests.TestUtils;
 
 namespace Compiler.UnitTests.Parser;
 
-public class AstToIrTranslatorTest(ITestOutputHelper testOutputHelper)
+public class AstToIrTranslatorTest
 {
     [Fact]
     public void BaroVisitor_Test()
     {
-        testOutputHelper.WriteLine(ParseFromTestData("Basic.trm").ToString());
+        var testDataPath = "Basic.trm";
+        var source = ReadFromParserTestData(testDataPath);
+        var module = Parse(source, testDataPath);
+        Assert.Equal(source, BaroPrinter.Print(module));
     }
-
-    private BaroModule ParseFromTestData(string testDataPath)
+    
+    private string ReadFromParserTestData(string testDataPath)
     {
-        var fullPath = Path.Combine(
-            AppContext.BaseDirectory, 
-            "TestData",
-            "Parser",
-            testDataPath
-        );
-
-        return Parse(File.ReadAllText(fullPath), fullPath);
-    }
-
-    private BaroModule Parse(string text, string path="path/Tmp.trm")
-    {
-        var sourceFile = new SourceFile(path, text);
-        var diagnostics = new DiagnosticsContainer();
-        
-        var lexer = new BaroLexer(new AntlrInputStream(text));
-        var parser = new BaroParser(new CommonTokenStream(lexer));
-        var tree = parser.baroModule();
-        
-        if (parser.NumberOfSyntaxErrors > 0)
-        {
-            throw new InvalidOperationException($"Parsing failed: {parser.NumberOfSyntaxErrors} syntax error(s).");
-        }
-
-        return new AstToIrTranslator(diagnostics, sourceFile).VisitBaroModule(tree);
+        return ReadFromTestData(Path.Combine("Parser", testDataPath));
     }
 }
