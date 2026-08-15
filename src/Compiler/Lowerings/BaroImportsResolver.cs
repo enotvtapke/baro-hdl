@@ -10,30 +10,31 @@ public class BaroImportsResolver(DiagnosticsContainer diagnostics, SourceManager
     public IReadOnlyDictionary<AbsolutePath, BaroModule> Resolve(BaroModule module)
     {
         var resolvedModules = new Dictionary<AbsolutePath, BaroModule>();
-        ResolveInternal(module, [], resolvedModules);
+        ResolveInternal(module, new Stack<AbsolutePath>(), resolvedModules);
         return resolvedModules;
     }
 
     private void ResolveInternal(
         BaroModule module,
-        List<AbsolutePath> resolvingModules,
+        Stack<AbsolutePath> resolvingModules,
         Dictionary<AbsolutePath, BaroModule> resolvedModules
     )
     {
         var importerPath = module.SourceSection.SourceFile.Path;
 
-        resolvingModules.Add(importerPath);
+        resolvingModules.Push(importerPath);
         foreach (var import in module.Imports)
         {
             var targetPath = sourceManager.ResolveImport(importerPath, import.Path);
             if (resolvedModules.ContainsKey(targetPath)) continue;
-            var index = resolvingModules.IndexOf(targetPath);
-            if (index != -1)
+
+            if (resolvingModules.Contains(targetPath))
             {
-                var importsChain = string
-                    .Join(" -> ", resolvingModules.GetRange(index, resolvingModules.Count - index)
-                    .Select(p => p.Path));
-                diagnostics.Error(import.SourceSection, $"Circular import detected:\n{importsChain} -> {targetPath}");
+                var importsChain = resolvingModules.Reverse().SkipWhile(p => p != targetPath);
+                diagnostics.Error(
+                    import.SourceSection,
+                    $"Circular import detected:\n{string.Join(" -> ", importsChain)} -> {targetPath}"
+                );
                 continue;
             }
 
@@ -44,6 +45,6 @@ public class BaroImportsResolver(DiagnosticsContainer diagnostics, SourceManager
         }
 
         resolvedModules.Add(importerPath, module);
-        resolvingModules.RemoveAt(resolvingModules.Count - 1);
+        resolvingModules.Pop();
     }
 }
