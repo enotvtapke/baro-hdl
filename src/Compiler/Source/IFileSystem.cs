@@ -1,4 +1,4 @@
-namespace Compiler.FileSystem;
+namespace Compiler.Source;
 
 public interface IFileSystem
 {

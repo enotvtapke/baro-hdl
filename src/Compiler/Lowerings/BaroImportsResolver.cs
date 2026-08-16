@@ -1,7 +1,7 @@
 using Compiler.Diagnostics;
-using Compiler.FileSystem;
 using Compiler.Ir;
 using Compiler.Parser;
+using Compiler.Source;
 
 namespace Compiler.Lowerings;
 

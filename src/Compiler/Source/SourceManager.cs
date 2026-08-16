@@ -1,7 +1,6 @@
-using Compiler.Diagnostics;
-using Compiler.Exceptions;
+using Compiler.Support;
 
-namespace Compiler.FileSystem;
+namespace Compiler.Source;
 
 public class SourceManager(IFileSystem fs)
 {

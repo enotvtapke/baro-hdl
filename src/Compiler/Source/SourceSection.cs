@@ -1,7 +1,5 @@
 
-using Compiler.FileSystem;
-
-namespace Compiler.Diagnostics;
+namespace Compiler.Source;
 
 public record SourceSection(
     int StartLine,

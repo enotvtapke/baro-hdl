@@ -1,4 +1,4 @@
-namespace Compiler.FileSystem;
+namespace Compiler.Source;
 
 public readonly record struct AbsolutePath
 {

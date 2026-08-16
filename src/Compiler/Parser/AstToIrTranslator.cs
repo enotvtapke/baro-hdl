@@ -3,6 +3,7 @@ using Antlr4.Runtime.Tree;
 using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser.Generated;
+using Compiler.Source;
 
 namespace Compiler.Parser;
 

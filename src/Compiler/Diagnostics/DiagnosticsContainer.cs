@@ -1,3 +1,5 @@
+using Compiler.Source;
+
 namespace Compiler.Diagnostics;
 
 public enum Severity { Error, Warning }

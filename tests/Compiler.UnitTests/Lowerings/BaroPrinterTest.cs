@@ -1,7 +1,7 @@
 using Compiler.Diagnostics;
-using Compiler.FileSystem;
 using Compiler.Ir;
 using Compiler.Lowerings;
+using Compiler.Source;
 using static Compiler.UnitTests.TestUtils;
 
 namespace Compiler.UnitTests.Lowerings;

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Compiler.Exceptions;
+namespace Compiler.Support;
 
 public abstract record Result<T>
 {

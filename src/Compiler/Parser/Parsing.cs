@@ -2,6 +2,7 @@ using Antlr4.Runtime;
 using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser.Generated;
+using Compiler.Source;
 
 namespace Compiler.Parser;
 

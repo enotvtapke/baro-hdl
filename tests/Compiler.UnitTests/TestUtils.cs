@@ -1,9 +1,9 @@
 using Antlr4.Runtime;
 using Compiler.Diagnostics;
-using Compiler.FileSystem;
 using Compiler.Ir;
 using Compiler.Parser;
 using Compiler.Parser.Generated;
+using Compiler.Source;
 
 namespace Compiler.UnitTests;
 

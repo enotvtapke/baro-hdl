@@ -1,4 +1,5 @@
 using Compiler.Diagnostics;
+using Compiler.Source;
 
 namespace Compiler.Ir;
 

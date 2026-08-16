@@ -18,4 +18,8 @@
             <Visitor>true</Visitor>
         </Antlr4>
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="FileSystem\" />
+    </ItemGroup>
 </Project>
