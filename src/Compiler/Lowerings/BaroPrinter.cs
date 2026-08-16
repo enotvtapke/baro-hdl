@@ -38,7 +38,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
     public override string VisitBaroImport(BaroImport node) =>
         node.Alias is null
             ? $"import {Quote(node.Path)}"
-            : $"import {Quote(node.Path)} as {node.Alias}";
+            : $"import {Quote(node.Path)} as {Visit(node.Alias)}";
 
     public override string VisitBaroMacroDefinition(BaroMacroDefinition node)
     {
@@ -80,7 +80,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
     public override string VisitBaroCall(BaroCall node)
     {
         var settings = node.Settings.Count > 0 ? $"[{JoinInline(node.Settings)}]" : "";
-        return $"{Visit(node.Callee)}{settings}({JoinInline(node.Arguments)})";
+        return $"{VisitOperand(node.Callee, Precedence.Primary)}{settings}({JoinInline(node.Arguments)})";
     }
 
     public override string VisitBaroCallArgument(BaroCallArgument node) =>
@@ -102,8 +102,8 @@ public sealed class BaroPrinter : BaroVisitor<string>
 
     public override string VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node) => "_";
 
-    public override string VisitBaroPinAccess(BaroPinAccess node) =>
-        $"{VisitOperand(node.Component, Precedence.Primary)}.{Visit(node.PinName)}";
+    public override string VisitBaroMemberAccess(BaroMemberAccess node) =>
+        $"{VisitOperand(node.Target, Precedence.Primary)}.{Visit(node.MemberName)}";
 
     public override string VisitBaroWireMerge(BaroWireMerge node) =>
         $"Merge({string.Join(", ", node.Wires.Select(Visit))})";
@@ -137,7 +137,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
     private string JoinInline<TNode>(IEnumerable<TNode> nodes) where TNode : IBaroNode =>
         string.Join(", ", nodes.Select(node => Visit(node)));
 
-    private string JoinDefinitions(List<IBaroDefinition> definitions)
+    private string JoinDefinitions(List<IBaroGlobalDefinition> definitions)
     {
         var builder = new StringBuilder();
         for (var i = 0; i < definitions.Count; i++)

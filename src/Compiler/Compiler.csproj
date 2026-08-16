@@ -21,5 +21,6 @@
 
     <ItemGroup>
       <Folder Include="FileSystem\" />
+      <Folder Include="Lowerings\NameResolution\" />
     </ItemGroup>
 </Project>

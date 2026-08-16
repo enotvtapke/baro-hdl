@@ -2,7 +2,7 @@ namespace Compiler.Ir;
 
 public interface IBaroExpression : IBaroNode;
 
-public record BaroCall(BaroReference Callee, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
+public record BaroCall(IBaroExpression Callee, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
     : BaroNode, IBaroExpression;
 
 public record BaroStringLiteral(string Value) : BaroNode, IBaroExpression;
@@ -15,7 +15,11 @@ public record BaroNotConnectedLiteral : BaroNode, IBaroExpression;
 
 public record BaroCallArgument(IBaroExpression Expression, BaroIdentifier? Name = null) : BaroNode;
 
-public record BaroPinAccess(IBaroExpression Component, BaroIdentifier PinName) : BaroNode, IBaroExpression;
+// What a dot means is not knowable at parse time: `io.MAX` is a module-qualified name while
+// `sensor.out` is a pin access. Name resolution rewrites the first kind into a BaroReference;
+// whatever survives is a pin access, and the type checker resolves the pin against the
+// component's type.
+public record BaroMemberAccess(IBaroExpression Target, BaroIdentifier MemberName) : BaroNode, IBaroExpression;
 
 public record BaroWireMerge(List<IBaroExpression> Wires) : BaroNode, IBaroExpression;
 

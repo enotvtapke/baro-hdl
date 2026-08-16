@@ -21,7 +21,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     public override BaroModule VisitBaroModule(BaroParser.BaroModuleContext context)
     {
         var imports = new List<BaroImport>();
-        var definitions = new List<IBaroDefinition>();
+        var definitions = new List<IBaroGlobalDefinition>();
         var inputs = new List<BaroInputDeclaration>();
         var statements = new List<BaroDefineVarStatement>();
 
@@ -36,7 +36,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
                     phase = Phase.Imports;
                     imports.Add(import);
                     break;
-                case IBaroDefinition definition:
+                case IBaroGlobalDefinition definition:
                     phase = Phase.Definitions;
                     definitions.Add(definition);
                     break;
@@ -68,7 +68,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     }
 
     public override BaroImport VisitBaroImport(BaroParser.BaroImportContext context) =>
-        new(Path: Unescape(context.path.Text), Alias: context.alias?.Text)
+        new(Path: Unescape(context.path.Text), Alias: context.alias is not null ? Ident(context.IDENT()) : null)
             { SourceSection = Section(context) };
 
     public override BaroConstDefinition VisitConst(BaroParser.ConstContext context) =>
@@ -136,22 +136,30 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroReference VisitReference(BaroParser.ReferenceContext context) =>
+    public override BaroReference VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
         new(Ident(context.IDENT()))
         {
             SourceSection = Section(context)
         };
 
-    public override BaroReference VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
-        VisitReference(context.reference());
+    public override BaroCall VisitCallExpr(BaroParser.CallExprContext context)
+    {
+        var callArgs = context.macroCallArgs();
 
-    public override BaroCall VisitCallExpr(BaroParser.CallExprContext context) =>
-        VisitMacroCall(context.macroCall());
+        return new BaroCall(
+            Callee: VisitExpr(context.expr()),
+            Settings: callArgs._settings.Select(VisitMacroCallArg).ToList(),
+            Arguments: callArgs._args.Select(VisitMacroCallArg).ToList()
+        )
+        {
+            SourceSection = Section(context)
+        };
+    }
 
     public override IBaroExpression VisitParenExpr(BaroParser.ParenExprContext context) =>
         VisitExpr(context.expr());
 
-    public override BaroPinAccess VisitDotExpr(BaroParser.DotExprContext context) =>
+    public override BaroMemberAccess VisitDotExpr(BaroParser.DotExprContext context) =>
         new(VisitExpr(context.expr()), Ident(context.IDENT()))
         {
             SourceSection = Section(context)
@@ -174,16 +182,6 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
     public override BaroBinaryOp VisitOrExpr(BaroParser.OrExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
-
-    public override BaroCall VisitMacroCall(BaroParser.MacroCallContext context) =>
-        new(
-            Callee: VisitReference(context.reference()),
-            Settings: context._settings.Select(VisitMacroCallArg).ToList(),
-            Arguments: context._args.Select(VisitMacroCallArg).ToList()
-        )
-        {
-            SourceSection = Section(context)
-        };
 
     public override BaroCallArgument VisitMacroCallArg(BaroParser.MacroCallArgContext context) =>
         new(

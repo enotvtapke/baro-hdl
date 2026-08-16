@@ -2,7 +2,11 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings;
 
-abstract class BaroTransformer : BaroVisitor<BaroNode>
+// Visits of expression nodes return BaroNode rather than their own type, because a pass may
+// legitimately replace one kind of expression with another: name resolution turns a member
+// access into a reference, const folding will turn a binary op into a literal. Statements and
+// declarations keep their narrow return type - nothing rewrites those across kinds.
+public abstract class BaroTransformer : BaroVisitor<BaroNode>
 {
     protected TNode VisitAndCast<TNode>(TNode node) where TNode : IBaroNode
     {
@@ -91,7 +95,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroCall VisitBaroCall(BaroCall node)
+    public override BaroNode VisitBaroCall(BaroCall node)
     {
         return node with
         {
@@ -110,36 +114,36 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroStringLiteral VisitBaroStringLiteral(BaroStringLiteral node)
+    public override BaroNode VisitBaroStringLiteral(BaroStringLiteral node)
     {
         return node;
     }
 
-    public override BaroIntLiteral VisitBaroIntLiteral(BaroIntLiteral node)
+    public override BaroNode VisitBaroIntLiteral(BaroIntLiteral node)
     {
         return node;
     }
 
-    public override BaroFloatLiteral VisitBaroFloatLiteral(BaroFloatLiteral node)
+    public override BaroNode VisitBaroFloatLiteral(BaroFloatLiteral node)
     {
         return node;
     }
 
-    public override BaroNotConnectedLiteral VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
+    public override BaroNode VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
     {
         return node;
     }
 
-    public override BaroPinAccess VisitBaroPinAccess(BaroPinAccess node)
+    public override BaroNode VisitBaroMemberAccess(BaroMemberAccess node)
     {
         return node with
         {
-            Component = VisitAndCast(node.Component),
-            PinName = VisitAndCast(node.PinName)
+            Target = VisitAndCast(node.Target),
+            MemberName = VisitAndCast(node.MemberName)
         };
     }
 
-    public override BaroWireMerge VisitBaroWireMerge(BaroWireMerge node)
+    public override BaroNode VisitBaroWireMerge(BaroWireMerge node)
     {
         return node with
         {
@@ -147,7 +151,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroReference VisitBaroReference(BaroReference node)
+    public override BaroNode VisitBaroReference(BaroReference node)
     {
         return node with
         {
@@ -155,7 +159,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroBinaryOp VisitBaroBinaryOp(BaroBinaryOp node)
+    public override BaroNode VisitBaroBinaryOp(BaroBinaryOp node)
     {
         return node with
         {
@@ -164,7 +168,7 @@ abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
-    public override BaroUnaryOp VisitBaroUnaryOp(BaroUnaryOp node)
+    public override BaroNode VisitBaroUnaryOp(BaroUnaryOp node)
     {
         return node with
         {
