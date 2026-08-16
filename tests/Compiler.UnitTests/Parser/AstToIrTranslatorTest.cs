@@ -8,14 +8,9 @@ public class AstToIrTranslatorTest
     [Fact]
     public void BaroVisitor_Test()
     {
-        var testDataPath = "Basic.trm";
-        var source = ReadFromParserTestData(testDataPath);
-        var module = Parse(source, testDataPath);
+        var testDataPath = Path.Combine("Parser", "Basic.trm");
+        var source = ReadFromTestData(testDataPath);
+        var module = Parse(source, TestDataPath(testDataPath));
         Assert.Equal(source, BaroPrinter.Print(module));
-    }
-    
-    private string ReadFromParserTestData(string testDataPath)
-    {
-        return ReadFromTestData(Path.Combine("Parser", testDataPath));
     }
 }

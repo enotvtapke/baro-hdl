@@ -26,14 +26,13 @@ internal static class TestUtils
         return new AstToIrTranslator(diagnostics, sourceFile).VisitBaroModule(tree);
     }
     
-    internal static string ReadFromTestData(string testDataPath)
-    {
-        var fullPath = Path.Combine(
-            AppContext.BaseDirectory, 
+    internal static string TestDataPath(string testDataPath) =>
+        Path.Combine(
+            AppContext.BaseDirectory,
             "TestData",
             testDataPath
         );
 
-        return File.ReadAllText(fullPath);
-    }
+    internal static string ReadFromTestData(string testDataPath) =>
+        File.ReadAllText(TestDataPath(testDataPath));
 }

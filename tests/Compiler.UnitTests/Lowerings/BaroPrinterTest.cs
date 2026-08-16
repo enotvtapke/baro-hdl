@@ -53,6 +53,14 @@ public class BaroPrinterTest
             BaroPrinter.Print(Parse(source))
         );
     }
+    
+    [Fact]
+    public void Print_EmptyModule()
+    {
+        const string source = "";
+
+        Assert.Equal("", BaroPrinter.Print(Parse(source)));
+    }
 
     [Theory]
     // Precedence is preserved without redundant parentheses.

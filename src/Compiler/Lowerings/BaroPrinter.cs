@@ -30,8 +30,9 @@ public sealed class BaroPrinter : BaroVisitor<string>
             JoinDefinitions(node.Definitions),
             JoinLines(node.InputDeclarations),
             JoinLines(node.DefineVarStatements)
-        };
-        return string.Join("\n\n", sections) + (sections.Count > 0 ? "\n" : "");
+        }.Where(section => section.Length > 0).ToList();
+
+        return sections.Count > 0 ? string.Join("\n\n", sections) + "\n" : "";
     }
 
     public override string VisitBaroImport(BaroImport node) =>

@@ -5,6 +5,7 @@ using Compiler.Parser;
 
 namespace Compiler.Lowerings;
 
+// TODO Path case sensitivity is not enforced. Windows and linux behaviour diverges
 public class BaroImportsResolver(DiagnosticsContainer diagnostics, SourceManager sourceManager)
 {
     public IReadOnlyDictionary<AbsolutePath, BaroModule> Resolve(BaroModule module)
