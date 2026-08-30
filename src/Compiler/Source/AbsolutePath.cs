@@ -2,11 +2,9 @@ namespace Compiler.Source;
 
 public readonly record struct AbsolutePath
 {
-    private readonly string _path = null!;
-
     public string Path
     {
-        get => _path;
+        get;
         init
         {
             if (!System.IO.Path.IsPathFullyQualified(value))
@@ -14,9 +12,9 @@ public readonly record struct AbsolutePath
                 throw new ArgumentException("Path should be absolute", nameof(value));
             }
 
-            _path = System.IO.Path.GetFullPath(value);
+            field = System.IO.Path.GetFullPath(value);
         }
-    }
+    } = null!;
 
     public override string ToString() => Path;
 

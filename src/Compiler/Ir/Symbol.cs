@@ -1,4 +1,5 @@
 using Compiler.Source;
+using Compiler.Support;
 
 namespace Compiler.Ir;
 
@@ -68,10 +69,23 @@ public class InputSymbol(BaroInputDeclaration declaration) : Symbol
 
 // An import alias denotes a module rather than a value, which is what lets `.` dispatch on
 // the kind of symbol its left side resolves to instead of on a syntactic special case.
-public class ModuleSymbol(AbsolutePath path, string alias) : Symbol
+public class ImportAliasSymbol : Symbol
 {
-    public AbsolutePath Path { get; } = path;
-    public override string Name => alias;
+    public ImportAliasSymbol(BaroImport import)
+    {
+        if (import.ResolvedPath is not { } resolvedPath)
+            throw new BaroCompilationException($"Cannot generate symbol for unresolved import: {import}");
+        if (import.Alias is null)
+            throw new BaroCompilationException($"Cannot generate symbol for import without alias: {import}");
+
+        Import = import;
+        Path = resolvedPath;
+        Name = import.Alias.Name;
+    }
+
+    public BaroImport Import { get; }
+    public AbsolutePath Path { get; }
+    public override string Name { get; }
 }
 
 public class UnresolvedSymbol : Symbol

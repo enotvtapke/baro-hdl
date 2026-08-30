@@ -1,21 +1,27 @@
 using Compiler.Ir;
+using Compiler.Support;
 
 namespace Compiler.Lowerings;
 
 public static class SymbolFactory
 {
     private static long _nextSymbolId = 0;
-    
+
     public static ConstSymbol SymbolFor(BaroConstDefinition definition)
     {
         return new ConstSymbol(definition) { Id = _nextSymbolId++ };
     }
-    
+
+    public static ImportAliasSymbol SymbolFor(BaroImport definition)
+    {
+        return new ImportAliasSymbol(definition) { Id = _nextSymbolId++ };
+    }
+
     public static MacroSymbol SymbolFor(BaroMacroDefinition definition)
     {
         return new MacroSymbol(definition) { Id = _nextSymbolId++ };
     }
-    
+
     public static UnresolvedSymbol UnresolvedSymbol()
     {
         return new UnresolvedSymbol { Id = _nextSymbolId++ };
@@ -25,17 +31,17 @@ public static class SymbolFactory
     {
         return new VarSymbol(definition) { Id = _nextSymbolId++ };
     }
-    
+
     public static InputSymbol SymbolFor(BaroInputDeclaration declaration)
     {
         return new InputSymbol(declaration) { Id = _nextSymbolId++ };
     }
-    
+
     public static ParamSymbol SymbolFor(BaroParameter declaration)
     {
         return new ParamSymbol(declaration) { Id = _nextSymbolId++ };
     }
-    
+
     public static GlobalSymbol SymbolFor(IBaroGlobalDefinition definition)
     {
         return definition switch
