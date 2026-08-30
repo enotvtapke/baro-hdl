@@ -70,7 +70,7 @@ public class BaroImportsResolver(DiagnosticsContainer diagnostics, SourceManager
 
         resolvedModules.Add(
             importerPath,
-            new BaroModuleEntry(module with { Imports = imports }, globalDefinitions, privateDefinitions)
+            new BaroModuleEntry(module with { Imports = imports, Main = module.Main with { Symbol = SymbolFactory.SymbolFor(module.Main) } }, globalDefinitions, privateDefinitions)
         );
         resolvingModules.Pop();
     }

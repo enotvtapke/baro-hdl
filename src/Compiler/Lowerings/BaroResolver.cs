@@ -54,6 +54,14 @@ public sealed class BaroResolver(
             {
                 return new BaroReference(node.MemberName, globalSymbol) { SourceSection = node.SourceSection };
             }
+
+            if (node.MemberName.Name == Constants.MainIdentifier.Name)
+            {
+                return new BaroReference(node.MemberName, modules[symbol.Path].module.Main.Symbol)
+                {
+                    SourceSection = node.SourceSection
+                };
+            }
         }
 
         return node with
@@ -129,7 +137,8 @@ public sealed class SymbolsManager(
         if (_importAliases.TryGetValue(name, out var moduleSymbol)) return moduleSymbol;
         List<GlobalSymbol> imported = [];
         foreach (var import in modules[module].module.Imports.Select(i =>
-                     i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")))
+                     i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")
+                 ))
         {
             if (!modules[import].publicGlobals.TryGetValue(name, out var candidate)) continue;
             imported.Add(candidate);
