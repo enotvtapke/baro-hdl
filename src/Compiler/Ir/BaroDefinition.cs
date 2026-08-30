@@ -5,7 +5,7 @@ public interface IBaroGlobalDefinition : IBaroNode
     Visibility Visibility { get; }
     BaroIdentifier Name { get; }
     Symbol? Symbol { get; }
-};
+}
 
 public record BaroMacroDefinition(
     Visibility Visibility,

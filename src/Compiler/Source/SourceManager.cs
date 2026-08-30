@@ -5,7 +5,7 @@ namespace Compiler.Source;
 public class SourceManager(IFileSystem fs)
 {
     public AbsolutePath ResolveImport(AbsolutePath importerPath, string spelledPath) =>
-        new(Path.GetFullPath(spelledPath, Path.GetDirectoryName(importerPath.Path)!));
+        importerPath.Parent.Combine(spelledPath);
 
     public Result<SourceFile> Load(AbsolutePath modulePath)
     {
