@@ -36,11 +36,6 @@ public static class SymbolFactory
         return new ParamSymbol(declaration) { Id = _nextSymbolId++ };
     }
     
-    public static Symbol SymbolFor(List<IBaroGlobalDefinition> definitions)
-    {
-        return new OverloadedSymbol([.. definitions.Select(SymbolFor)]) { Id = _nextSymbolId++ };
-    }
-    
     public static GlobalSymbol SymbolFor(IBaroGlobalDefinition definition)
     {
         return definition switch

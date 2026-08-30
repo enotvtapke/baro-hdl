@@ -78,11 +78,3 @@ public class UnresolvedSymbol : Symbol
 {
     public override string Name => "_unresolved";
 }
-
-public sealed class OverloadedSymbol(params List<Symbol> symbols) : Symbol
-{
-    public override string Name => symbols[0].Name;
-    public IReadOnlyList<Symbol> Overloads => symbols;
-
-    public void Add(Symbol overload) => symbols.Add(overload);
-}
