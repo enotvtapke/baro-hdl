@@ -28,8 +28,8 @@ public sealed class BaroPrinter : BaroVisitor<string>
         {
             JoinLines(node.Imports),
             JoinDefinitions(node.Definitions),
-            JoinLines(node.InputDeclarations),
-            JoinLines(node.DefineVarStatements)
+            string.Join("\n", node.Main.Parameters.Select(p => $"input {Visit(p.Name)}")),
+            JoinLines(node.Main.Body.Statements)
         }.Where(section => section.Length > 0).ToList();
 
         return sections.Count > 0 ? string.Join("\n\n", sections) + "\n" : "";
@@ -73,9 +73,6 @@ public sealed class BaroPrinter : BaroVisitor<string>
 
     public override string VisitBaroDefineVarStatement(BaroDefineVarStatement node) =>
         $"{(node.Output ? "output " : "")}{Visit(node.Name)} = {Visit(node.Value)}";
-
-    public override string VisitBaroInputDeclaration(BaroInputDeclaration node) =>
-        $"input {Visit(node.Name)}";
 
     public override string VisitBaroCall(BaroCall node)
     {

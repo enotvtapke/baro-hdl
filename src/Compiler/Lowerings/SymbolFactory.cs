@@ -1,5 +1,4 @@
 using Compiler.Ir;
-using Compiler.Support;
 
 namespace Compiler.Lowerings;
 
@@ -30,11 +29,6 @@ public static class SymbolFactory
     public static VarSymbol SymbolFor(BaroDefineVarStatement definition)
     {
         return new VarSymbol(definition) { Id = _nextSymbolId++ };
-    }
-
-    public static InputSymbol SymbolFor(BaroInputDeclaration declaration)
-    {
-        return new InputSymbol(declaration) { Id = _nextSymbolId++ };
     }
 
     public static ParamSymbol SymbolFor(BaroParameter declaration)

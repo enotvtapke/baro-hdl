@@ -4,6 +4,7 @@ using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser.Generated;
 using Compiler.Source;
+using Compiler.Support;
 
 namespace Compiler.Parser;
 
@@ -22,7 +23,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     {
         var imports = new List<BaroImport>();
         var definitions = new List<IBaroGlobalDefinition>();
-        var inputs = new List<BaroInputDeclaration>();
+        var inputs = new List<BaroParameter>();
         var statements = new List<BaroDefineVarStatement>();
 
         var maxPhase = Phase.Imports;
@@ -40,7 +41,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
                     phase = Phase.Definitions;
                     definitions.Add(definition);
                     break;
-                case BaroInputDeclaration input:
+                case BaroParameter input:
                     phase = Phase.Inputs;
                     inputs.Add(input);
                     break;
@@ -64,7 +65,18 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             maxPhase = phase > maxPhase ? phase : maxPhase;
         }
 
-        return new BaroModule(imports, definitions, inputs, statements) { SourceSection = Section(context) };
+        var mainFunction = new BaroMacroDefinition(
+            Visibility.Public,
+            Constants.MainIdentifier,
+            [],
+            [.. inputs.Select(i => new BaroParameter(i.Name) { SourceSection = i.SourceSection })],
+            new BaroBlock(statements) { SourceSection = Constants.SyntheticSourceSection }
+        )
+        {
+            SourceSection = Constants.SyntheticSourceSection
+        };
+
+        return new BaroModule(imports, definitions, mainFunction) { SourceSection = Section(context) };
     }
 
     public override BaroImport VisitBaroImport(BaroParser.BaroImportContext context) =>
@@ -108,7 +120,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroInputDeclaration VisitInputDecl(BaroParser.InputDeclContext context) =>
+    public override BaroParameter VisitInputDecl(BaroParser.InputDeclContext context) =>
         new(Ident(context.IDENT()))
         {
             SourceSection = Section(context)

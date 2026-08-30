@@ -34,9 +34,6 @@ public abstract class GlobalSymbol : Symbol
     public override string Name => Definition.Name.Name;
 };
 
-// Declaration back-pointers are a snapshot of the IR as it was when the symbol was created. They
-// are safe to read for anything rewrite-stable - the name, the visibility, the source section -
-// but a pass that rewrites declarations invalidates the node itself.
 public class VarSymbol(BaroDefineVarStatement declaration) : Symbol
 {
     public BaroDefineVarStatement Declaration { get; } = declaration;
@@ -61,14 +58,6 @@ public class ConstSymbol(BaroConstDefinition definition) : GlobalSymbol
     public override string Name => Definition.Name.Name;
 }
 
-public class InputSymbol(BaroInputDeclaration declaration) : Symbol
-{
-    public BaroInputDeclaration Declaration { get; } = declaration;
-    public override string Name => Declaration.Name.Name;
-}
-
-// An import alias denotes a module rather than a value, which is what lets `.` dispatch on
-// the kind of symbol its left side resolves to instead of on a syntactic special case.
 public class ImportAliasSymbol : Symbol
 {
     public ImportAliasSymbol(BaroImport import)

@@ -39,12 +39,6 @@ public sealed class BaroResolver(
         return base.VisitBaroParameter(node);
     }
 
-    public override BaroInputDeclaration VisitBaroInputDeclaration(BaroInputDeclaration node)
-    {
-        symbolsManager.Define(SymbolFactory.SymbolFor(node));
-        return base.VisitBaroInputDeclaration(node);
-    }
-
     public override BaroImport VisitBaroImport(BaroImport node)
     {
         if (node.Alias is not null) symbolsManager.Define(SymbolFactory.SymbolFor(node));
@@ -82,8 +76,6 @@ public class Scope
 
 public sealed class SymbolsManager(
     AbsolutePath module,
-    // IReadOnlyList<AbsolutePath> imports,
-    // IReadOnlyDictionary<string, ModuleSymbol> importAliases,
     IReadOnlyDictionary<AbsolutePath, BaroModuleEntry> modules,
     DiagnosticsContainer diagnostics
 )
@@ -119,6 +111,7 @@ public sealed class SymbolsManager(
                     $"Redefinition of import alias declared at {previous.Import}"
                 );
             }
+
             _importAliases.Add(importAliasSymbol.Name, importAliasSymbol);
         }
         else

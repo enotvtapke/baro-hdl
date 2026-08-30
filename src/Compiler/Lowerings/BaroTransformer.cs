@@ -31,8 +31,7 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         {
             Imports = node.Imports.Select(VisitAndCast).ToList(),
             Definitions = node.Definitions.Select(VisitAndCast).ToList(),
-            InputDeclarations = node.InputDeclarations.Select(VisitAndCast).ToList(),
-            DefineVarStatements = node.DefineVarStatements.Select(VisitAndCast).ToList()
+            Main = VisitAndCast(node.Main)
         };
     }
 
@@ -84,14 +83,6 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         {
             Name = VisitAndCast(node.Name),
             Value = VisitAndCast(node.Value)
-        };
-    }
-
-    public override BaroInputDeclaration VisitBaroInputDeclaration(BaroInputDeclaration node)
-    {
-        return node with
-        {
-            Name = VisitAndCast(node.Name)
         };
     }
 
