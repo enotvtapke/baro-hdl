@@ -2,41 +2,41 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings;
 
-public static class SymbolFactory
+public class SymbolFactory(long firstSymbolId = 0)
 {
-    private static long _nextSymbolId = 0;
+    private long _nextSymbolId = firstSymbolId;
 
-    public static ConstSymbol SymbolFor(BaroConstDefinition definition)
+    public ConstSymbol SymbolFor(BaroConstDefinition definition)
     {
         return new ConstSymbol(definition) { Id = _nextSymbolId++ };
     }
 
-    public static ImportAliasSymbol SymbolFor(BaroImport definition)
+    public ImportAliasSymbol SymbolFor(BaroImport definition)
     {
         return new ImportAliasSymbol(definition) { Id = _nextSymbolId++ };
     }
 
-    public static MacroSymbol SymbolFor(BaroMacroDefinition definition)
+    public MacroSymbol SymbolFor(BaroMacroDefinition definition)
     {
         return new MacroSymbol(definition) { Id = _nextSymbolId++ };
     }
 
-    public static UnresolvedSymbol UnresolvedSymbol()
+    public UnresolvedSymbol UnresolvedSymbol()
     {
         return new UnresolvedSymbol { Id = _nextSymbolId++ };
     }
 
-    public static VarSymbol SymbolFor(BaroDefineVarStatement definition)
+    public VarSymbol SymbolFor(BaroDefineVarStatement definition)
     {
         return new VarSymbol(definition) { Id = _nextSymbolId++ };
     }
 
-    public static ParamSymbol SymbolFor(BaroParameter declaration)
+    public ParamSymbol SymbolFor(BaroParameter declaration)
     {
         return new ParamSymbol(declaration) { Id = _nextSymbolId++ };
     }
 
-    public static GlobalSymbol SymbolFor(IBaroGlobalDefinition definition)
+    public GlobalSymbol SymbolFor(IBaroGlobalDefinition definition)
     {
         return definition switch
         {

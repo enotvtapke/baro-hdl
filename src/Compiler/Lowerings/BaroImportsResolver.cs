@@ -5,7 +5,11 @@ using Compiler.Source;
 
 namespace Compiler.Lowerings;
 
-public class BaroImportsResolver(DiagnosticsContainer diagnostics, SourceManager sourceManager)
+public class BaroImportsResolver(
+    DiagnosticsContainer diagnostics,
+    SourceManager sourceManager,
+    SymbolFactory symbolFactory
+)
 {
     public IReadOnlyDictionary<AbsolutePath, BaroModuleEntry> Resolve(BaroModule module)
     {
@@ -62,14 +66,21 @@ public class BaroImportsResolver(DiagnosticsContainer diagnostics, SourceManager
         }
 
         var definitionsByVisibility = definitions.ToLookup(d => d.Value.Visibility == Visibility.Public);
-        var globalDefinitions = definitionsByVisibility[true].Select(d => SymbolFactory.SymbolFor(d.Value))
+        var globalDefinitions = definitionsByVisibility[true].Select(d => symbolFactory.SymbolFor(d.Value))
             .ToDictionary(d => d.Name);
-        var privateDefinitions = definitionsByVisibility[false].Select(d => SymbolFactory.SymbolFor(d.Value))
+        var privateDefinitions = definitionsByVisibility[false].Select(d => symbolFactory.SymbolFor(d.Value))
             .ToDictionary(d => d.Name);
 
         resolvedModules.Add(
             importerPath,
-            new BaroModuleEntry(module with { Imports = imports, Main = module.Main with { Symbol = SymbolFactory.SymbolFor(module.Main) } }, globalDefinitions, privateDefinitions)
+            new BaroModuleEntry(
+                module with
+                {
+                    Imports = imports, Main = module.Main with { Symbol = symbolFactory.SymbolFor(module.Main) }
+                },
+                globalDefinitions,
+                privateDefinitions
+            )
         );
         resolvingModules.Pop();
     }

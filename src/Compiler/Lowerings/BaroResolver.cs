@@ -6,49 +6,53 @@ using Compiler.Support;
 namespace Compiler.Lowerings;
 
 public sealed class BaroResolver(
-    DiagnosticsContainer diagnostics,
+    BaroModuleEntry resolvedModule,
     IReadOnlyDictionary<AbsolutePath, BaroModuleEntry> modules,
-    SymbolsManager symbolsManager
+    SymbolFactory symbolFactory,
+    DiagnosticsContainer diagnostics
 ) : BaroTransformer
 {
+    private readonly Dictionary<string, ImportAliasSymbol> _importAliases = [];
+    private readonly ScopeStack _localsScope = new();
+    
     public override BaroNode VisitBaroReference(BaroReference node)
     {
         return node with
         {
-            Symbol = symbolsManager.Lookup(node.Name.Name, node.SourceSection)
+            Symbol = Lookup(node.Name.Name, node.SourceSection)
         };
     }
 
     public override BaroDefineVarStatement VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
-        symbolsManager.Define(SymbolFactory.SymbolFor(node));
+        _localsScope.Define(symbolFactory.SymbolFor(node));
         return base.VisitBaroDefineVarStatement(node);
     }
 
     public override BaroMacroDefinition VisitBaroMacroDefinition(BaroMacroDefinition node)
     {
-        symbolsManager.EnterScope();
+        _localsScope.EnterScope();
         var baroMacroDefinition = base.VisitBaroMacroDefinition(node);
-        symbolsManager.ExitScope();
+        _localsScope.ExitScope();
         return baroMacroDefinition;
     }
 
     public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
-        symbolsManager.Define(SymbolFactory.SymbolFor(node));
+        _localsScope.Define(symbolFactory.SymbolFor(node));
         return base.VisitBaroParameter(node);
     }
 
     public override BaroImport VisitBaroImport(BaroImport node)
     {
-        if (node.Alias is not null) symbolsManager.Define(SymbolFactory.SymbolFor(node));
+        if (node.Alias is not null) DefineImportAlias(symbolFactory.SymbolFor(node));
         return base.VisitBaroImport(node);
     }
 
     public override BaroNode VisitBaroMemberAccess(BaroMemberAccess node)
     {
-        IBaroExpression e = VisitAndCast(node.Target);
-        if (e is BaroReference { Symbol: ImportAliasSymbol symbol })
+        IBaroExpression target = VisitAndCast(node.Target);
+        if (target is BaroReference { Symbol: ImportAliasSymbol symbol })
         {
             if (modules[symbol.Path].publicGlobals.TryGetValue(node.MemberName.Name, out var globalSymbol))
             {
@@ -66,77 +70,34 @@ public sealed class BaroResolver(
 
         return node with
         {
-            Target = VisitAndCast(node.Target),
+            Target = target,
             MemberName = VisitAndCast(node.MemberName)
         };
     }
-}
-
-public class Scope
-{
-    private readonly Dictionary<string, Symbol> _definitions = new();
-    public Scope? Parent;
-
-    public Symbol? Lookup(string name) => _definitions.TryGetValue(name, out var s) ? s : Parent?.Lookup(name);
-
-    public void Define(Symbol symbol) => _definitions[symbol.Name] = symbol;
-}
-
-public sealed class SymbolsManager(
-    AbsolutePath module,
-    IReadOnlyDictionary<AbsolutePath, BaroModuleEntry> modules,
-    DiagnosticsContainer diagnostics
-)
-{
-    private Dictionary<string, ImportAliasSymbol> _importAliases = [];
-
-    private Scope? _currentScope;
-
-    public void EnterScope()
+    
+    private void DefineImportAlias(ImportAliasSymbol alias)
     {
-        _currentScope = new Scope
+        if (_importAliases.TryGetValue(alias.Name, out var previous))
         {
-            Parent = _currentScope
-        };
-    }
-
-    public void ExitScope()
-    {
-        if (_currentScope == null) throw new BaroCompilationException("Cannot exit top level scope");
-        _currentScope = _currentScope.Parent;
-    }
-
-    public void Define(Symbol symbol)
-    {
-        if (_currentScope == null)
-        {
-            if (symbol is not ImportAliasSymbol importAliasSymbol)
-                throw new BaroCompilationException("Cannot declare name in top level scope");
-            if (_importAliases.TryGetValue(importAliasSymbol.Name, out var previous))
-            {
-                diagnostics.Error(
-                    importAliasSymbol.Import.SourceSection,
-                    $"Redefinition of import alias declared at {previous.Import}"
-                );
-            }
-
-            _importAliases.Add(importAliasSymbol.Name, importAliasSymbol);
+            diagnostics.Error(
+                alias.Import.SourceSection,
+                $"Redefinition of import alias declared at {previous.Import.SourceSection}"
+            );
+            return;
         }
-        else
-        {
-            _currentScope.Define(symbol);
-        }
+
+        _importAliases[alias.Name] = alias;
     }
 
-    public Symbol Lookup(string name, SourceSection referenceSourceSection)
+    private Symbol Lookup(string name, SourceSection referenceSourceSection)
     {
-        var symbol = _currentScope?.Lookup(name);
+        var symbol = _localsScope.Lookup(name);
         if (symbol != null) return symbol;
-        if (modules[module].publicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
-        if (modules[module].privateGlobals.TryGetValue(name, out globalSymbol)) return globalSymbol;
+        if (resolvedModule.publicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
+        if (resolvedModule.privateGlobals.TryGetValue(name, out globalSymbol)) return globalSymbol;
         if (_importAliases.TryGetValue(name, out var moduleSymbol)) return moduleSymbol;
         List<GlobalSymbol> imported = [];
-        foreach (var import in modules[module].module.Imports.Select(i =>
+        foreach (var import in resolvedModule.module.Imports.Select(i =>
                      i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")
                  ))
         {
@@ -148,7 +109,7 @@ public sealed class SymbolsManager(
         {
             case 0:
                 diagnostics.Error(referenceSourceSection, "Unresolved reference");
-                return SymbolFactory.UnresolvedSymbol();
+                return symbolFactory.UnresolvedSymbol();
             case 1:
                 return imported.First();
             default:
