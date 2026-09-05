@@ -42,8 +42,10 @@ public class VarSymbol(BaroDefineVarStatement declaration) : Symbol
 
 public class MacroSymbol(BaroMacroDefinition definition) : GlobalSymbol
 {
-    public override BaroMacroDefinition Definition { get; } = definition;
-    public override string Name => Definition.Name.Name;
+    private BaroMacroDefinition _definition = definition;
+    public override BaroMacroDefinition Definition => _definition;
+
+    public void Update(BaroMacroDefinition definition) => _definition = definition;
 }
 
 public class ParamSymbol(BaroParameter declaration) : Symbol
@@ -54,8 +56,10 @@ public class ParamSymbol(BaroParameter declaration) : Symbol
 
 public class ConstSymbol(BaroConstDefinition definition) : GlobalSymbol
 {
-    public override BaroConstDefinition Definition { get; } = definition;
-    public override string Name => Definition.Name.Name;
+    private BaroConstDefinition _definition = definition;
+    public override BaroConstDefinition Definition => _definition;
+
+    public void Update(BaroConstDefinition definition) => _definition = definition;
 }
 
 public class ImportAliasSymbol : Symbol

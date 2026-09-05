@@ -42,22 +42,26 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
 
     public override BaroMacroDefinition VisitBaroMacroDefinition(BaroMacroDefinition node)
     {
-        return node with
+        var result = node with
         {
             Name = VisitAndCast(node.Name),
             Settings = node.Settings.Select(VisitAndCast).ToList(),
             Parameters = node.Parameters.Select(VisitAndCast).ToList(),
             Body = VisitAndCast(node.Body)
         };
+        result.Symbol?.Update(result);
+        return result;
     }
 
     public override BaroConstDefinition VisitBaroConstDefinition(BaroConstDefinition node)
     {
-        return node with
+        var result = node with
         {
             Name = VisitAndCast(node.Name),
             Value = VisitAndCast(node.Value)
         };
+        result.Symbol?.Update(result);
+        return result;
     }
 
     public override BaroParameter VisitBaroParameter(BaroParameter node)

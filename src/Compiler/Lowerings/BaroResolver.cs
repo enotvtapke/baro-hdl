@@ -114,7 +114,7 @@ public sealed class BaroResolver(
                 return imported.First();
             default:
                 diagnostics.Error(referenceSourceSection,
-                    $"Ambiguous reference '{name}': {imported.Select(i => i.Definition.SourceSection)}");
+                    $"Ambiguous reference '{name}' could point to:\n {string.Join('\n', imported.Select(i => i.Definition.SourceSection))}");
                 return imported.First();
         }
     }

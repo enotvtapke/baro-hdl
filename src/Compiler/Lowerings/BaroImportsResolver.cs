@@ -50,33 +50,43 @@ public class BaroImportsResolver(
             );
         }
 
-        Dictionary<string, IBaroGlobalDefinition> definitions = [];
+        Dictionary<string, IBaroGlobalDefinition> definitionsByName = [];
+        List<IBaroGlobalDefinition> definitions = new(module.Definitions.Count);
+        Dictionary<String, GlobalSymbol> publicDefinitions = [];
+        Dictionary<String, GlobalSymbol> privateDefinitions = [];
         foreach (var definition in module.Definitions)
         {
             var name = definition.Name.Name;
-            if (definitions.TryGetValue(name, out var value))
+            if (definitionsByName.TryGetValue(name, out var value))
             {
                 diagnostics.Error(
                     definition.SourceSection,
-                    $"'{name}' is already declared in this module. Previous declaration at {value.SourceSection}"
+                    $"'{name}' is already declared in this module at {value.SourceSection}"
                 );
+                definitions.Add(symbolFactory.Bind(definition));
+                continue;
             }
 
-            definitions[name] = definition;
-        }
+            var bound = symbolFactory.Bind(definition);
+            definitionsByName[name] = bound;
+            definitions.Add(bound);
 
-        var definitionsByVisibility = definitions.ToLookup(d => d.Value.Visibility == Visibility.Public);
-        var publicDefinitions = definitionsByVisibility[true].Select(d => symbolFactory.SymbolFor(d.Value))
-            .ToDictionary(d => d.Name);
-        var privateDefinitions = definitionsByVisibility[false].Select(d => symbolFactory.SymbolFor(d.Value))
-            .ToDictionary(d => d.Name);
+            if (bound.Visibility == Visibility.Public)
+            {
+                publicDefinitions.Add(name, bound.Symbol!);
+            }
+            else
+            {
+                privateDefinitions.Add(name, bound.Symbol!);
+            }
+        }
 
         resolvedModules.Add(
             importerPath,
             new BaroModuleEntry(
                 module with
                 {
-                    Imports = imports, Main = module.Main with { Symbol = symbolFactory.SymbolFor(module.Main) }
+                    Imports = imports, Definitions = definitions, Main = symbolFactory.Bind(module.Main)
                 },
                 publicDefinitions,
                 privateDefinitions

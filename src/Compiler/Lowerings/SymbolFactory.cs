@@ -6,19 +6,35 @@ public class SymbolFactory(long firstSymbolId = 0)
 {
     private long _nextSymbolId = firstSymbolId;
 
-    public ConstSymbol SymbolFor(BaroConstDefinition definition)
+    public BaroConstDefinition Bind(BaroConstDefinition definition)
     {
-        return new ConstSymbol(definition) { Id = _nextSymbolId++ };
+        var symbol = new ConstSymbol(definition) { Id = _nextSymbolId++ };
+        var bound = definition with { Symbol = symbol };
+        symbol.Update(bound);
+        return bound;
+    }
+
+    public BaroMacroDefinition Bind(BaroMacroDefinition definition)
+    {
+        var symbol = new MacroSymbol(definition) { Id = _nextSymbolId++ };
+        var bound = definition with { Symbol = symbol };
+        symbol.Update(bound);
+        return bound;
+    }
+
+    public IBaroGlobalDefinition Bind(IBaroGlobalDefinition definition)
+    {
+        return definition switch
+        {
+            BaroConstDefinition baroConstDefinition => Bind(baroConstDefinition),
+            BaroMacroDefinition baroMacroDefinition => Bind(baroMacroDefinition),
+            _ => throw new ArgumentOutOfRangeException(nameof(definition))
+        };
     }
 
     public ImportAliasSymbol SymbolFor(BaroImport definition)
     {
         return new ImportAliasSymbol(definition) { Id = _nextSymbolId++ };
-    }
-
-    public MacroSymbol SymbolFor(BaroMacroDefinition definition)
-    {
-        return new MacroSymbol(definition) { Id = _nextSymbolId++ };
     }
 
     public UnresolvedSymbol UnresolvedSymbol()
@@ -34,15 +50,5 @@ public class SymbolFactory(long firstSymbolId = 0)
     public ParamSymbol SymbolFor(BaroParameter declaration)
     {
         return new ParamSymbol(declaration) { Id = _nextSymbolId++ };
-    }
-
-    public GlobalSymbol SymbolFor(IBaroGlobalDefinition definition)
-    {
-        return definition switch
-        {
-            BaroConstDefinition baroConstDefinition => SymbolFor(baroConstDefinition),
-            BaroMacroDefinition baroMacroDefinition => SymbolFor(baroMacroDefinition),
-            _ => throw new ArgumentOutOfRangeException(nameof(definition))
-        };
     }
 }

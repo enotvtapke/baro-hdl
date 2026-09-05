@@ -7,6 +7,12 @@ public record SourceSection(
     int StartOffset,
     int EndOffset,
     SourceFile SourceFile
-);
+)
+{
+    public override string ToString()
+    {
+        return $"{SourceFile.Path}:{StartLine}:{StartOffset}";
+    }
+};
 
 public record SourceFile(AbsolutePath Path, string Text);
