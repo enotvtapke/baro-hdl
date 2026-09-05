@@ -54,14 +54,14 @@ public sealed class BaroResolver(
         IBaroExpression target = VisitAndCast(node.Target);
         if (target is BaroReference { Symbol: ImportAliasSymbol symbol })
         {
-            if (modules[symbol.Path].publicGlobals.TryGetValue(node.MemberName.Name, out var globalSymbol))
+            if (modules[symbol.Path].PublicGlobals.TryGetValue(node.MemberName.Name, out var globalSymbol))
             {
                 return new BaroReference(node.MemberName, globalSymbol) { SourceSection = node.SourceSection };
             }
 
             if (node.MemberName.Name == Constants.MainIdentifier.Name)
             {
-                return new BaroReference(node.MemberName, modules[symbol.Path].module.Main.Symbol)
+                return new BaroReference(node.MemberName, modules[symbol.Path].Module.Main.Symbol)
                 {
                     SourceSection = node.SourceSection
                 };
@@ -93,15 +93,15 @@ public sealed class BaroResolver(
     {
         var symbol = _localsScope.Lookup(name);
         if (symbol != null) return symbol;
-        if (resolvedModule.publicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
-        if (resolvedModule.privateGlobals.TryGetValue(name, out globalSymbol)) return globalSymbol;
+        if (resolvedModule.PublicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
+        if (resolvedModule.PrivateGlobals.TryGetValue(name, out globalSymbol)) return globalSymbol;
         if (_importAliases.TryGetValue(name, out var moduleSymbol)) return moduleSymbol;
         List<GlobalSymbol> imported = [];
-        foreach (var import in resolvedModule.module.Imports.Select(i =>
+        foreach (var import in resolvedModule.Module.Imports.Select(i =>
                      i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")
                  ))
         {
-            if (!modules[import].publicGlobals.TryGetValue(name, out var candidate)) continue;
+            if (!modules[import].PublicGlobals.TryGetValue(name, out var candidate)) continue;
             imported.Add(candidate);
         }
 

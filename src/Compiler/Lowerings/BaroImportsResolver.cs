@@ -66,7 +66,7 @@ public class BaroImportsResolver(
         }
 
         var definitionsByVisibility = definitions.ToLookup(d => d.Value.Visibility == Visibility.Public);
-        var globalDefinitions = definitionsByVisibility[true].Select(d => symbolFactory.SymbolFor(d.Value))
+        var publicDefinitions = definitionsByVisibility[true].Select(d => symbolFactory.SymbolFor(d.Value))
             .ToDictionary(d => d.Name);
         var privateDefinitions = definitionsByVisibility[false].Select(d => symbolFactory.SymbolFor(d.Value))
             .ToDictionary(d => d.Name);
@@ -78,7 +78,7 @@ public class BaroImportsResolver(
                 {
                     Imports = imports, Main = module.Main with { Symbol = symbolFactory.SymbolFor(module.Main) }
                 },
-                globalDefinitions,
+                publicDefinitions,
                 privateDefinitions
             )
         );
