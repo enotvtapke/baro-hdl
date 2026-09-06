@@ -5,12 +5,16 @@ namespace Compiler.Lowerings;
 
 public class ScopeStack
 {
-    private class Scope
+    public class Scope
     {
+        public IReadOnlyDictionary<string, Symbol> Definitions => _definitions;
+
         private readonly Dictionary<string, Symbol> _definitions = new();
         public Scope? Parent;
 
         public Symbol? Lookup(string name) => _definitions.TryGetValue(name, out var s) ? s : Parent?.Lookup(name);
+
+        public Symbol? LookupLocal(string name) => _definitions.GetValueOrDefault(name);
 
         public Symbol? Define(Symbol symbol)
         {
@@ -30,10 +34,12 @@ public class ScopeStack
         };
     }
 
-    public void ExitScope()
+    public Scope ExitScope()
     {
         if (_currentScope == null) throw new BaroCompilationException("Cannot exit top level scope");
+        var prevScope = _currentScope;
         _currentScope = _currentScope.Parent;
+        return prevScope;
     }
     
     public Symbol? Define(Symbol symbol)
@@ -43,4 +49,6 @@ public class ScopeStack
     }
 
     public Symbol? Lookup(string name) => _currentScope?.Lookup(name);
+
+    public Symbol? LookupLocal(string name) => _currentScope?.LookupLocal(name);
 }

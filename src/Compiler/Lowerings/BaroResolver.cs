@@ -24,7 +24,36 @@ public sealed class BaroResolver(
     public override BaroDefineVarStatement VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
         var resolved = base.VisitBaroDefineVarStatement(node);
+
+        if (_localsScope.LookupLocal(node.Name.Name) is VarSymbol
+            {
+                Definition: var definition, DeclarationSection: var decSection, Declared: true
+            } varSymbol)
+        {
+            if (varSymbol.IsDriven)
+            {
+                diagnostics.Error(
+                    node.SourceSection,
+                    $"Variable {node.Name} declared at {decSection} is already defined at {definition!.SourceSection}"
+                );
+            }
+
+            varSymbol.Update(resolved);
+            return resolved;
+        }
+
         _localsScope.Define(symbolFactory.SymbolFor(resolved));
+        return resolved;
+    }
+
+    public override BaroDeclareVarStatement VisitBaroDeclareVarStatement(BaroDeclareVarStatement node)
+    {
+        var symbolFor = symbolFactory.SymbolFor(node);
+        var prev = _localsScope.Define(symbolFor);
+        if (prev is VarSymbol { DeclarationSection: var decSection })
+            diagnostics.Error(node.SourceSection, $"Variable {node.Name} is already declared at {decSection}");
+        var resolved = base.VisitBaroDeclareVarStatement(node);
+        if (node.Value is not null) symbolFor.Update(resolved);
         return resolved;
     }
 
@@ -32,7 +61,19 @@ public sealed class BaroResolver(
     {
         _localsScope.EnterScope();
         var baroMacroDefinition = base.VisitBaroMacroDefinition(node);
-        _localsScope.ExitScope();
+        var scope = _localsScope.ExitScope();
+        foreach (var definition in scope.Definitions.Values)
+        {
+            if (definition is VarSymbol
+                {
+                    Name: var name, Declared: true, IsDriven: false, DeclarationSection: var decSection
+                })
+                diagnostics.Error(
+                    decSection,
+                    $"Variable '{name}' is not initialized. Either initialize a variable or remove its declaration"
+                );
+        }
+
         return baroMacroDefinition;
     }
 

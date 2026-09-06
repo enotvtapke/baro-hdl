@@ -74,6 +74,9 @@ public sealed class BaroPrinter : BaroVisitor<string>
     public override string VisitBaroDefineVarStatement(BaroDefineVarStatement node) =>
         $"{(node.Output ? "output " : "")}{Visit(node.Name)} = {Visit(node.Value)}";
 
+    public override string VisitBaroDeclareVarStatement(BaroDeclareVarStatement node) =>
+        $"{(node.Output ? "output " : "")}var {Visit(node.Name)}{(node.Value is null ? "" : $" = {Visit(node.Value)}")}";
+
     public override string VisitBaroCall(BaroCall node)
     {
         var settings = node.Settings.Count > 0 ? $"[{JoinInline(node.Settings)}]" : "";

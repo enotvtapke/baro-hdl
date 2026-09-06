@@ -42,6 +42,11 @@ public class SymbolFactory(long firstSymbolId = 0)
         return new UnresolvedSymbol(name) { Id = _nextSymbolId++ };
     }
 
+    public VarSymbol SymbolFor(BaroDeclareVarStatement declaration)
+    {
+        return new VarSymbol(declaration) { Id = _nextSymbolId++ };
+    }
+    
     public VarSymbol SymbolFor(BaroDefineVarStatement definition)
     {
         return new VarSymbol(definition) { Id = _nextSymbolId++ };

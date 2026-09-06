@@ -24,7 +24,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         var imports = new List<BaroImport>();
         var definitions = new List<IBaroGlobalDefinition>();
         var inputs = new List<BaroParameter>();
-        var statements = new List<BaroDefineVarStatement>();
+        var statements = new List<IBaroVarStatement>();
 
         var maxPhase = Phase.Imports;
         foreach (var topLevel in context.topLevel())
@@ -45,7 +45,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
                     phase = Phase.Inputs;
                     inputs.Add(input);
                     break;
-                case BaroDefineVarStatement statement:
+                case IBaroVarStatement statement:
                     phase = Phase.MainBody;
 
                     statements.Add(statement);
@@ -115,7 +115,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         };
 
     public override BaroBlock VisitMacroBody(BaroParser.MacroBodyContext context) =>
-        new(context.defineVarStmt().Select(VisitDefineVarStmt).ToList())
+        new(context.stmt().Select(VisitStmt).ToList())
         {
             SourceSection = Section(context)
         };
@@ -128,9 +128,19 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
     public override BaroDefineVarStatement VisitDefineVarStmt(BaroParser.DefineVarStmtContext context) =>
         new(
-            context.OUTPUT() is not null,
+            Output: context.OUTPUT() is not null,
             Name: Ident(context.IDENT()),
             Value: VisitExpr(context.expr())
+        )
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroDeclareVarStatement VisitDeclareVarStmt(BaroParser.DeclareVarStmtContext context) =>
+        new(
+            Output: context.OUTPUT() is not null,
+            Name: Ident(context.IDENT()),
+            Value: VisitExprOrNull(context.expr())
         )
         {
             SourceSection = Section(context)
@@ -204,8 +214,9 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    private IBaroExpression VisitExpr(BaroParser.ExprContext context) =>
-        (IBaroExpression)Visit(context);
+    private IBaroVarStatement VisitStmt(BaroParser.StmtContext context) => (IBaroVarStatement)Visit(context);
+
+    private IBaroExpression VisitExpr(BaroParser.ExprContext context) => (IBaroExpression)Visit(context);
 
     private IBaroExpression? VisitExprOrNull(BaroParser.ExprContext? context) =>
         context is null ? null : VisitExpr(context);

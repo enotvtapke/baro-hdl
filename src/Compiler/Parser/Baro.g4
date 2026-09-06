@@ -13,7 +13,7 @@ topLevel
     | const
     | macro
     | inputDecl
-    | defineVarStmt
+    | stmt
     ;
 
 baroImport : IMPORT path=STRING (AS alias=IDENT)? ;
@@ -26,14 +26,17 @@ macro : PUB? MACRO IDENT
 
 macroParam : IDENT ('=' NEWLINE* expr)? ;
 
-macroBody : '{' sep? (defineVarStmt (sep defineVarStmt)*)? sep? '}' ;
+macroBody : '{' sep? (stmt (sep stmt)*)? sep? '}' ;
 
 inputDecl : INPUT IDENT ;
 
-defineVarStmt : OUTPUT? IDENT '=' NEWLINE* expr ;
+stmt 
+    : OUTPUT? IDENT '=' NEWLINE* expr        # DefineVarStmt
+    | OUTPUT? VAR IDENT ('=' NEWLINE* expr)? # DeclareVarStmt
+    ;
 
-expr :
-    STRING                                                              # StringLiteralExpr
+expr 
+    : STRING                                                            # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
     | IDENT                                                             # ReferenceExpr
     | expr macroCallArgs                                                # CallExpr
@@ -59,6 +62,7 @@ AS: 'as';
 CONST: 'const';
 INPUT: 'input';
 OUTPUT: 'output';
+VAR: 'var';
 PUB: 'pub';
 
 LPAREN : '(' { _depth++; } ;

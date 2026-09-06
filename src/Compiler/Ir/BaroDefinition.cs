@@ -28,7 +28,7 @@ public enum Visibility
     Private
 }
 
-public record BaroBlock(List<BaroDefineVarStatement> Statements) : BaroNode;
+public record BaroBlock(List<IBaroVarStatement> Statements) : BaroNode;
 
 public record BaroConstDefinition(Visibility Visibility, BaroIdentifier Name, IBaroExpression Value)
     : BaroNode, IBaroGlobalDefinition

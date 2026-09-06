@@ -4,9 +4,8 @@ namespace Compiler.Lowerings;
 
 public abstract class BaroVisitor<T>
 {
-    public T Visit(IBaroNode node)
-    {
-        return node switch
+    public T Visit(IBaroNode node) =>
+        node switch
         {
             BaroModule n => VisitBaroModule(n),
             BaroImport n => VisitBaroImport(n),
@@ -15,6 +14,7 @@ public abstract class BaroVisitor<T>
             BaroParameter n => VisitBaroParameter(n),
             BaroBlock n => VisitBaroBlock(n),
             BaroDefineVarStatement n => VisitBaroDefineVarStatement(n),
+            BaroDeclareVarStatement n => VisitBaroDeclareVarStatement(n),
             BaroCall n => VisitBaroCall(n),
             BaroCallArgument n => VisitBaroCallArgument(n),
             BaroStringLiteral n => VisitBaroStringLiteral(n),
@@ -29,7 +29,6 @@ public abstract class BaroVisitor<T>
             BaroIdentifier n => VisitBaroIdentifier(n),
             _ => throw new NotImplementedException($"IR visitor does not support node type: {node.GetType()}")
         };
-    }
 
     public abstract T VisitBaroModule(BaroModule node);
 
@@ -44,6 +43,8 @@ public abstract class BaroVisitor<T>
     public abstract T VisitBaroBlock(BaroBlock node);
 
     public abstract T VisitBaroDefineVarStatement(BaroDefineVarStatement node);
+    
+    public abstract T VisitBaroDeclareVarStatement(BaroDeclareVarStatement node);
 
     public abstract T VisitBaroCall(BaroCall node);
 

@@ -89,6 +89,15 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
             Value = VisitAndCast(node.Value)
         };
     }
+    
+    public override BaroDeclareVarStatement VisitBaroDeclareVarStatement(BaroDeclareVarStatement node)
+    {
+        return node with
+        {
+            Name = VisitAndCast(node.Name),
+            Value = node.Value is null ? null : VisitAndCast(node.Value)
+        };
+    }
 
     public override BaroNode VisitBaroCall(BaroCall node)
     {
