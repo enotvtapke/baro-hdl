@@ -81,7 +81,7 @@ public class ImportAliasSymbol : Symbol
     public override string Name { get; }
 }
 
-public class UnresolvedSymbol : Symbol
+public class UnresolvedSymbol(string name) : Symbol
 {
-    public override string Name => "_unresolved";
+    public override string Name => name;
 }

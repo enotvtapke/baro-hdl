@@ -37,9 +37,9 @@ public class SymbolFactory(long firstSymbolId = 0)
         return new ImportAliasSymbol(definition) { Id = _nextSymbolId++ };
     }
 
-    public UnresolvedSymbol UnresolvedSymbol()
+    public UnresolvedSymbol UnresolvedSymbol(string name)
     {
-        return new UnresolvedSymbol { Id = _nextSymbolId++ };
+        return new UnresolvedSymbol(name) { Id = _nextSymbolId++ };
     }
 
     public VarSymbol SymbolFor(BaroDefineVarStatement definition)

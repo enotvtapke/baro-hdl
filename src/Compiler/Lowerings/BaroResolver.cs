@@ -14,7 +14,7 @@ public sealed class BaroResolver(
 {
     private readonly Dictionary<string, ImportAliasSymbol> _importAliases = [];
     private readonly ScopeStack _localsScope = new();
-    
+
     public override BaroNode VisitBaroReference(BaroReference node)
     {
         return node with
@@ -25,8 +25,9 @@ public sealed class BaroResolver(
 
     public override BaroDefineVarStatement VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
-        _localsScope.Define(symbolFactory.SymbolFor(node));
-        return base.VisitBaroDefineVarStatement(node);
+        var resolved = base.VisitBaroDefineVarStatement(node);
+        _localsScope.Define(symbolFactory.SymbolFor(resolved));
+        return resolved;
     }
 
     public override BaroMacroDefinition VisitBaroMacroDefinition(BaroMacroDefinition node)
@@ -39,8 +40,9 @@ public sealed class BaroResolver(
 
     public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
-        _localsScope.Define(symbolFactory.SymbolFor(node));
-        return base.VisitBaroParameter(node);
+        var resolved = base.VisitBaroParameter(node);
+        _localsScope.Define(symbolFactory.SymbolFor(resolved));
+        return resolved;
     }
 
     public override BaroImport VisitBaroImport(BaroImport node)
@@ -66,6 +68,13 @@ public sealed class BaroResolver(
                     SourceSection = node.SourceSection
                 };
             }
+
+            diagnostics.Error(
+                node.MemberName.SourceSection,
+                $"Member '{node.MemberName.Name}' is not found in module '{symbol.Import.Path}'"
+            );
+            return new BaroReference(node.MemberName, symbolFactory.UnresolvedSymbol(node.MemberName.Name))
+                { SourceSection = node.SourceSection };
         }
 
         return node with
@@ -74,7 +83,7 @@ public sealed class BaroResolver(
             MemberName = VisitAndCast(node.MemberName)
         };
     }
-    
+
     private void DefineImportAlias(ImportAliasSymbol alias)
     {
         if (_importAliases.TryGetValue(alias.Name, out var previous))
@@ -109,7 +118,7 @@ public sealed class BaroResolver(
         {
             case 0:
                 diagnostics.Error(referenceSourceSection, "Unresolved reference");
-                return symbolFactory.UnresolvedSymbol();
+                return symbolFactory.UnresolvedSymbol(name);
             case 1:
                 return imported.First();
             default:
