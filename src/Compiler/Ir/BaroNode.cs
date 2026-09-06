@@ -13,4 +13,7 @@ public abstract record BaroNode : IBaroNode
     public required SourceSection SourceSection { get; init; }
 }
 
-public record BaroIdentifier(string Name) : BaroNode;
+public record BaroIdentifier(string Name) : BaroNode
+{
+    public override string ToString() => $"'{Name}'";
+}

@@ -15,13 +15,11 @@ public sealed class BaroResolver(
     private readonly Dictionary<string, ImportAliasSymbol> _importAliases = [];
     private readonly ScopeStack _localsScope = new();
 
-    public override BaroNode VisitBaroReference(BaroReference node)
-    {
-        return node with
+    public override BaroNode VisitBaroReference(BaroReference node) =>
+        node with
         {
             Symbol = Lookup(node.Name.Name, node.SourceSection)
         };
-    }
 
     public override BaroDefineVarStatement VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
@@ -41,7 +39,12 @@ public sealed class BaroResolver(
     public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
         var resolved = base.VisitBaroParameter(node);
-        _localsScope.Define(symbolFactory.SymbolFor(resolved));
+        var previousDeclaration = _localsScope.Define(symbolFactory.SymbolFor(resolved));
+        if (previousDeclaration is ParamSymbol paramSymbol)
+            diagnostics.Error(
+                node.SourceSection,
+                $"Redeclaration of macro parameter {node.Name} already declared at {paramSymbol.Declaration.SourceSection}"
+            );
         return resolved;
     }
 
@@ -71,7 +74,7 @@ public sealed class BaroResolver(
 
             diagnostics.Error(
                 node.MemberName.SourceSection,
-                $"Member '{node.MemberName.Name}' is not found in module '{symbol.Import.Path}'"
+                $"Member {node.MemberName} is not found in module '{symbol.Import.Path}'"
             );
             return new BaroReference(node.MemberName, symbolFactory.UnresolvedSymbol(node.MemberName.Name))
                 { SourceSection = node.SourceSection };
@@ -117,7 +120,7 @@ public sealed class BaroResolver(
         switch (imported.Count)
         {
             case 0:
-                diagnostics.Error(referenceSourceSection, "Unresolved reference");
+                diagnostics.Error(referenceSourceSection, $"Unresolved reference '{name}'");
                 return symbolFactory.UnresolvedSymbol(name);
             case 1:
                 return imported.First();
