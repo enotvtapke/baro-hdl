@@ -90,14 +90,17 @@ public sealed class BaroResolver(
         {
             if (modules[symbol.Path].PublicGlobals.TryGetValue(node.MemberName.Name, out var globalSymbol))
             {
-                return new BaroReference(node.MemberName, globalSymbol) { SourceSection = node.SourceSection };
+                return new BaroReference(node.MemberName)
+                {
+                    SourceSection = node.SourceSection, Symbol = globalSymbol
+                };
             }
 
             if (node.MemberName.Name == Constants.MainIdentifier.Name)
             {
-                return new BaroReference(node.MemberName, modules[symbol.Path].Module.Main.Symbol)
+                return new BaroReference(node.MemberName)
                 {
-                    SourceSection = node.SourceSection
+                    SourceSection = node.SourceSection, Symbol = modules[symbol.Path].Module.Main.Symbol
                 };
             }
 
@@ -105,8 +108,10 @@ public sealed class BaroResolver(
                 node.MemberName.SourceSection,
                 $"Member {node.MemberName} is not found in module '{symbol.Owner.Path}'"
             );
-            return new BaroReference(node.MemberName, symbolFactory.UnresolvedSymbol(node.MemberName.Name))
-                { SourceSection = node.SourceSection };
+            return new BaroReference(node.MemberName)
+            {
+                SourceSection = node.SourceSection, Symbol = symbolFactory.UnresolvedSymbol(node.MemberName.Name)
+            };
         }
 
         return node with

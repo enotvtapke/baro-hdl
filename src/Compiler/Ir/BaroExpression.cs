@@ -19,7 +19,10 @@ public record BaroMemberAccess(IBaroExpression Target, BaroIdentifier MemberName
 
 public record BaroWireMerge(List<IBaroExpression> Wires) : BaroNode, IBaroExpression;
 
-public record BaroReference(BaroIdentifier Name, Symbol? Symbol = null) : BaroNode, IBaroExpression;
+public record BaroReference(BaroIdentifier Name) : BaroNode, IBaroExpression
+{
+    public Symbol? Symbol { get; init; }
+}
 
 public enum BinaryOp
 {

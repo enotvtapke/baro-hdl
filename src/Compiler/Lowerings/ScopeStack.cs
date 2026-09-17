@@ -5,14 +5,14 @@ namespace Compiler.Lowerings;
 
 public class ScopeStack
 {
-    public class Scope
+    public class Scope(Scope? parent)
     {
         public IReadOnlyDictionary<string, Symbol> Definitions => _definitions;
 
         private readonly Dictionary<string, Symbol> _definitions = new();
-        public Scope? Parent;
+        public Scope? Parent => parent;
 
-        public Symbol? Lookup(string name) => _definitions.TryGetValue(name, out var s) ? s : Parent?.Lookup(name);
+        public Symbol? Lookup(string name) => _definitions.TryGetValue(name, out var s) ? s : parent?.Lookup(name);
 
         public Symbol? LookupLocal(string name) => _definitions.GetValueOrDefault(name);
 
@@ -28,10 +28,7 @@ public class ScopeStack
 
     public void EnterScope()
     {
-        _currentScope = new Scope
-        {
-            Parent = _currentScope
-        };
+        _currentScope = new Scope(_currentScope);
     }
 
     public Scope ExitScope()
