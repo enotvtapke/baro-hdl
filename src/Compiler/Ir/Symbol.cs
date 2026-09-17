@@ -27,44 +27,50 @@ public abstract class Symbol
     }
 }
 
-public abstract class GlobalSymbol : Symbol
+public abstract class DeclaredSymbol : Symbol
 {
-    public abstract IBaroGlobalDefinition Definition { get; }
-
-    public override string Name => Definition.Name.Name;
-};
-
-public class VarSymbol(BaroDefineVarStatement definition) : Symbol
-{
-    public override string Name => Definition.Name.Name;
-    public BaroDefineVarStatement Definition { get; private set; } = definition;
-    
-    public void Update(BaroDefineVarStatement definition) => Definition = definition;
+    public abstract IBaroNode Owner { get; }
 }
 
-public class MacroSymbol(BaroMacroDefinition definition) : GlobalSymbol
+public abstract class GlobalSymbol : DeclaredSymbol
 {
-    private BaroMacroDefinition _definition = definition;
-    public override BaroMacroDefinition Definition => _definition;
+    public abstract override IBaroGlobalDefinition Owner { get; }
 
-    public void Update(BaroMacroDefinition definition) => _definition = definition;
+    public override string Name => Owner.Name.Name;
 }
 
-public class ParamSymbol(BaroParameter declaration) : Symbol
+public class VarSymbol(BaroDefineVarStatement owner) : DeclaredSymbol
 {
-    public BaroParameter Declaration { get; } = declaration;
-    public override string Name => Declaration.Name.Name;
+    private BaroDefineVarStatement _owner = owner;
+    public override BaroDefineVarStatement Owner => _owner;
+    public override string Name => Owner.Name.Name;
+
+    public void Update(BaroDefineVarStatement owner) => _owner = owner;
 }
 
-public class ConstSymbol(BaroConstDefinition definition) : GlobalSymbol
+public class MacroSymbol(BaroMacroDefinition owner) : GlobalSymbol
 {
-    private BaroConstDefinition _definition = definition;
-    public override BaroConstDefinition Definition => _definition;
+    private BaroMacroDefinition _owner = owner;
+    public override BaroMacroDefinition Owner => _owner;
 
-    public void Update(BaroConstDefinition definition) => _definition = definition;
+    public void Update(BaroMacroDefinition owner) => _owner = owner;
 }
 
-public class ImportAliasSymbol : Symbol
+public class ConstSymbol(BaroConstDefinition owner) : GlobalSymbol
+{
+    private BaroConstDefinition _owner = owner;
+    public override BaroConstDefinition Owner => _owner;
+
+    public void Update(BaroConstDefinition owner) => _owner = owner;
+}
+
+public class ParamSymbol(BaroParameter owner) : DeclaredSymbol
+{
+    public override BaroParameter Owner { get; } = owner;
+    public override string Name => Owner.Name.Name;
+}
+
+public class ImportAliasSymbol : DeclaredSymbol
 {
     public ImportAliasSymbol(BaroImport import)
     {
@@ -73,12 +79,12 @@ public class ImportAliasSymbol : Symbol
         if (import.Alias is null)
             throw new BaroCompilationException($"Cannot generate symbol for import without alias: {import}");
 
-        Import = import;
+        Owner = import;
         Path = resolvedPath;
         Name = import.Alias.Name;
     }
 
-    public BaroImport Import { get; }
+    public override BaroImport Owner { get; }
     public AbsolutePath Path { get; }
     public override string Name { get; }
 }

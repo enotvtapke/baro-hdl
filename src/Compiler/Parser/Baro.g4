@@ -61,7 +61,6 @@ AS: 'as';
 CONST: 'const';
 INPUT: 'input';
 OUTPUT: 'output';
-VAR: 'var';
 PUB: 'pub';
 
 LPAREN : '(' { _depth++; } ;

@@ -2,6 +2,7 @@ using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser;
 using Compiler.Source;
+using Compiler.Support;
 
 namespace Compiler.Lowerings;
 
@@ -52,11 +53,20 @@ public class BaroImportsResolver(
 
         Dictionary<string, IBaroGlobalDefinition> definitionsByName = [];
         List<IBaroGlobalDefinition> definitions = new(module.Definitions.Count);
-        Dictionary<String, GlobalSymbol> publicDefinitions = [];
-        Dictionary<String, GlobalSymbol> privateDefinitions = [];
+        Dictionary<string, GlobalSymbol> publicDefinitions = [];
+        Dictionary<string, GlobalSymbol> privateDefinitions = [];
         foreach (var definition in module.Definitions)
         {
             var name = definition.Name.Name;
+            if (name == Constants.MainIdentifier.Name)
+            {
+                diagnostics.Error(
+                    definition.SourceSection,
+                    $"Name '{name}' is reserved and cannot be used as macros name"
+                );
+                definitions.Add(symbolFactory.Bind(definition));
+                continue;
+            }
             if (definitionsByName.TryGetValue(name, out var value))
             {
                 diagnostics.Error(

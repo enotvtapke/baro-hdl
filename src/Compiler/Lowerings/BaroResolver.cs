@@ -35,10 +35,10 @@ public sealed class BaroResolver(
                     {
                         switch (previous)
                         {
-                            case VarSymbol { Definition: var d }:
+                            case VarSymbol { Owner: var d }:
                                 diagnostics.Error(stmt.SourceSection, $"Variable {stmt.Name} is already defined at {d.SourceSection}");
                                 break;
-                            case ParamSymbol { Declaration: var p }:
+                            case ParamSymbol { Owner: var p }:
                                 diagnostics.Error(stmt.SourceSection, $"Variable {stmt.Name} conflicts with parameter declared at {p.SourceSection}");
                                 break;
                             default: 
@@ -72,7 +72,7 @@ public sealed class BaroResolver(
         if (previousDeclaration is ParamSymbol paramSymbol)
             diagnostics.Error(
                 node.SourceSection,
-                $"Redeclaration of macro parameter {node.Name} already declared at {paramSymbol.Declaration.SourceSection}"
+                $"Redeclaration of macro parameter {node.Name} already declared at {paramSymbol.Owner.SourceSection}"
             );
         return resolved;
     }
@@ -103,7 +103,7 @@ public sealed class BaroResolver(
 
             diagnostics.Error(
                 node.MemberName.SourceSection,
-                $"Member {node.MemberName} is not found in module '{symbol.Import.Path}'"
+                $"Member {node.MemberName} is not found in module '{symbol.Owner.Path}'"
             );
             return new BaroReference(node.MemberName, symbolFactory.UnresolvedSymbol(node.MemberName.Name))
                 { SourceSection = node.SourceSection };
@@ -118,11 +118,20 @@ public sealed class BaroResolver(
 
     private void DefineImportAlias(ImportAliasSymbol alias)
     {
+        if (resolvedModule.PublicGlobals.TryGetValue(alias.Name, out var global) ||
+            resolvedModule.PrivateGlobals.TryGetValue(alias.Name, out global))
+        {
+            diagnostics.Error(
+                alias.Owner.SourceSection,
+                $"Import alias '{alias.Name}' conflicts with definition at {global.Owner.SourceSection}"
+            );
+            return;
+        }
         if (_importAliases.TryGetValue(alias.Name, out var previous))
         {
             diagnostics.Error(
-                alias.Import.SourceSection,
-                $"Redefinition of import alias declared at {previous.Import.SourceSection}"
+                alias.Owner.SourceSection,
+                $"Redefinition of import alias declared at {previous.Owner.SourceSection}"
             );
             return;
         }
@@ -137,26 +146,26 @@ public sealed class BaroResolver(
         if (resolvedModule.PublicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
         if (resolvedModule.PrivateGlobals.TryGetValue(name, out globalSymbol)) return globalSymbol;
         if (_importAliases.TryGetValue(name, out var moduleSymbol)) return moduleSymbol;
-        List<GlobalSymbol> imported = [];
+        List<GlobalSymbol> candidates = [];
         foreach (var import in resolvedModule.Module.Imports.Select(i =>
                      i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")
                  ))
         {
             if (!modules[import].PublicGlobals.TryGetValue(name, out var candidate)) continue;
-            imported.Add(candidate);
+            candidates.Add(candidate);
         }
 
-        switch (imported.Count)
+        switch (candidates.Count)
         {
             case 0:
                 diagnostics.Error(referenceSourceSection, $"Unresolved reference '{name}'");
                 return symbolFactory.UnresolvedSymbol(name);
             case 1:
-                return imported.First();
+                return candidates.First();
             default:
                 diagnostics.Error(referenceSourceSection,
-                    $"Ambiguous reference '{name}' could point to:\n {string.Join('\n', imported.Select(i => i.Definition.SourceSection))}");
-                return imported.First();
+                    $"Ambiguous reference '{name}' could point to:\n {string.Join('\n', candidates.Select(i => i.Owner.SourceSection))}");
+                return candidates.First();
         }
     }
 }
