@@ -34,37 +34,12 @@ public abstract class GlobalSymbol : Symbol
     public override string Name => Definition.Name.Name;
 };
 
-public class VarSymbol : Symbol
+public class VarSymbol(BaroDefineVarStatement definition) : Symbol
 {
-    private IBaroVarStatement? _definition;
-
-    public VarSymbol(BaroDefineVarStatement definition)
-    {
-        Name = definition.Name.Name;
-        Output = definition.Output;
-        DeclarationSection = definition.SourceSection;
-        Declared = false;
-        _definition = definition;
-    }
-
-    public VarSymbol(BaroDeclareVarStatement declaration)
-    {
-        Name = declaration.Name.Name;
-        Output = declaration.Output;
-        DeclarationSection = declaration.SourceSection;
-        Declared = true;
-        _definition = declaration.Value is null ? null : declaration;
-    }
-
-    public override string Name { get; }
-    public bool Output { get; }
-    public bool Declared { get; }
-    public SourceSection DeclarationSection { get; }
-
-    public IBaroVarStatement? Definition => _definition;
-    public bool IsDriven => _definition is not null;
-
-    public void Update(IBaroVarStatement definition) => _definition = definition;
+    public override string Name => Definition.Name.Name;
+    public BaroDefineVarStatement Definition { get; private set; } = definition;
+    
+    public void Update(BaroDefineVarStatement definition) => Definition = definition;
 }
 
 public class MacroSymbol(BaroMacroDefinition definition) : GlobalSymbol

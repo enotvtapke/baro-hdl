@@ -24,7 +24,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         var imports = new List<BaroImport>();
         var definitions = new List<IBaroGlobalDefinition>();
         var inputs = new List<BaroParameter>();
-        var statements = new List<IBaroVarStatement>();
+        var statements = new List<IBaroStatement>();
 
         var maxPhase = Phase.Imports;
         foreach (var topLevel in context.topLevel())
@@ -45,7 +45,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
                     phase = Phase.Inputs;
                     inputs.Add(input);
                     break;
-                case IBaroVarStatement statement:
+                case IBaroStatement statement:
                     phase = Phase.MainBody;
 
                     statements.Add(statement);
@@ -136,16 +136,6 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroDeclareVarStatement VisitDeclareVarStmt(BaroParser.DeclareVarStmtContext context) =>
-        new(
-            Output: context.OUTPUT() is not null,
-            Name: Ident(context.IDENT()),
-            Value: VisitExprOrNull(context.expr())
-        )
-        {
-            SourceSection = Section(context)
-        };
-
     public override BaroStringLiteral VisitStringLiteralExpr(BaroParser.StringLiteralExprContext context) =>
         new(Unescape(context.STRING().GetText()))
         {
@@ -214,7 +204,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    private IBaroVarStatement VisitStmt(BaroParser.StmtContext context) => (IBaroVarStatement)Visit(context);
+    private IBaroStatement VisitStmt(BaroParser.StmtContext context) => (IBaroStatement)Visit(context);
 
     private IBaroExpression VisitExpr(BaroParser.ExprContext context) => (IBaroExpression)Visit(context);
 

@@ -21,6 +21,14 @@ public class SymbolFactory(long firstSymbolId = 0)
         symbol.Update(bound);
         return bound;
     }
+    
+    public BaroDefineVarStatement Bind(BaroDefineVarStatement definition)
+    {
+        var symbol = SymbolFor(definition);
+        var bound = definition with { Symbol = symbol };
+        symbol.Update(bound);
+        return bound;
+    }
 
     public IBaroGlobalDefinition Bind(IBaroGlobalDefinition definition)
     {
@@ -40,11 +48,6 @@ public class SymbolFactory(long firstSymbolId = 0)
     public UnresolvedSymbol UnresolvedSymbol(string name)
     {
         return new UnresolvedSymbol(name) { Id = _nextSymbolId++ };
-    }
-
-    public VarSymbol SymbolFor(BaroDeclareVarStatement declaration)
-    {
-        return new VarSymbol(declaration) { Id = _nextSymbolId++ };
     }
     
     public VarSymbol SymbolFor(BaroDefineVarStatement definition)

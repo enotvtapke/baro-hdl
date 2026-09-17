@@ -14,7 +14,6 @@ public abstract class BaroVisitor<T>
             BaroParameter n => VisitBaroParameter(n),
             BaroBlock n => VisitBaroBlock(n),
             BaroDefineVarStatement n => VisitBaroDefineVarStatement(n),
-            BaroDeclareVarStatement n => VisitBaroDeclareVarStatement(n),
             BaroCall n => VisitBaroCall(n),
             BaroCallArgument n => VisitBaroCallArgument(n),
             BaroStringLiteral n => VisitBaroStringLiteral(n),
@@ -44,8 +43,6 @@ public abstract class BaroVisitor<T>
 
     public abstract T VisitBaroDefineVarStatement(BaroDefineVarStatement node);
     
-    public abstract T VisitBaroDeclareVarStatement(BaroDeclareVarStatement node);
-
     public abstract T VisitBaroCall(BaroCall node);
 
     public abstract T VisitBaroCallArgument(BaroCallArgument node);

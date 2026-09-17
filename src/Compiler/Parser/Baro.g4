@@ -32,7 +32,6 @@ inputDecl : INPUT IDENT ;
 
 stmt 
     : OUTPUT? IDENT '=' NEWLINE* expr        # DefineVarStmt
-    | OUTPUT? VAR IDENT ('=' NEWLINE* expr)? # DeclareVarStmt
     ;
 
 expr 

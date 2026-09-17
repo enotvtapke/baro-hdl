@@ -21,58 +21,46 @@ public sealed class BaroResolver(
             Symbol = Lookup(node.Name.Name, node.SourceSection)
         };
 
-    public override BaroDefineVarStatement VisitBaroDefineVarStatement(BaroDefineVarStatement node)
+    public override BaroBlock VisitBaroBlock(BaroBlock node)
     {
-        var resolved = base.VisitBaroDefineVarStatement(node);
-
-        if (_localsScope.LookupLocal(node.Name.Name) is VarSymbol
-            {
-                Definition: var definition, DeclarationSection: var decSection, Declared: true
-            } varSymbol)
+        var statements = new List<IBaroStatement>(node.Statements.Count);
+        foreach (var statement in node.Statements)
         {
-            if (varSymbol.IsDriven)
+            switch (statement)
             {
-                diagnostics.Error(
-                    node.SourceSection,
-                    $"Variable {node.Name} declared at {decSection} is already defined at {definition!.SourceSection}"
-                );
+                case BaroDefineVarStatement stmt:
+                    var bound = symbolFactory.Bind(stmt);
+                    statements.Add(bound);
+                    if (_localsScope.LookupLocal(stmt.Name.Name) is { } previous)
+                    {
+                        switch (previous)
+                        {
+                            case VarSymbol { Definition: var d }:
+                                diagnostics.Error(stmt.SourceSection, $"Variable {stmt.Name} is already defined at {d.SourceSection}");
+                                break;
+                            case ParamSymbol { Declaration: var p }:
+                                diagnostics.Error(stmt.SourceSection, $"Variable {stmt.Name} conflicts with parameter declared at {p.SourceSection}");
+                                break;
+                            default: 
+                                throw new BaroCompilationException($"Unexpected symbol kind in locals scope: {previous.GetType().Name} for '{stmt.Name.Name}'");
+                        }
+                        continue;
+                    }
+                    _localsScope.Define(bound.Symbol!);
+                    break;
+                default:
+                    statements.Add(statement);
+                    break;
             }
-
-            varSymbol.Update(resolved);
-            return resolved;
         }
-
-        _localsScope.Define(symbolFactory.SymbolFor(resolved));
-        return resolved;
-    }
-
-    public override BaroDeclareVarStatement VisitBaroDeclareVarStatement(BaroDeclareVarStatement node)
-    {
-        var symbolFor = symbolFactory.SymbolFor(node);
-        var prev = _localsScope.Define(symbolFor);
-        if (prev is VarSymbol { DeclarationSection: var decSection })
-            diagnostics.Error(node.SourceSection, $"Variable {node.Name} is already declared at {decSection}");
-        var resolved = base.VisitBaroDeclareVarStatement(node);
-        if (node.Value is not null) symbolFor.Update(resolved);
-        return resolved;
+        return base.VisitBaroBlock(node with { Statements = statements });
     }
 
     public override BaroMacroDefinition VisitBaroMacroDefinition(BaroMacroDefinition node)
     {
         _localsScope.EnterScope();
         var baroMacroDefinition = base.VisitBaroMacroDefinition(node);
-        var scope = _localsScope.ExitScope();
-        foreach (var definition in scope.Definitions.Values)
-        {
-            if (definition is VarSymbol
-                {
-                    Name: var name, Declared: true, IsDriven: false, DeclarationSection: var decSection
-                })
-                diagnostics.Error(
-                    decSection,
-                    $"Variable '{name}' is not initialized. Either initialize a variable or remove its declaration"
-                );
-        }
+        _localsScope.ExitScope();
 
         return baroMacroDefinition;
     }
