@@ -39,14 +39,14 @@ public class BaroImportsResolver(
             {
                 var importsChain = resolvingModules.Reverse().SkipWhile(p => p != targetPath);
                 diagnostics.Error(
-                    import.SourceSection,
+                    import,
                     $"Circular import detected:\n{string.Join(" -> ", importsChain)} -> {targetPath}"
                 );
                 continue;
             }
 
             sourceManager.Load(targetPath).Either(
-                e => diagnostics.Error(import.SourceSection, $"Cannot read module {targetPath}: {e.Message}"),
+                e => diagnostics.Error(import, $"Cannot read module {targetPath}: {e.Message}"),
                 source => ResolveInternal(Parsing.Parse(source, diagnostics), resolvingModules, resolvedModules)
             );
         }
@@ -61,7 +61,7 @@ public class BaroImportsResolver(
             if (name == Constants.MainIdentifier.Name)
             {
                 diagnostics.Error(
-                    definition.SourceSection,
+                    definition,
                     $"Name '{name}' is reserved and cannot be used as macros name"
                 );
                 definitions.Add(symbolFactory.Bind(definition));
@@ -70,7 +70,7 @@ public class BaroImportsResolver(
             if (definitionsByName.TryGetValue(name, out var value))
             {
                 diagnostics.Error(
-                    definition.SourceSection,
+                    definition,
                     $"'{name}' is already declared in this module at {value.SourceSection}"
                 );
                 definitions.Add(symbolFactory.Bind(definition));

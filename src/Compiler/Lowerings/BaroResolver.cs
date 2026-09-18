@@ -18,7 +18,7 @@ public sealed class BaroResolver(
     public override BaroNode VisitBaroReference(BaroReference node) =>
         node with
         {
-            Symbol = Lookup(node.Name.Name, node.SourceSection)
+            Symbol = Lookup(node)
         };
 
     public override BaroBlock VisitBaroBlock(BaroBlock node)
@@ -36,10 +36,10 @@ public sealed class BaroResolver(
                         switch (previous)
                         {
                             case VarSymbol { Owner: var d }:
-                                diagnostics.Error(stmt.SourceSection, $"Variable {stmt.Name} is already defined at {d.SourceSection}");
+                                diagnostics.Error(stmt, $"Variable {stmt.Name} is already defined at {d.SourceSection}");
                                 break;
                             case ParamSymbol { Owner: var p }:
-                                diagnostics.Error(stmt.SourceSection, $"Variable {stmt.Name} conflicts with parameter declared at {p.SourceSection}");
+                                diagnostics.Error(stmt, $"Variable {stmt.Name} conflicts with parameter declared at {p.SourceSection}");
                                 break;
                             default: 
                                 throw new BaroCompilationException($"Unexpected symbol kind in locals scope: {previous.GetType().Name} for '{stmt.Name.Name}'");
@@ -71,7 +71,7 @@ public sealed class BaroResolver(
         var previousDeclaration = _localsScope.Define(symbolFactory.SymbolFor(resolved));
         if (previousDeclaration is ParamSymbol paramSymbol)
             diagnostics.Error(
-                node.SourceSection,
+                node,
                 $"Redeclaration of macro parameter {node.Name} already declared at {paramSymbol.Owner.SourceSection}"
             );
         return resolved;
@@ -105,7 +105,7 @@ public sealed class BaroResolver(
             }
 
             diagnostics.Error(
-                node.MemberName.SourceSection,
+                node.MemberName,
                 $"Member {node.MemberName} is not found in module '{symbol.Owner.Path}'"
             );
             return new BaroReference(node.MemberName)
@@ -127,7 +127,7 @@ public sealed class BaroResolver(
             resolvedModule.PrivateGlobals.TryGetValue(alias.Name, out global))
         {
             diagnostics.Error(
-                alias.Owner.SourceSection,
+                alias.Owner,
                 $"Import alias '{alias.Name}' conflicts with definition at {global.Owner.SourceSection}"
             );
             return;
@@ -135,7 +135,7 @@ public sealed class BaroResolver(
         if (_importAliases.TryGetValue(alias.Name, out var previous))
         {
             diagnostics.Error(
-                alias.Owner.SourceSection,
+                alias.Owner,
                 $"Redefinition of import alias declared at {previous.Owner.SourceSection}"
             );
             return;
@@ -144,8 +144,9 @@ public sealed class BaroResolver(
         _importAliases[alias.Name] = alias;
     }
 
-    private Symbol Lookup(string name, SourceSection referenceSourceSection)
+    private Symbol Lookup(BaroReference reference)
     {
+        var name = reference.Name.Name;
         var symbol = _localsScope.Lookup(name);
         if (symbol != null) return symbol;
         if (resolvedModule.PublicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
@@ -163,12 +164,12 @@ public sealed class BaroResolver(
         switch (candidates.Count)
         {
             case 0:
-                diagnostics.Error(referenceSourceSection, $"Unresolved reference '{name}'");
+                diagnostics.Error(reference, $"Unresolved reference '{name}'");
                 return symbolFactory.UnresolvedSymbol(name);
             case 1:
                 return candidates.First();
             default:
-                diagnostics.Error(referenceSourceSection,
+                diagnostics.Error(reference,
                     $"Ambiguous reference '{name}' could point to:\n {string.Join('\n', candidates.Select(i => i.Owner.SourceSection))}");
                 return candidates.First();
         }

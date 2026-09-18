@@ -57,7 +57,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             if (phase < maxPhase)
             {
                 diagnosticsContainer.Error(
-                    node.SourceSection,
+                    node,
                     "Imports must come first, then declarations, then input parameters and then the main body."
                 );
             }
