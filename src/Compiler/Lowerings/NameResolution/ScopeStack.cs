@@ -1,7 +1,7 @@
 using Compiler.Ir;
 using Compiler.Support;
 
-namespace Compiler.Lowerings;
+namespace Compiler.Lowerings.NameResolution;
 
 public class ScopeStack
 {

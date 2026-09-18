@@ -1,6 +1,6 @@
 using Compiler.Ir;
 
-namespace Compiler.Lowerings;
+namespace Compiler.Lowerings.NameResolution;
 
 public class SymbolFactory(long firstSymbolId = 0)
 {

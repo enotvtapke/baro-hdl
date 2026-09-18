@@ -3,9 +3,9 @@ using Compiler.Ir;
 using Compiler.Source;
 using Compiler.Support;
 
-namespace Compiler.Lowerings;
+namespace Compiler.Lowerings.NameResolution;
 
-public sealed class BaroResolver(
+public sealed class BaroVariablesResolver(
     BaroModuleEntry resolvedModule,
     IReadOnlyDictionary<AbsolutePath, BaroModuleEntry> modules,
     SymbolFactory symbolFactory,

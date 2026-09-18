@@ -4,7 +4,7 @@ using Compiler.Parser;
 using Compiler.Source;
 using Compiler.Support;
 
-namespace Compiler.Lowerings;
+namespace Compiler.Lowerings.NameResolution;
 
 public class BaroImportsResolver(
     DiagnosticsContainer diagnostics,
