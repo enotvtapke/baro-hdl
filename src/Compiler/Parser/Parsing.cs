@@ -8,11 +8,20 @@ namespace Compiler.Parser;
 
 public static class Parsing
 {
-    internal static BaroModule Parse(SourceFile sourceFile, DiagnosticsContainer diagnostics)
+    public static BaroModule? Parse(SourceFile sourceFile, DiagnosticsContainer diagnostics)
     {
+        var errorListener = new DiagnosticsErrorListener(diagnostics, sourceFile);
+
         var lexer = new BaroLexer(new AntlrInputStream(sourceFile.Text));
+        lexer.RemoveErrorListeners();
+        lexer.AddErrorListener(errorListener);
+
         var parser = new BaroParser(new CommonTokenStream(lexer));
+        parser.RemoveErrorListeners();
+        parser.AddErrorListener(errorListener);
+
         var tree = parser.baroModule();
+        if (errorListener.ErrorCount > 0) return null;
 
         return new AstToIrTranslator(diagnostics, sourceFile).VisitBaroModule(tree);
     }

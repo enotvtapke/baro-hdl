@@ -1,8 +1,6 @@
-using Antlr4.Runtime;
 using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser;
-using Compiler.Parser.Generated;
 using Compiler.Source;
 
 namespace Compiler.UnitTests;
@@ -11,19 +9,16 @@ internal static class TestUtils
 {
     internal static BaroModule Parse(string text, string path="/tmp/Fake.trm")
     {
-        var sourceFile = new SourceFile(new AbsolutePath(path), text);
         var diagnostics = new DiagnosticsContainer();
-        
-        var lexer = new BaroLexer(new AntlrInputStream(text));
-        var parser = new BaroParser(new CommonTokenStream(lexer));
-        var tree = parser.baroModule();
-        
-        if (parser.NumberOfSyntaxErrors > 0)
+        var module = Parsing.Parse(new SourceFile(new AbsolutePath(path), text), diagnostics);
+
+        if (module is null)
         {
-            throw new InvalidOperationException($"Parsing failed: {parser.NumberOfSyntaxErrors} syntax error(s).");
+            var errors = string.Join("\n", diagnostics.Items.Select(d => $"{d.Span}: {d.Message}"));
+            throw new InvalidOperationException($"Parsing failed:\n{errors}");
         }
 
-        return new AstToIrTranslator(diagnostics, sourceFile).VisitBaroModule(tree);
+        return module;
     }
     
     internal static string TestDataPath(string testDataPath) =>

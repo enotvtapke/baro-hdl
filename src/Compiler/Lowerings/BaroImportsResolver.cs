@@ -12,9 +12,9 @@ public class BaroImportsResolver(
     SymbolFactory symbolFactory
 )
 {
-    public IReadOnlyDictionary<AbsolutePath, BaroModuleEntry> Resolve(BaroModule module)
+    public IReadOnlyDictionary<AbsolutePath, BaroModuleEntry?> Resolve(BaroModule module)
     {
-        var resolvedModules = new Dictionary<AbsolutePath, BaroModuleEntry>();
+        var resolvedModules = new Dictionary<AbsolutePath, BaroModuleEntry?>();
         ResolveInternal(module, new Stack<AbsolutePath>(), resolvedModules);
         return resolvedModules;
     }
@@ -22,7 +22,7 @@ public class BaroImportsResolver(
     private void ResolveInternal(
         BaroModule module,
         Stack<AbsolutePath> resolvingModules,
-        Dictionary<AbsolutePath, BaroModuleEntry> resolvedModules
+        Dictionary<AbsolutePath, BaroModuleEntry?> resolvedModules
     )
     {
         var importerPath = module.SourceSection.SourceFile.Path;
@@ -46,8 +46,22 @@ public class BaroImportsResolver(
             }
 
             sourceManager.Load(targetPath).Either(
-                e => diagnostics.Error(import, $"Cannot read module {targetPath}: {e.Message}"),
-                source => ResolveInternal(Parsing.Parse(source, diagnostics), resolvingModules, resolvedModules)
+                e =>
+                {
+                    diagnostics.Error(import, $"Cannot read module {targetPath}: {e.Message}");
+                    resolvedModules.Add(targetPath, null);
+                },
+                source =>
+                {
+                    if (Parsing.Parse(source, diagnostics) is { } imported)
+                    {
+                        ResolveInternal(imported, resolvingModules, resolvedModules);
+                    }
+                    else
+                    {
+                        resolvedModules.Add(targetPath, null);
+                    }
+                }
             );
         }
 
@@ -67,6 +81,7 @@ public class BaroImportsResolver(
                 definitions.Add(symbolFactory.Bind(definition));
                 continue;
             }
+
             if (definitionsByName.TryGetValue(name, out var value))
             {
                 diagnostics.Error(
