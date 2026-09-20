@@ -67,8 +67,8 @@ public sealed class BaroVariablesResolver(
 
     public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
-        var resolved = base.VisitBaroParameter(node);
-        var previousDeclaration = _localsScope.Define(symbolFactory.SymbolFor(resolved));
+        var resolved = symbolFactory.Bind(base.VisitBaroParameter(node));
+        var previousDeclaration = _localsScope.Define(resolved.Symbol!);
         if (previousDeclaration is ParamSymbol paramSymbol)
             diagnostics.Error(
                 node,

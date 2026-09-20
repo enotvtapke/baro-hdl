@@ -66,11 +66,13 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
 
     public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
-        return node with
+        var result = node with
         {
             Name = VisitAndCast(node.Name),
             DefaultValue = VisitAndCastNullable(node.DefaultValue)
         };
+        result.Symbol?.Update(result);
+        return result;
     }
 
     public override BaroBlock VisitBaroBlock(BaroBlock node)

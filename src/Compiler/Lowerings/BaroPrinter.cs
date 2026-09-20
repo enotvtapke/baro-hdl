@@ -4,7 +4,7 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings;
 
-public sealed class BaroPrinter : BaroVisitor<string>
+public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string>
 {
     private const string Indentation = "    ";
 
@@ -20,7 +20,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
         Primary
     }
 
-    public static string Print(IBaroNode node) => new BaroPrinter().Visit(node);
+    public static string Print(IBaroNode node, bool showSymbolIds = false) => new BaroPrinter(showSymbolIds).Visit(node);
 
     public override string VisitBaroModule(BaroModule node)
     {
@@ -28,7 +28,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
         {
             JoinLines(node.Imports),
             JoinDefinitions(node.Definitions),
-            string.Join("\n", node.Main.Parameters.Select(p => $"input {Visit(p.Name)}")),
+            string.Join("\n", node.Main.Parameters.Select(p => $"input {Named(p.Name, p.Symbol)}")),
             JoinLines(node.Main.Body.Statements)
         }.Where(section => section.Length > 0).ToList();
 
@@ -45,7 +45,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
         var builder = new StringBuilder();
         builder.Append(VisibilityPrefix(node.Visibility));
         builder.Append("macro ");
-        builder.Append(Visit(node.Name));
+        builder.Append(Named(node.Name, node.Symbol));
 
         if (node.Settings.Count > 0)
         {
@@ -59,12 +59,12 @@ public sealed class BaroPrinter : BaroVisitor<string>
     }
 
     public override string VisitBaroConstDefinition(BaroConstDefinition node) =>
-        $"{VisibilityPrefix(node.Visibility)}const {Visit(node.Name)} = {Visit(node.Value)}";
+        $"{VisibilityPrefix(node.Visibility)}const {Named(node.Name, node.Symbol)} = {Visit(node.Value)}";
 
     public override string VisitBaroParameter(BaroParameter node) =>
         node.DefaultValue is null
-            ? Visit(node.Name)
-            : $"{Visit(node.Name)} = {Visit(node.DefaultValue)}";
+            ? Named(node.Name, node.Symbol)
+            : $"{Named(node.Name, node.Symbol)} = {Visit(node.DefaultValue)}";
 
     public override string VisitBaroBlock(BaroBlock node) =>
         node.Statements.Count == 0
@@ -72,7 +72,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
             : $"{{\n{Indent(JoinLines(node.Statements))}\n}}";
 
     public override string VisitBaroDefineVarStatement(BaroDefineVarStatement node) =>
-        $"{(node.Output ? "output " : "")}{Visit(node.Name)} = {Visit(node.Value)}";
+        $"{(node.Output ? "output " : "")}{Named(node.Name, node.Symbol)} = {Visit(node.Value)}";
 
     public override string VisitBaroCall(BaroCall node)
     {
@@ -105,7 +105,7 @@ public sealed class BaroPrinter : BaroVisitor<string>
     public override string VisitBaroWireMerge(BaroWireMerge node) =>
         $"Merge({string.Join(", ", node.Wires.Select(Visit))})";
 
-    public override string VisitBaroReference(BaroReference node) => Visit(node.Name);
+    public override string VisitBaroReference(BaroReference node) => Named(node.Name, node.Symbol);
 
     public override string VisitBaroBinaryOp(BaroBinaryOp node)
     {
@@ -126,6 +126,12 @@ public sealed class BaroPrinter : BaroVisitor<string>
     {
         var text = Visit(operand);
         return PrecedenceOf(operand) < minPrecedence ? $"({text})" : text;
+    }
+    
+    private string Named(BaroIdentifier name, Symbol? symbol)
+    {
+        if (!showSymbolIds || symbol is null) return Visit(name);
+        return symbol is UnresolvedSymbol ? $"{Visit(name)}#?" : $"{Visit(name)}#{symbol.Id}";
     }
 
     private string JoinLines<TNode>(IEnumerable<TNode> nodes) where TNode : IBaroNode =>

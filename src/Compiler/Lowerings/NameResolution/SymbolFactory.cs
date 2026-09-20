@@ -30,6 +30,14 @@ public class SymbolFactory(long firstSymbolId = 0)
         return bound;
     }
 
+    public BaroParameter Bind(BaroParameter declaration)
+    {
+        var symbol = SymbolFor(declaration);
+        var bound = declaration with { Symbol = symbol };
+        symbol.Update(bound);
+        return bound;
+    }
+
     public IBaroGlobalDefinition Bind(IBaroGlobalDefinition definition)
     {
         return definition switch

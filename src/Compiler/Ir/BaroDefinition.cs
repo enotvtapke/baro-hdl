@@ -19,8 +19,10 @@ public record BaroMacroDefinition(
     GlobalSymbol? IBaroGlobalDefinition.Symbol => Symbol;
 }
 
-public record BaroParameter(BaroIdentifier Name, IBaroExpression? DefaultValue = null)
-    : BaroNode;
+public record BaroParameter(BaroIdentifier Name, IBaroExpression? DefaultValue = null) : BaroNode
+{
+    public ParamSymbol? Symbol { get; init; }
+}
 
 public enum Visibility
 {

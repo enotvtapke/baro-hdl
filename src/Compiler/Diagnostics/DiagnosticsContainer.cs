@@ -17,8 +17,8 @@ public sealed class DiagnosticsContainer
     public IReadOnlyList<Diagnostic> Items => _items;
     public bool HasErrors => _items.Any(d => d.Severity == Severity.Error);
     public bool HasWarnings => _items.Any(d => d.Severity == Severity.Warning);
-    public List<Diagnostic> Errors => _items.FindAll(d => d.Severity == Severity.Error);
-    public List<Diagnostic> Warnings => _items.FindAll(d => d.Severity == Severity.Warning);
+    public IReadOnlyList<Diagnostic> Errors => _items.FindAll(d => d.Severity == Severity.Error);
+    public IReadOnlyList<Diagnostic> Warnings => _items.FindAll(d => d.Severity == Severity.Warning);
     public void Error(SourceSection span, string msg) => _items.Add(new(Severity.Error, msg, span));
     public void Error(IBaroNode node, string msg) => Error(node.SourceSection, msg);
     public void Warning(SourceSection span, string msg) => _items.Add(new(Severity.Warning, msg, span));

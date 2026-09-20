@@ -48,8 +48,11 @@ public class ConstSymbol(BaroConstDefinition owner) : GlobalSymbol
 
 public class ParamSymbol(BaroParameter owner) : DeclaredSymbol
 {
-    public override BaroParameter Owner { get; } = owner;
+    private BaroParameter _owner = owner;
+    public override BaroParameter Owner => _owner;
     public override string Name => Owner.Name.Name;
+
+    public void Update(BaroParameter owner) => _owner = owner;
 }
 
 public class ImportAliasSymbol : DeclaredSymbol

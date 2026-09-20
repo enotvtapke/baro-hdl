@@ -2,14 +2,19 @@ namespace Compiler;
 
 public class BaroCompiler
 {
-    public static void Main(string[] args)
+    private const string Usage = "Usage: baro <file.baro> [--ids]\n  --ids  print symbol ids next to names (debug output, not re-parseable)";
+
+    public static int Main(string[] args)
     {
-        if (args.Length < 1)
+        var flags = args.Where(a => a.StartsWith("--")).ToList();
+        var paths = args.Where(a => !a.StartsWith("--")).ToList();
+
+        if (paths.Count != 1 || flags.Any(f => f != "--ids"))
         {
-            Console.Error.Write("Path to .baro file is not specified");
-            return;
+            Console.Error.WriteLine(Usage);
+            return BaroDriver.UsageError;
         }
 
-        new BaroDriver().Run(args[0]);
+        return new BaroDriver().Run(paths[0], showSymbolIds: flags.Contains("--ids"));
     }
 }
