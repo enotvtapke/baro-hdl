@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Compiler.Support;
 
@@ -21,6 +22,23 @@ public abstract record Result<T>
             case Fail<T> l: onFail(l.Value); break;
             case Success<T> r: onSuccess(r.Value); break;
             default: throw new UnreachableException();
+        }
+    }
+    
+    public bool TryGetValue([MaybeNullWhen(false)] out T value, [MaybeNullWhen(true)] out Exception error)
+    {
+        switch (this)
+        {
+            case Success<T> s:
+                value = s.Value;
+                error = null;
+                return true;
+            case Fail<T> f:
+                value = default;
+                error = f.Value;
+                return false;
+            default:
+                throw new UnreachableException();
         }
     }
 }

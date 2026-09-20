@@ -1,11 +1,15 @@
 namespace Compiler;
 
-using System;
-
 public class BaroCompiler
 {
-    public static void Main()
+    public static void Main(string[] args)
     {
-        Console.WriteLine("Hello, World!");
+        if (args.Length < 1)
+        {
+            Console.Error.Write("Path to .baro file is not specified");
+            return;
+        }
+
+        new BaroDriver().Run(args[0]);
     }
 }
