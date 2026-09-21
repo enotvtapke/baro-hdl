@@ -58,6 +58,23 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         return builder.ToString();
     }
 
+    public override string VisitBaroBuiltInDefinition(BaroBuiltInDefinition node)
+    {
+        var builder = new StringBuilder();
+        builder.Append("builtin macro ");
+        builder.Append(Named(node.Name, node.Symbol));
+
+        if (node.Settings.Count > 0)
+        {
+            builder.Append('[').Append(JoinInline(node.Settings)).Append(']');
+        }
+
+        builder.Append('(').Append(JoinInline(node.Parameters)).Append(") -> ");
+        builder.Append(node.Outputs.Count > 0 ? $"{{ {JoinInline(node.Outputs)} }}" : "{}");
+
+        return builder.ToString();
+    }
+
     public override string VisitBaroConstDefinition(BaroConstDefinition node) =>
         $"{VisibilityPrefix(node.Visibility)}const {Named(node.Name, node.Symbol)} = {Visit(node.Value)}";
 
@@ -147,8 +164,8 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         {
             if (i > 0)
             {
-                // Consts stay packed together, everything multi-line gets breathing room.
-                var packed = definitions[i] is BaroConstDefinition && definitions[i - 1] is BaroConstDefinition;
+                // Single-line definitions stay packed together, everything multi-line gets breathing room.
+                var packed = IsSingleLine(definitions[i]) && IsSingleLine(definitions[i - 1]);
                 builder.Append(packed ? "\n" : "\n\n");
             }
 
@@ -157,6 +174,9 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
 
         return builder.ToString();
     }
+
+    private static bool IsSingleLine(IBaroGlobalDefinition definition) =>
+        definition is BaroConstDefinition or BaroBuiltInDefinition;
 
     private static string Indent(string text) =>
         string.Join("\n", text.Split('\n').Select(line => line.Length == 0 ? line : Indentation + line));

@@ -111,4 +111,31 @@ public class BaroPrinterTest
             ]) { SourceSection = section })
         );
     }
+
+    [Fact]
+    public void Print_RendersBuiltInDefinition()
+    {
+        var section = new SourceSection(1, 0, 0, 0, new SourceFile(new AbsolutePath("/tmp/Fake.trm"), ""));
+
+        var withSettings = new BaroBuiltInDefinition(
+            Id("Delay"),
+            [Param("delay", new BaroIntLiteral(1) { SourceSection = section })],
+            [Param("signal_in"), Param("set_delay", new BaroNotConnectedLiteral { SourceSection = section })],
+            [Id("signal_out")]
+        ) { SourceSection = section };
+        var withoutOutputs = new BaroBuiltInDefinition(Id("Sink"), [], [Param("signal_in")], [])
+            { SourceSection = section };
+
+        Assert.Equal(
+            "builtin macro Delay[delay = 1](signal_in, set_delay = _) -> { signal_out }",
+            BaroPrinter.Print(withSettings)
+        );
+        Assert.Equal("builtin macro Sink(signal_in) -> {}", BaroPrinter.Print(withoutOutputs));
+        return;
+
+        BaroIdentifier Id(string name) => new(name) { SourceSection = section };
+
+        BaroParameter Param(string name, IBaroExpression? defaultValue = null) =>
+            new(Id(name), defaultValue) { SourceSection = section };
+    }
 }

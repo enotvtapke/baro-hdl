@@ -7,6 +7,12 @@ public static class Constants
 {
     private static readonly SourceFile SyntheticSourceFile =
         new(new AbsolutePath(OperatingSystem.IsWindows() ? @"C:\synthetic" : "/synthetic"), "");
+    
+    private static readonly SourceFile PreludeSourceFile =
+        SyntheticSourceFile with { Path = SyntheticSourceFile.Path.Combine("prelude") };
+    
+    public static readonly SourceSection PreludeSourceSection =
+        new(-1, -1, -1, -1, PreludeSourceFile);
 
     public static readonly SourceSection SyntheticSourceSection =
         new(-1, -1, -1, -1, SyntheticSourceFile);

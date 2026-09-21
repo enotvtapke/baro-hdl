@@ -15,6 +15,7 @@ public class BaroImportsResolver(
     public IReadOnlyDictionary<AbsolutePath, BaroModuleEntry?> Resolve(BaroModule module)
     {
         var resolvedModules = new Dictionary<AbsolutePath, BaroModuleEntry?>();
+        ResolveInternal(BuiltIns.Prelude, new Stack<AbsolutePath>(), resolvedModules);
         ResolveInternal(module, new Stack<AbsolutePath>(), resolvedModules);
         return resolvedModules;
     }

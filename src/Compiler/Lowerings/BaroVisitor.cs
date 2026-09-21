@@ -10,6 +10,7 @@ public abstract class BaroVisitor<T>
             BaroModule n => VisitBaroModule(n),
             BaroImport n => VisitBaroImport(n),
             BaroMacroDefinition n => VisitBaroMacroDefinition(n),
+            BaroBuiltInDefinition n => VisitBaroBuiltInDefinition(n),
             BaroConstDefinition n => VisitBaroConstDefinition(n),
             BaroParameter n => VisitBaroParameter(n),
             BaroBlock n => VisitBaroBlock(n),
@@ -34,6 +35,8 @@ public abstract class BaroVisitor<T>
     public abstract T VisitBaroImport(BaroImport node);
 
     public abstract T VisitBaroMacroDefinition(BaroMacroDefinition node);
+    
+    public abstract T VisitBaroBuiltInDefinition(BaroBuiltInDefinition node);
 
     public abstract T VisitBaroConstDefinition(BaroConstDefinition node);
 

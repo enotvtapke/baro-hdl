@@ -7,15 +7,33 @@ public interface IBaroGlobalDefinition : IBaroNode
     GlobalSymbol? Symbol { get; }
 }
 
+public interface IBaroCallableDefinition : IBaroGlobalDefinition
+{
+    List<BaroParameter> Settings { get; }
+    List<BaroParameter> Parameters { get; }
+}
+
 public record BaroMacroDefinition(
     Visibility Visibility,
     BaroIdentifier Name,
     List<BaroParameter> Settings,
     List<BaroParameter> Parameters,
     BaroBlock Body
-) : BaroNode, IBaroGlobalDefinition
+) : BaroNode, IBaroCallableDefinition
 {
     public MacroSymbol? Symbol { get; init; }
+    GlobalSymbol? IBaroGlobalDefinition.Symbol => Symbol;
+}
+
+public record BaroBuiltInDefinition(
+    BaroIdentifier Name,
+    List<BaroParameter> Settings,
+    List<BaroParameter> Parameters,
+    List<BaroIdentifier> Outputs
+) : BaroNode, IBaroCallableDefinition
+{
+    public Visibility Visibility => Visibility.Public;
+    public BuiltInSymbol? Symbol { get; init; }
     GlobalSymbol? IBaroGlobalDefinition.Symbol => Symbol;
 }
 

@@ -22,6 +22,14 @@ public class SymbolFactory(long firstSymbolId = 0)
         return bound;
     }
     
+    public BaroBuiltInDefinition Bind(BaroBuiltInDefinition definition)
+    {
+        var symbol = new BuiltInSymbol(definition) { Id = _nextSymbolId++ };
+        var bound = definition with { Symbol = symbol };
+        symbol.Update(bound);
+        return bound;
+    }
+    
     public BaroDefineVarStatement Bind(BaroDefineVarStatement definition)
     {
         var symbol = SymbolFor(definition);
@@ -44,6 +52,7 @@ public class SymbolFactory(long firstSymbolId = 0)
         {
             BaroConstDefinition baroConstDefinition => Bind(baroConstDefinition),
             BaroMacroDefinition baroMacroDefinition => Bind(baroMacroDefinition),
+            BaroBuiltInDefinition baroBuiltInDefinition => Bind(baroBuiltInDefinition),
             _ => throw new ArgumentOutOfRangeException(nameof(definition))
         };
     }

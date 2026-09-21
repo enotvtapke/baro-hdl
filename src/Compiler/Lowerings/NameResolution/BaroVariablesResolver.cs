@@ -164,6 +164,9 @@ public sealed class BaroVariablesResolver(
         switch (candidates.Count)
         {
             case 0:
+                if (modules[Constants.PreludeSourceSection.SourceFile.Path].PublicGlobals
+                    .TryGetValue(name, out var builtIn))
+                    return builtIn;
                 diagnostics.Error(reference, $"Unresolved reference '{name}'");
                 return symbolFactory.UnresolvedSymbol(name);
             case 1:

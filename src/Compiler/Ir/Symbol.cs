@@ -38,6 +38,14 @@ public class MacroSymbol(BaroMacroDefinition owner) : GlobalSymbol
     public void Update(BaroMacroDefinition owner) => _owner = owner;
 }
 
+public class BuiltInSymbol(BaroBuiltInDefinition owner) : GlobalSymbol
+{
+    private BaroBuiltInDefinition _owner = owner;
+    public override BaroBuiltInDefinition Owner => _owner;
+
+    public void Update(BaroBuiltInDefinition owner) => _owner = owner;
+}
+
 public class ConstSymbol(BaroConstDefinition owner) : GlobalSymbol
 {
     private BaroConstDefinition _owner = owner;
