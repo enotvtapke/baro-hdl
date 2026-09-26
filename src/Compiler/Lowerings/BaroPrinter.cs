@@ -89,7 +89,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
             : $"{{\n{Indent(JoinLines(node.Statements))}\n}}";
 
     public override string VisitBaroDefineVarStatement(BaroDefineVarStatement node) =>
-        $"{(node.Output ? "output " : "")}{Named(node.Name, node.Symbol)} = {Visit(node.Value)}";
+        $"{Named(node.Name, node.Symbol)} = {Visit(node.Value)}";
 
     public override string VisitBaroCall(BaroCall node)
     {

@@ -22,22 +22,23 @@ const : PUB? CONST IDENT '=' NEWLINE* expr ;
 
 macro : PUB? MACRO IDENT 
     ('[' (settings+=macroParam (',' settings+=macroParam)*)? ']')? 
-    '(' (params+=macroParam (',' params+=macroParam)*)? ')' macroBody ;
+    '(' (params+=macroParam (',' params+=macroParam)*)? ')' block ;
 
 macroParam : IDENT ('=' NEWLINE* expr)? ;
 
-macroBody : '{' sep? (stmt (sep stmt)*)? sep? '}' ;
+block : '{' sep? (stmt (sep stmt)*)? sep? expr '}' ;
 
 inputDecl : INPUT IDENT ;
 
 stmt 
-    : OUTPUT? IDENT '=' NEWLINE* expr        # DefineVarStmt
+    : IDENT '=' NEWLINE* expr # DefineVarStmt
     ;
 
 expr 
     : STRING                                                            # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
     | IDENT                                                             # ReferenceExpr
+    | block                                                             # BlockExpr
     | expr macroCallArgs                                                # CallExpr
     | '(' expr ')'                                                      # ParenExpr
     | expr NEWLINE* '.' IDENT                                           # DotExpr
@@ -60,7 +61,6 @@ IMPORT: 'import';
 AS: 'as';
 CONST: 'const';
 INPUT: 'input';
-OUTPUT: 'output';
 PUB: 'pub';
 
 LPAREN : '(' { _depth++; } ;

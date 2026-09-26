@@ -5,13 +5,15 @@ public interface IBaroExpression : IBaroNode;
 public record BaroCall(IBaroExpression Callee, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
     : BaroNode, IBaroExpression;
 
-public record BaroStringLiteral(string Value) : BaroNode, IBaroExpression;
+public interface IBaroLiteral : IBaroExpression;
 
-public record BaroIntLiteral(long Value) : BaroNode, IBaroExpression;
+public record BaroStringLiteral(string Value) : BaroNode, IBaroLiteral;
 
-public record BaroFloatLiteral(double Value) : BaroNode, IBaroExpression;
+public record BaroIntLiteral(long Value) : BaroNode, IBaroLiteral;
 
-public record BaroNotConnectedLiteral : BaroNode, IBaroExpression;
+public record BaroFloatLiteral(double Value) : BaroNode, IBaroLiteral;
+
+public record BaroNotConnectedLiteral : BaroNode, IBaroLiteral;
 
 public record BaroCallArgument(IBaroExpression Expression, BaroIdentifier? Name = null) : BaroNode;
 

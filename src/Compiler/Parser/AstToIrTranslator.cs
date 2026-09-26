@@ -70,7 +70,13 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             Constants.MainIdentifier,
             [],
             [.. inputs.Select(i => new BaroParameter(i.Name) { SourceSection = i.SourceSection })],
-            new BaroBlock(statements) { SourceSection = Constants.SyntheticSourceSection }
+            new BaroBlock(
+                statements,
+                new BaroIntLiteral(0) { SourceSection = Constants.SyntheticSourceSection }
+            )
+            {
+                SourceSection = Constants.SyntheticSourceSection
+            }
         )
         {
             SourceSection = Constants.SyntheticSourceSection
@@ -99,7 +105,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             Name: Ident(context.IDENT()),
             Settings: context._settings.Select(VisitMacroParam).ToList(),
             Parameters: context._params.Select(VisitMacroParam).ToList(),
-            Body: VisitMacroBody(context.macroBody())
+            Body: VisitBlock(context.block())
         )
         {
             SourceSection = Section(context)
@@ -114,8 +120,8 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroBlock VisitMacroBody(BaroParser.MacroBodyContext context) =>
-        new(context.stmt().Select(VisitStmt).ToList())
+    public override BaroBlock VisitBlock(BaroParser.BlockContext context) =>
+        new(context.stmt().Select(VisitStmt).ToList(), VisitExpr(context.expr()))
         {
             SourceSection = Section(context)
         };
@@ -128,7 +134,6 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
     public override BaroDefineVarStatement VisitDefineVarStmt(BaroParser.DefineVarStmtContext context) =>
         new(
-            Output: context.OUTPUT() is not null,
             Name: Ident(context.IDENT()),
             Value: VisitExpr(context.expr())
         )

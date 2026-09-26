@@ -48,27 +48,27 @@ public class BaroVariablesResolverTest
     {
         var (module, diagnostics) = Resolve("""
                                             input a
-                                            sum = Add(a, a)
+                                            sum = Adder(a, a)
                                             """);
 
         Assert.Empty(diagnostics.Items);
         var symbol = Assert.IsType<BuiltInSymbol>(CalleeSymbolOf(module));
-        Assert.Equal("Add", symbol.Name);
+        Assert.Equal("Adder", symbol.Name);
     }
 
     [Fact]
     public void Lookup_UserMacro_ShadowsBuiltIn()
     {
         var (module, diagnostics) = Resolve("""
-                                            macro Add(x, y) { output out = x }
+                                            macro Adder(x, y) { output out = x }
 
                                             input a
-                                            sum = Add(a, a)
+                                            sum = Adder(a, a)
                                             """);
 
         Assert.Empty(diagnostics.Items);
         var symbol = Assert.IsType<MacroSymbol>(CalleeSymbolOf(module));
-        Assert.Equal("Add", symbol.Name);
+        Assert.Equal("Adder", symbol.Name);
     }
 
     [Fact]
@@ -79,11 +79,11 @@ public class BaroVariablesResolverTest
             import "lib.trm"
 
             input a
-            sum = Add(a, a)
+            sum = Adder(a, a)
             """,
             new Dictionary<string, string>
             {
-                ["/tmp/lib.trm"] = "pub macro Add(x, y) { output out = x }"
+                ["/tmp/lib.trm"] = "pub macro Adder(x, y) { output out = x }"
             }
         );
 
