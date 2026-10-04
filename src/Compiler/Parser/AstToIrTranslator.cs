@@ -5,6 +5,7 @@ using Compiler.Ir;
 using Compiler.Parser.Generated;
 using Compiler.Source;
 using Compiler.Support;
+using static Compiler.Ir.BaroStructLiteral;
 
 namespace Compiler.Parser;
 
@@ -153,6 +154,30 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
+    public override BaroStructLiteral VisitStructLiteral(BaroParser.StructLiteralContext context)
+    {
+        return new BaroStructLiteral(context.structLiteralField().Select(ToStructLiteralField).ToList())
+        {
+            SourceSection = Section(context)
+        };
+
+        BaroStructLiteralField ToStructLiteralField(BaroParser.StructLiteralFieldContext fieldContext)
+        {
+            if (fieldContext.expr() is null)
+            {
+                return new BaroStructLiteralField(
+                    Name: Ident(fieldContext.IDENT()),
+                    Value: new BaroReference(Ident(fieldContext.IDENT()))
+                    {
+                        SourceSection = Section(fieldContext.IDENT())
+                    }
+                );
+            }
+
+            return new BaroStructLiteralField(Name: Ident(fieldContext.IDENT()), Value: VisitExpr(fieldContext.expr()));
+        }
+    }
+    
     public override BaroReference VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
         new(Ident(context.IDENT()))
         {

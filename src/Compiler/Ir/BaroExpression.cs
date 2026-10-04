@@ -1,3 +1,5 @@
+using static Compiler.Ir.BaroStructLiteral;
+
 namespace Compiler.Ir;
 
 public interface IBaroExpression : IBaroNode;
@@ -12,6 +14,11 @@ public record BaroStringLiteral(string Value) : BaroNode, IBaroLiteral;
 public record BaroIntLiteral(long Value) : BaroNode, IBaroLiteral;
 
 public record BaroFloatLiteral(double Value) : BaroNode, IBaroLiteral;
+
+public record BaroStructLiteral(List<BaroStructLiteralField> Fields) : BaroNode, IBaroLiteral
+{
+    public record BaroStructLiteralField(BaroIdentifier Name, IBaroExpression Value);
+};
 
 public record BaroNotConnectedLiteral : BaroNode, IBaroLiteral;
 

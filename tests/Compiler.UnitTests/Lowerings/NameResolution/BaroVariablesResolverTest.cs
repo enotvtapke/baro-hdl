@@ -31,6 +31,7 @@ public class BaroVariablesResolverTest
 
         var symbolFactory = new SymbolFactory();
         var entries = new BaroImportsResolver(diagnostics, sourceManager, symbolFactory).Resolve(parsed);
+        // TODO diagnostics.HasErrors should be checked just like in BaroDriver
         var modules = entries.ToDictionary(e => e.Key, e => e.Value!);
         var resolver = new BaroVariablesResolver(modules[mainPath], modules, symbolFactory, diagnostics);
         return (resolver.VisitBaroModule(modules[mainPath].Module), diagnostics);
@@ -60,7 +61,7 @@ public class BaroVariablesResolverTest
     public void Lookup_UserMacro_ShadowsBuiltIn()
     {
         var (module, diagnostics) = Resolve("""
-                                            macro Adder(x, y) { output out = x }
+                                            macro Adder(x, y) { x }
 
                                             input a
                                             sum = Adder(a, a)
@@ -83,7 +84,7 @@ public class BaroVariablesResolverTest
             """,
             new Dictionary<string, string>
             {
-                ["/tmp/lib.trm"] = "pub macro Adder(x, y) { output out = x }"
+                ["/tmp/lib.trm"] = "pub macro Adder(x, y) { x }"
             }
         );
 

@@ -37,6 +37,7 @@ stmt
 expr 
     : STRING                                                            # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
+    | structLiteral                                                     # StructLiteralExpr
     | IDENT                                                             # ReferenceExpr
     | block                                                             # BlockExpr
     | expr macroCallArgs                                                # CallExpr
@@ -49,6 +50,10 @@ expr
     | l=expr op='^^'                         NEWLINE* r=expr            # XorExpr
     | l=expr op='||'                         NEWLINE* r=expr            # OrExpr
     ;
+
+structLiteral : '{' sep? (structLiteralField (',' structLiteralField)*)? sep ? '}' ;
+
+structLiteralField : IDENT ':' expr | IDENT ;
 
 macroCallArgs : ('[' (settings+=macroCallArg (',' settings+=macroCallArg)*)? ']')? '(' (args+=macroCallArg (',' args+=macroCallArg)*)? ')' ;
 
