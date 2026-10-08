@@ -65,23 +65,10 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
             maxPhase = phase > maxPhase ? phase : maxPhase;
         }
-
-        var mainFunction = new BaroMacroDefinition(
-            Visibility.Public,
-            Constants.MainIdentifier,
-            [],
-            [.. inputs.Select(i => new BaroParameter(i.Name) { SourceSection = i.SourceSection })],
-            new BaroBlock(
-                statements,
-                new BaroIntLiteral(0) { SourceSection = Constants.SyntheticSourceSection }
-            )
-            {
-                SourceSection = Constants.SyntheticSourceSection
-            }
-        )
-        {
-            SourceSection = Constants.SyntheticSourceSection
-        };
+        var body = BuildBlock(statements, context.Eof().Symbol);
+        var first = inputs.FirstOrDefault() as IBaroNode ?? body;
+        var mainFunction = new BaroMacroDefinition(Visibility.Public, Constants.MainIdentifier, [], inputs, body)
+            { SourceSection = Span(first.SourceSection, body.SourceSection) };
 
         return new BaroModule(imports, definitions, mainFunction) { SourceSection = Section(context) };
     }
@@ -106,8 +93,17 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             Name: Ident(context.IDENT()),
             Settings: context._settings.Select(VisitMacroParam).ToList(),
             Parameters: context._params.Select(VisitMacroParam).ToList(),
-            Body: VisitBlock(context.block())
+            Body: (BaroBlock) Visit(context.macroBody())
         )
+        {
+            SourceSection = Section(context)
+        };
+
+    public override BaroBlock VisitMacroBlockBody(BaroParser.MacroBlockBodyContext context) => 
+        VisitBlock(context.block());
+
+    public override BaroBlock VisitMacroExprBody(BaroParser.MacroExprBodyContext context) =>
+        new([], VisitExpr(context.expr()))
         {
             SourceSection = Section(context)
         };
@@ -122,10 +118,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         };
 
     public override BaroBlock VisitBlock(BaroParser.BlockContext context) =>
-        new(context.stmt().Select(VisitStmt).ToList(), VisitExpr(context.expr()))
-        {
-            SourceSection = Section(context)
-        };
+        BuildBlock(context.stmt().Select(VisitStmt).ToList(), context.Stop) with { SourceSection = Section(context) };
 
     public override BaroParameter VisitInputDecl(BaroParser.InputDeclContext context) =>
         new(Ident(context.IDENT()))
@@ -142,6 +135,9 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
+    public override BaroExprStatement VisitExprStmt(BaroParser.ExprStmtContext context) => 
+        new(VisitExpr(context.expr())) { SourceSection = Section(context)};
+
     public override BaroStringLiteral VisitStringLiteralExpr(BaroParser.StringLiteralExprContext context) =>
         new(Unescape(context.STRING().GetText()))
         {
@@ -153,6 +149,12 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         {
             SourceSection = Section(context)
         };
+
+    public override BaroBlock VisitBlockExpr(BaroParser.BlockExprContext context) =>
+        VisitBlock(context.block());
+
+    public override BaroStructLiteral VisitStructLiteralExpr(BaroParser.StructLiteralExprContext context) =>
+        VisitStructLiteral(context.structLiteral());
 
     public override BaroStructLiteral VisitStructLiteral(BaroParser.StructLiteralContext context)
     {
@@ -248,6 +250,17 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         {
             SourceSection = Section(context)
         };
+    
+    private BaroBlock BuildBlock(List<IBaroStatement> statements, IToken closing)
+    {
+        var (body, result) = statements is [.., BaroExprStatement tail]
+            ? (statements[..^1], tail.Expr)
+            : (statements, Constants.Unit(Before(closing)));
+
+        var first = body.FirstOrDefault() as IBaroNode ?? result;
+        return new BaroBlock(body, result)
+            { SourceSection = Span(first.SourceSection, result.SourceSection) };
+    }
 
     private SourceSection Section(ParserRuleContext context) =>
         Section(context.Start, context.Stop ?? context.Start);
@@ -261,6 +274,23 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             StartCol: start.Column,
             StartOffset: start.StartIndex,
             EndOffset: stop.StopIndex,
+            SourceFile: sourceFile
+        );
+    
+    private SourceSection Span(SourceSection first, SourceSection last)
+    {
+        if (first.SourceFile.Path != last.SourceFile.Path)
+            throw new BaroCompilationException($"Cannot build source section spanning sections from different files:\n" +
+                                               $"{first.SourceFile.Path} and {last.SourceFile.Path}");
+        return first with { EndOffset = last.EndOffset };
+    }
+    
+    private SourceSection Before(IToken token) =>
+        new(
+            StartLine: token.Line,
+            StartCol: token.Column,
+            StartOffset: token.StartIndex,
+            EndOffset: token.StartIndex - 1,   // zero-width
             SourceFile: sourceFile
         );
 

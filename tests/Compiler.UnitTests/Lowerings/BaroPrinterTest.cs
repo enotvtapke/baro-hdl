@@ -22,13 +22,14 @@ public class BaroPrinterTest
                               
                               pub macro SmartSensor(tempIn) {
                                       isCritical = Greater(tempIn, THRESHOLD)
-                                  output alarmOut = isCritical
+                                  {alarmOut:isCritical,   displayOut:tempIn}
                               }
 
                                 input waterTemp
                               monitor = SmartSensor(waterTemp)
                               
-                              output siren = monitor.alarmOut
+                              siren = monitor.alarmOut
+                                { siren }
                               """;
 
         Assert.Equal(
@@ -41,13 +42,14 @@ public class BaroPrinterTest
 
             pub macro SmartSensor(tempIn) {
                 isCritical = Greater(tempIn, THRESHOLD)
-                output alarmOut = isCritical
+                { alarmOut: isCritical, displayOut: tempIn }
             }
 
             input waterTemp
 
             monitor = SmartSensor(waterTemp)
-            output siren = monitor.alarmOut
+            siren = monitor.alarmOut
+            { siren: siren }
 
             """,
             BaroPrinter.Print(Parse(source))
@@ -55,11 +57,11 @@ public class BaroPrinterTest
     }
     
     [Fact]
-    public void Print_EmptyModule()
+    public void Print_MinimalModule()
     {
         const string source = "";
 
-        Assert.Equal("", BaroPrinter.Print(Parse(source)));
+        Assert.Equal("{}\n", BaroPrinter.Print(Parse(source)));
     }
 
     [Theory]
@@ -79,15 +81,18 @@ public class BaroPrinterTest
     [InlineData("x=F[s=1,t=2](a,b)", "x = F[s = 1, t = 2](a, b)")]
     [InlineData("x=F()", "x = F()")]
     public void Print_RoundTripsExpressions(string source, string expected) =>
-        Assert.Equal(expected + "\n", BaroPrinter.Print(Parse(source)));
+        Assert.Equal(expected + "\n{}\n", BaroPrinter.Print(Parse(source + "\n{}")));
 
     [Fact]
     public void Print_IsIdempotent()
     {
         const string source = """
                               pub macro M[gain = 2 * 3](a, b = "1") {
-                                  output o = (a && b) == gain
+                                  o = (a && b) == gain
+                                  { o, unit: {} }
                               }
+
+                              {}
                               """;
 
         var once = BaroPrinter.Print(Parse(source));

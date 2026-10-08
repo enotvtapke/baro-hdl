@@ -6,3 +6,5 @@ public record BaroDefineVarStatement(BaroIdentifier Name, IBaroExpression Value)
 {
     public VarSymbol? Symbol { get; init; }
 }
+
+public record BaroExprStatement(IBaroExpression Expr) : BaroNode, IBaroStatement;

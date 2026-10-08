@@ -22,16 +22,22 @@ const : PUB? CONST IDENT '=' NEWLINE* expr ;
 
 macro : PUB? MACRO IDENT 
     ('[' (settings+=macroParam (',' settings+=macroParam)*)? ']')? 
-    '(' (params+=macroParam (',' params+=macroParam)*)? ')' block ;
+    '(' (params+=macroParam (',' params+=macroParam)*)? ')' macroBody ;
+
+macroBody
+    : block    # MacroBlockBody
+    | '=' expr # MacroExprBody
+    ;
 
 macroParam : IDENT ('=' NEWLINE* expr)? ;
 
-block : '{' sep? (stmt (sep stmt)*)? sep? expr '}' ;
+block : '{' sep? (stmt (sep stmt)*)? sep? '}' ;
 
 inputDecl : INPUT IDENT ;
 
 stmt 
     : IDENT '=' NEWLINE* expr # DefineVarStmt
+    | expr                    # ExprStmt
     ;
 
 expr 
@@ -51,9 +57,9 @@ expr
     | l=expr op='||'                         NEWLINE* r=expr            # OrExpr
     ;
 
-structLiteral : '{' sep? (structLiteralField (',' structLiteralField)*)? sep ? '}' ;
+structLiteral : '{' sep? (structLiteralField (',' sep? structLiteralField)*)? ','? sep? '}' ;
 
-structLiteralField : IDENT ':' expr | IDENT ;
+structLiteralField : IDENT ':' sep? expr | IDENT ;
 
 macroCallArgs : ('[' (settings+=macroCallArg (',' settings+=macroCallArg)*)? ']')? '(' (args+=macroCallArg (',' args+=macroCallArg)*)? ')' ;
 

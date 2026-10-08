@@ -43,10 +43,16 @@ Blocks have the following syntax:
     expr
 }
 
-Statements are newline separated, all other withespaces are ignored. 
+Statements are newline separated, all other withespaces are ignored. User can omit the last expr in block. In this case
+unit expression ('{}') is added at the end of the block impicitely.
 
 ### Macro substitution
 
 Each call to macro is replaced with block. Substituted block starts with variable declarations, where each variable declares
 a parameter of the call, then follow statements and expression from the body of the macro. Expression is a return value of 
 the function. Baro does not have return keyword because it not needed.
+
+### Side effects
+
+In Barotrauma there is only a single component with side effect: Wifi. Every usage of Wifi component in imported library should 
+be reported in logs to make side effect visible for the user. Or another way to make it visible should be proposed.

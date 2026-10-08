@@ -29,7 +29,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
             JoinLines(node.Imports),
             JoinDefinitions(node.Definitions),
             string.Join("\n", node.Main.Parameters.Select(p => $"input {Named(p.Name, p.Symbol)}")),
-            JoinLines(node.Main.Body.Statements)
+            JoinLines(node.Main.Body.Statements.Append<IBaroNode>(node.Main.Body.Expression))
         }.Where(section => section.Length > 0).ToList();
 
         return sections.Count > 0 ? string.Join("\n\n", sections) + "\n" : "";
@@ -84,12 +84,12 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
             : $"{Named(node.Name, node.Symbol)} = {Visit(node.DefaultValue)}";
 
     public override string VisitBaroBlock(BaroBlock node) =>
-        node.Statements.Count == 0
-            ? "{\n}"
-            : $"{{\n{Indent(JoinLines(node.Statements))}\n}}";
+        $"{{\n{Indent(JoinLines(node.Statements.Append<IBaroNode>(node.Expression)))}\n}}";
 
     public override string VisitBaroDefineVarStatement(BaroDefineVarStatement node) =>
         $"{Named(node.Name, node.Symbol)} = {Visit(node.Value)}";
+
+    public override string VisitBaroExprStatement(BaroExprStatement node) => Visit(node.Expr);
 
     public override string VisitBaroCall(BaroCall node)
     {
@@ -113,6 +113,12 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         // Keep floats visually distinct from integers: 1 -> 1.0, but leave 1E+30 and NaN alone.
         return text.AsSpan().IndexOfAny('.', 'E', 'N') >= 0 ? text : text + ".0";
     }
+
+    // TODO Add line breaks to too big struct literals
+    public override string VisitBaroStructLiteral(BaroStructLiteral node) =>
+        node.Fields.Count == 0
+            ? "{}"
+            : $"{{ {string.Join(", ", node.Fields.Select(f => $"{Visit(f.Name)}: {Visit(f.Value)}"))} }}";
 
     public override string VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node) => "_";
 

@@ -92,7 +92,8 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
     {
         return node with
         {
-            Statements = node.Statements.Select(VisitAndCast).ToList()
+            Statements = node.Statements.Select(VisitAndCast).ToList(),
+            Expression = VisitAndCast(node.Expression)
         };
     }
 
@@ -105,6 +106,14 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
         result.Symbol?.Update(result);
         return result;
+    }
+
+    public override BaroNode VisitBaroExprStatement(BaroExprStatement node)
+    {
+        return node with
+        {
+            Expr = VisitAndCast(node.Expr)
+        };
     }
 
     public override BaroNode VisitBaroCall(BaroCall node)
@@ -139,6 +148,20 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
     public override BaroNode VisitBaroFloatLiteral(BaroFloatLiteral node)
     {
         return node;
+    }
+
+    public override BaroNode VisitBaroStructLiteral(BaroStructLiteral node)
+    {
+        return node with
+        {
+            Fields = node.Fields
+                .Select(field => new BaroStructLiteral.BaroStructLiteralField(
+                        Name: VisitAndCast(field.Name),
+                        Value: VisitAndCast(field.Value)
+                    )
+                )
+                .ToList()
+        };
     }
 
     public override BaroNode VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
