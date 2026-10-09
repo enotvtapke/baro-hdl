@@ -1,11 +1,11 @@
-## Trauma HDL
-Trauma is a hardware description language (HDL) for Barotrauma computer game.
+## Baro HDL
+Baro is a hardware description language (HDL) for Barotrauma computer game.
 
 ### Types
 
 This section is outdated and will be reworked.
 
-There are 3 types in Trauma language:
+There are 3 types in Baro language:
 * _Wire_
 * _Wire bundle_ `{ tempOut, turbinOut }`
 * _Const_
