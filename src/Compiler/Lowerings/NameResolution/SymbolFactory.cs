@@ -46,7 +46,7 @@ public class SymbolFactory(long firstSymbolId = 0)
         return bound;
     }
 
-    public IBaroGlobalDefinition Bind(IBaroGlobalDefinition definition)
+    public IBaroDefinition Bind(IBaroDefinition definition)
     {
         return definition switch
         {

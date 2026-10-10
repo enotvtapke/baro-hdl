@@ -4,6 +4,8 @@ namespace Compiler.Ir;
 
 public interface IBaroExpression : IBaroNode;
 
+public record BaroBlock(List<IBaroStatement> Statements, IBaroExpression Expression) : BaroNode, IBaroExpression;
+
 public record BaroCall(IBaroExpression Callee, List<BaroCallArgument> Settings, List<BaroCallArgument> Arguments)
     : BaroNode, IBaroExpression;
 

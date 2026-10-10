@@ -8,6 +8,8 @@ baroModule
     : sep? (topLevel (sep topLevel)*)? sep? EOF
     ;
 
+// TODO add syntax for explicit main as an alternative to compiler generated main. Make main nullable and do not create 
+// that when there is neither explicit definition nor inputs or statements 
 topLevel
     : baroImport
     | const
@@ -31,7 +33,13 @@ macroBody
 
 macroParam : IDENT ('=' NEWLINE* expr)? ;
 
-block : '{' sep? (stmt (sep stmt)*)? sep? '}' ;
+block : '{' sep? (blockElem (sep blockElem)*)? sep? '}' ;
+
+blockElem
+    : const # ConstBlockElem
+    | macro # MacroBlockElem
+    | stmt  # StmtBlockElem
+    ;
 
 inputDecl : INPUT IDENT ;
 

@@ -23,7 +23,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     public override BaroModule VisitBaroModule(BaroParser.BaroModuleContext context)
     {
         var imports = new List<BaroImport>();
-        var definitions = new List<IBaroGlobalDefinition>();
+        var definitions = new List<IBaroDefinition>();
         var inputs = new List<BaroParameter>();
         var statements = new List<IBaroStatement>();
 
@@ -38,7 +38,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
                     phase = Phase.Imports;
                     imports.Add(import);
                     break;
-                case IBaroGlobalDefinition definition:
+                case IBaroDefinition definition:
                     phase = Phase.Definitions;
                     definitions.Add(definition);
                     break;
@@ -118,7 +118,23 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         };
 
     public override BaroBlock VisitBlock(BaroParser.BlockContext context) =>
-        BuildBlock(context.stmt().Select(VisitStmt).ToList(), context.Stop) with { SourceSection = Section(context) };
+        BuildBlock(context.blockElem().Select(Visit).Cast<IBaroStatement>().ToList(), context.Stop) with 
+            { SourceSection = Section(context) };
+
+    public override IBaroNode VisitConstBlockElem(BaroParser.ConstBlockElemContext context)
+    {
+        return VisitConst(context.@const());
+    }
+
+    public override IBaroNode VisitMacroBlockElem(BaroParser.MacroBlockElemContext context)
+    {
+        return VisitMacro(context.macro());
+    }
+
+    public override IBaroNode VisitStmtBlockElem(BaroParser.StmtBlockElemContext context)
+    {
+        return VisitStmt(context.stmt());
+    }
 
     public override BaroParameter VisitInputDecl(BaroParser.InputDeclContext context) =>
         new(Ident(context.IDENT()))

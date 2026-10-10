@@ -30,7 +30,7 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         return node with
         {
             Imports = node.Imports.Select(VisitAndCast).ToList(),
-            Definitions = node.Definitions.Select(VisitAndCast).ToList(),
+            GlobalDefinitions = node.GlobalDefinitions.Select(VisitAndCast).ToList(),
             Main = VisitAndCast(node.Main)
         };
     }

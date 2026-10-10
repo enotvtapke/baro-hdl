@@ -4,7 +4,7 @@ namespace Compiler.Ir;
 
 public record BaroModule(
     List<BaroImport> Imports,
-    List<IBaroGlobalDefinition> Definitions,
+    List<IBaroDefinition> GlobalDefinitions,
     BaroMacroDefinition Main
 ) : BaroNode;
 

@@ -14,9 +14,9 @@ public abstract class DeclaredSymbol : Symbol
     public abstract IBaroNode Owner { get; }
 }
 
-public abstract class GlobalSymbol : DeclaredSymbol
+public abstract class DefinitionSymbol : DeclaredSymbol
 {
-    public abstract override IBaroGlobalDefinition Owner { get; }
+    public abstract override IBaroDefinition Owner { get; }
 
     public override string Name => Owner.Name.Name;
 }
@@ -30,7 +30,7 @@ public class VarSymbol(BaroDefineVarStatement owner) : DeclaredSymbol
     public void Update(BaroDefineVarStatement owner) => _owner = owner;
 }
 
-public class MacroSymbol(BaroMacroDefinition owner) : GlobalSymbol
+public class MacroSymbol(BaroMacroDefinition owner) : DefinitionSymbol
 {
     private BaroMacroDefinition _owner = owner;
     public override BaroMacroDefinition Owner => _owner;
@@ -38,7 +38,7 @@ public class MacroSymbol(BaroMacroDefinition owner) : GlobalSymbol
     public void Update(BaroMacroDefinition owner) => _owner = owner;
 }
 
-public class BuiltInSymbol(BaroBuiltInDefinition owner) : GlobalSymbol
+public class BuiltInSymbol(BaroBuiltInDefinition owner) : DefinitionSymbol
 {
     private BaroBuiltInDefinition _owner = owner;
     public override BaroBuiltInDefinition Owner => _owner;
@@ -46,7 +46,7 @@ public class BuiltInSymbol(BaroBuiltInDefinition owner) : GlobalSymbol
     public void Update(BaroBuiltInDefinition owner) => _owner = owner;
 }
 
-public class ConstSymbol(BaroConstDefinition owner) : GlobalSymbol
+public class ConstSymbol(BaroConstDefinition owner) : DefinitionSymbol
 {
     private BaroConstDefinition _owner = owner;
     public override BaroConstDefinition Owner => _owner;

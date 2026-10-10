@@ -1,13 +1,13 @@
 namespace Compiler.Ir;
 
-public interface IBaroGlobalDefinition : IBaroNode
+public interface IBaroDefinition : IBaroStatement
 {
     Visibility Visibility { get; }
     BaroIdentifier Name { get; }
-    GlobalSymbol? Symbol { get; }
+    DefinitionSymbol? Symbol { get; }
 }
 
-public interface IBaroCallableDefinition : IBaroGlobalDefinition
+public interface IBaroCallableDefinition : IBaroDefinition
 {
     List<BaroParameter> Settings { get; }
     List<BaroParameter> Parameters { get; }
@@ -22,7 +22,7 @@ public record BaroMacroDefinition(
 ) : BaroNode, IBaroCallableDefinition
 {
     public MacroSymbol? Symbol { get; init; }
-    GlobalSymbol? IBaroGlobalDefinition.Symbol => Symbol;
+    DefinitionSymbol? IBaroDefinition.Symbol => Symbol;
 }
 
 public record BaroBuiltInDefinition(
@@ -34,7 +34,7 @@ public record BaroBuiltInDefinition(
 {
     public Visibility Visibility => Visibility.Public;
     public BuiltInSymbol? Symbol { get; init; }
-    GlobalSymbol? IBaroGlobalDefinition.Symbol => Symbol;
+    DefinitionSymbol? IBaroDefinition.Symbol => Symbol;
 }
 
 public record BaroParameter(BaroIdentifier Name, IBaroExpression? DefaultValue = null) : BaroNode
@@ -48,11 +48,9 @@ public enum Visibility
     Private
 }
 
-public record BaroBlock(List<IBaroStatement> Statements, IBaroExpression Expression) : BaroNode, IBaroExpression;
-
 public record BaroConstDefinition(Visibility Visibility, BaroIdentifier Name, IBaroExpression Value)
-    : BaroNode, IBaroGlobalDefinition
+    : BaroNode, IBaroDefinition
 {
     public ConstSymbol? Symbol { get; init; }
-    GlobalSymbol? IBaroGlobalDefinition.Symbol => Symbol;
+    DefinitionSymbol? IBaroDefinition.Symbol => Symbol;
 }

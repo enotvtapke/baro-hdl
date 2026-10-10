@@ -152,7 +152,7 @@ public sealed class BaroVariablesResolver(
         if (resolvedModule.PublicGlobals.TryGetValue(name, out var globalSymbol)) return globalSymbol;
         if (resolvedModule.PrivateGlobals.TryGetValue(name, out globalSymbol)) return globalSymbol;
         if (_importAliases.TryGetValue(name, out var moduleSymbol)) return moduleSymbol;
-        List<GlobalSymbol> candidates = [];
+        List<DefinitionSymbol> candidates = [];
         foreach (var import in resolvedModule.Module.Imports.Select(i =>
                      i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")
                  ))

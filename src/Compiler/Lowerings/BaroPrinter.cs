@@ -27,7 +27,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         var sections = new List<string>
         {
             JoinLines(node.Imports),
-            JoinDefinitions(node.Definitions),
+            JoinDefinitions(node.GlobalDefinitions),
             string.Join("\n", node.Main.Parameters.Select(p => $"input {Named(p.Name, p.Symbol)}")),
             JoinLines(node.Main.Body.Statements.Append<IBaroNode>(node.Main.Body.Expression))
         }.Where(section => section.Length > 0).ToList();
@@ -163,7 +163,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
     private string JoinInline<TNode>(IEnumerable<TNode> nodes) where TNode : IBaroNode =>
         string.Join(", ", nodes.Select(node => Visit(node)));
 
-    private string JoinDefinitions(List<IBaroGlobalDefinition> definitions)
+    private string JoinDefinitions(List<IBaroDefinition> definitions)
     {
         var builder = new StringBuilder();
         for (var i = 0; i < definitions.Count; i++)
@@ -181,7 +181,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         return builder.ToString();
     }
 
-    private static bool IsSingleLine(IBaroGlobalDefinition definition) =>
+    private static bool IsSingleLine(IBaroDefinition definition) =>
         definition is BaroConstDefinition or BaroBuiltInDefinition;
 
     private static string Indent(string text) =>

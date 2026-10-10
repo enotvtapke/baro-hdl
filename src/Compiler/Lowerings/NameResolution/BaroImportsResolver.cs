@@ -66,11 +66,11 @@ public class BaroImportsResolver(
             );
         }
 
-        Dictionary<string, IBaroGlobalDefinition> definitionsByName = [];
-        List<IBaroGlobalDefinition> definitions = new(module.Definitions.Count);
-        Dictionary<string, GlobalSymbol> publicDefinitions = [];
-        Dictionary<string, GlobalSymbol> privateDefinitions = [];
-        foreach (var definition in module.Definitions)
+        Dictionary<string, IBaroDefinition> definitionsByName = [];
+        List<IBaroDefinition> definitions = new(module.GlobalDefinitions.Count);
+        Dictionary<string, DefinitionSymbol> publicDefinitions = [];
+        Dictionary<string, DefinitionSymbol> privateDefinitions = [];
+        foreach (var definition in module.GlobalDefinitions)
         {
             var name = definition.Name.Name;
             if (name == Constants.MainIdentifier.Name)
@@ -112,7 +112,7 @@ public class BaroImportsResolver(
             new BaroModuleEntry(
                 module with
                 {
-                    Imports = imports, Definitions = definitions, Main = symbolFactory.Bind(module.Main)
+                    Imports = imports, GlobalDefinitions = definitions, Main = symbolFactory.Bind(module.Main)
                 },
                 publicDefinitions,
                 privateDefinitions
