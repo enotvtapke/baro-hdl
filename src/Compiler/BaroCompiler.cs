@@ -1,20 +1,67 @@
+using System.CommandLine;
+using Compiler.Pipeline;
+
 namespace Compiler;
 
-public class BaroCompiler
+public static class BaroCompiler
 {
-    private const string Usage = "Usage: baro <file.baro> [--ids]\n  --ids  print symbol ids next to names (debug output, not re-parseable)";
-
-    public static int Main(string[] args)
+    private static readonly Argument<string> File = new("file")
     {
-        var flags = args.Where(a => a.StartsWith("--")).ToList();
-        var paths = args.Where(a => !a.StartsWith("--")).ToList();
+        Description = "Source file to compile"
+    };
 
-        if (paths.Count != 1 || flags.Any(f => f != "--ids"))
+    private static readonly Option<bool> Ids = new("--ids")
+    {
+        Description = "Print symbol ids next to names (debug output, not re-parseable)"
+    };
+
+    private static readonly Option<bool> PrintAfterAll = new("--print-after-all")
+    {
+        Description = "Dump the IR to stderr after every stage"
+    };
+
+    private static readonly Option<Stage?> StopAfter = new Option<Stage?>("--stop-after")
+    {
+        Description = "Stop after the given stage and print the IR as of that stage; runs all stages when omitted",
+        HelpName = "stage"
+    }.AcceptOnlyFromAmong(Enum.GetNames<Stage>());
+
+    private static readonly RootCommand Root = CreateRoot();
+
+    public static int Main(string[] args) => Run(args, Console.Out, Console.Error);
+
+    public static int Run(string[] args, TextWriter output, TextWriter error)
+    {
+        var result = Root.Parse(args);
+        if (result.Errors.Count > 0)
         {
-            Console.Error.WriteLine(Usage);
+            result.Invoke(new InvocationConfiguration { Output = error, Error = error });
             return BaroDriver.UsageError;
         }
 
-        return new BaroDriver().Run(paths[0], showSymbolIds: flags.Contains("--ids"));
+        return result.Invoke(new InvocationConfiguration
+        {
+            Output = output,
+            Error = error,
+            EnableDefaultExceptionHandler = false
+        });
+    }
+
+    private static RootCommand CreateRoot()
+    {
+        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter };
+        root.SetAction(parseResult =>
+        {
+            var options = new DriverOptions
+            {
+                StopAfter = parseResult.GetValue(StopAfter),
+                ShowSymbolIds = parseResult.GetValue(Ids),
+                PrintAfterAll = parseResult.GetValue(PrintAfterAll)
+            };
+            var configuration = parseResult.InvocationConfiguration;
+            return new BaroDriver(configuration.Output, configuration.Error)
+                .Run(parseResult.GetRequiredValue(File), options);
+        });
+        return root;
     }
 }

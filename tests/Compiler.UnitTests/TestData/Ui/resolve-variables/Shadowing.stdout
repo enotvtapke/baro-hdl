@@ -1,0 +1,18 @@
+macro Adder#0(x#1, y#2) {
+    x#1
+}
+
+const Greater#3 = "not a built-in"
+
+input a#4
+
+sum#5 = Adder#0(a#4, a#4)
+gt#6 = Greater#3
+block#7 = {
+    neg#8 = Not#builtin(sum#5)
+    inner#9 = {
+        Adder#0(neg#8, gt#6)
+    }
+    inner#9
+}
+{ sum: sum#5, block: block#7, raw: Multiply#builtin(a#4, sum#5) }

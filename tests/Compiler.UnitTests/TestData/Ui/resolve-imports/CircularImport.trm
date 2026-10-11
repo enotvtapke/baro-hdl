@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=ResolveImports
+// check-fail
+import "auxiliary/cycle_a.trm"
+
+input a
+{ A(a) }

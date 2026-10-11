@@ -1,0 +1,9 @@
+// compile-flags: --stop-after=ResolveVariables
+// check-fail
+import "auxiliary/lib.trm" as lib
+
+input a
+x = NoSuchMacro(a)
+y = lib.NoSuchMember(a)
+z = Adder(a, undefined)
+{ x, y, z }

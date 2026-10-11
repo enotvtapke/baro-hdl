@@ -1,0 +1,2 @@
+pub macro Twice(x) = Adder(x, x)
+pub const SCALE = "2"

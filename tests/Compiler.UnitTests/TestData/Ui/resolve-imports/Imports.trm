@@ -1,0 +1,15 @@
+// compile-flags: --stop-after=ResolveImports --ids
+import "auxiliary/lib.trm"
+import "auxiliary/lib.trm" as lib
+
+const LIMIT = 3
+
+macro Clamp(x, limit = LIMIT) {
+    over = Greater(x, limit)
+    { over }
+}
+
+input a
+b = Twice(a)
+c = lib.Twice(b)
+{ out: Clamp(c) }

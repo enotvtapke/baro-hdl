@@ -1,0 +1,5 @@
+Error: Unresolved reference 'Nope'
+  --> $DIR/driver/DefaultIsFullPipeline.trm:3:3
+3 | { Nope(a) }
+      ^^^^
+

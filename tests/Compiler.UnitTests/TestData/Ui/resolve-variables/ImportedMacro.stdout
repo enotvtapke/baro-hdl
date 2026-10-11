@@ -1,0 +1,8 @@
+import "auxiliary/lib.trm" as lib
+
+input a#0
+
+direct#1 = Twice#2(a#0)
+aliased#3 = Twice#2(a#0)
+scaled#4 = Multiply#builtin(a#0, SCALE#5)
+{ direct: direct#1, aliased: aliased#3, scaled: scaled#4 }

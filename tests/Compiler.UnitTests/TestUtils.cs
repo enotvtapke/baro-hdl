@@ -1,3 +1,4 @@
+using System.Reflection;
 using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Parser;
@@ -30,4 +31,16 @@ internal static class TestUtils
 
     internal static string ReadFromTestData(string testDataPath) =>
         File.ReadAllText(TestDataPath(testDataPath));
+
+    internal static string SourceTestDataRoot { get; } =
+        typeof(TestUtils).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .First(a => a.Key == "TestDataRoot")
+            .Value!;
+}
+
+internal sealed class InMemoryFileSystem(IReadOnlyDictionary<string, string> files) : IFileSystem
+{
+    public string ReadAllText(string path) =>
+        files.TryGetValue(path, out var text) ? text : throw new FileNotFoundException(path);
 }

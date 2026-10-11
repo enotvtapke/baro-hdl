@@ -1,0 +1,15 @@
+Error: Unresolved reference 'NoSuchMacro'
+  --> $DIR/resolve-variables/UnresolvedReference.trm:6:5
+6 | x = NoSuchMacro(a)
+        ^^^^^^^^^^^
+
+Error: Member 'NoSuchMember' is not found in module 'auxiliary/lib.trm'
+  --> $DIR/resolve-variables/UnresolvedReference.trm:7:9
+7 | y = lib.NoSuchMember(a)
+            ^^^^^^^^^^^^
+
+Error: Unresolved reference 'undefined'
+  --> $DIR/resolve-variables/UnresolvedReference.trm:8:14
+8 | z = Adder(a, undefined)
+                 ^^^^^^^^^
+

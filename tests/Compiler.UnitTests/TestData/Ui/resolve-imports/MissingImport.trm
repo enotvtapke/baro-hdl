@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=ResolveImports
+// check-fail
+import "auxiliary/no_such_module.trm"
+
+input a
+{ a }

@@ -1,0 +1,1 @@
+pub macro Twice(x) = Multiply(x, "2")

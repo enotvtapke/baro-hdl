@@ -1,59 +1,66 @@
 using Compiler.Diagnostics;
 using Compiler.Lowerings;
 using Compiler.Lowerings.NameResolution;
-using Compiler.Parser;
+using Compiler.Pipeline;
 using Compiler.Source;
-using Compiler.Support;
 
 namespace Compiler;
 
-public class BaroDriver
+public sealed record DriverOptions
+{
+    public Stage? StopAfter { get; init; }
+    public bool ShowSymbolIds { get; init; }
+    public bool PrintAfterAll { get; init; }
+}
+
+public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = null, IFileSystem? fileSystem = null)
 {
     public const int Success = 0;
     public const int CompilationFailed = 1;
     public const int UsageError = 2;
 
-    public int Run(string path, bool showSymbolIds = false)
+    private readonly TextWriter _output = output ?? Console.Out;
+    private readonly TextWriter _error = error ?? Console.Error;
+    private readonly IFileSystem _fileSystem = fileSystem ?? new FileSystem();
+
+    public int Run(string path, DriverOptions? options = null)
     {
+        options ??= new DriverOptions();
+
         var diagnostics = new DiagnosticsContainer(Report);
-        var sourceManager = new SourceManager(new FileSystem());
-        var absolutePath = new AbsolutePath(Path.GetFullPath(path));
-        if (!sourceManager.Load(absolutePath).TryGetValue(out var sourceFile, out var error))
+        var sources = new SourceManager(_fileSystem);
+        var entryPath = new AbsolutePath(Path.GetFullPath(path));
+        if (!sources.Load(entryPath).TryGetValue(out var entryFile, out var error))
         {
-            Console.Error.WriteLine($"Cannot read file at path {path}: {error.Message}");
+            _error.WriteLine($"Cannot read file at path {path}: {error.Message}");
             return UsageError;
         }
 
-        var baroModule = Parsing.Parse(sourceFile, diagnostics);
-        if (baroModule is null && !diagnostics.HasErrors)
-        {
-            throw new BaroCompilationException("Parser failed but produced no diagnostic errors");
-        }
+        var pipeline = new Pipeline.Pipeline(new CompilationContext(diagnostics, sources, new SymbolFactory()));
+        var program = pipeline.Run(
+            new CompilationUnit(entryFile),
+            options.StopAfter,
+            options.PrintAfterAll ? PrintAfterPass : null
+        );
 
         if (diagnostics.HasErrors) return CompilationFailed;
 
-        var symbolFactory = new SymbolFactory();
-        var baroImportsResolver = new BaroImportsResolver(diagnostics, sourceManager, symbolFactory);
-        var moduleEntries = baroImportsResolver.Resolve(baroModule!);
-        if (diagnostics.HasErrors) return CompilationFailed;
-        if (moduleEntries.Any(e => e.Value is null))
-            throw new BaroCompilationException(
-                "Imports resolution phase failed to resolve import but produced no diagnostic errors");
-
-        var modules = moduleEntries.Select(d =>
-        {
-            var resolvedModule = d.Value!;
-            var baro = new BaroVariablesResolver(resolvedModule, moduleEntries!, symbolFactory, diagnostics);
-            return KeyValuePair.Create(d.Key, baro.VisitBaroModule(resolvedModule.Module));
-        }).ToDictionary();
-        if (diagnostics.HasErrors) return CompilationFailed;
-
-        Console.Write(BaroPrinter.Print(modules[absolutePath], showSymbolIds));
+        _output.Write(BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds));
         return Success;
+
+        void PrintAfterPass(IPass pass, CompilationUnit p)
+        {
+            _error.WriteLine($"// ==== IR after {pass.Stage} ====");
+            if (p.Modules.TryGetValue(p.EntryPath, out var module))
+                _error.Write(BaroPrinter.Print(module, options.ShowSymbolIds));
+            else
+                _error.WriteLine("// <no IR: pass failed>");
+            _error.WriteLine();
+        }
     }
 
     private void Report(Diagnostic diagnostic)
     {
-        Console.Error.WriteLine(DiagnosticRenderer.Render(diagnostic) + "\n");
+        _error.WriteLine(DiagnosticRenderer.Render(diagnostic) + "\n");
     }
 }

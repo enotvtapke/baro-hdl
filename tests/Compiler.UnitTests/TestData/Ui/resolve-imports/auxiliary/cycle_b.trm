@@ -1,0 +1,3 @@
+import "cycle_a.trm"
+
+pub macro B(x) = x

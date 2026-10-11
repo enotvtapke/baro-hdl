@@ -1,0 +1,7 @@
+Error: Ambiguous reference 'Twice' could point to:
+  $DIR/resolve-variables/auxiliary/lib.trm:1:1
+  $DIR/resolve-variables/auxiliary/other_lib.trm:1:1
+  --> $DIR/resolve-variables/AmbiguousImport.trm:7:3
+7 | { Twice(a) }
+      ^^^^^
+

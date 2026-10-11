@@ -1,0 +1,14 @@
+// compile-flags: --stop-after=ResolveVariables --ids
+macro Adder(x, y) = x
+
+const Greater = "not a built-in"
+
+input a
+sum = Adder(a, a)
+gt = Greater
+block = {
+    neg = Not(sum)
+    inner = { Adder(neg, gt) }
+    inner
+}
+{ sum, block, raw: Multiply(a, sum) }

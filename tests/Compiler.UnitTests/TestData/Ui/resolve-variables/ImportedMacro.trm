@@ -1,0 +1,8 @@
+// compile-flags: --stop-after=ResolveVariables --ids
+import "auxiliary/lib.trm" as lib
+
+input a
+direct = Twice(a)
+aliased = lib.Twice(a)
+scaled = Multiply(a, lib.SCALE)
+{ direct, aliased, scaled }

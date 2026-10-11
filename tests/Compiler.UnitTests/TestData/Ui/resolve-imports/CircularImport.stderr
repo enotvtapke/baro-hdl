@@ -1,0 +1,6 @@
+Error: Circular import detected:
+$DIR/resolve-imports/auxiliary/cycle_a.trm -> $DIR/resolve-imports/auxiliary/cycle_b.trm -> $DIR/resolve-imports/auxiliary/cycle_a.trm
+  --> $DIR/resolve-imports/auxiliary/cycle_b.trm:1:1
+1 | import "cycle_a.trm"
+    ^^^^^^^^^^^^^^^^^^^^
+

@@ -23,6 +23,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <AssemblyMetadata Include="TestDataRoot" Value="$(MSBuildProjectDirectory)/TestData"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <Content Include="TestData\**\*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>

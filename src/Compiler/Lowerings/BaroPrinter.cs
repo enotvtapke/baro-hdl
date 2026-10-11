@@ -151,10 +151,25 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         return PrecedenceOf(operand) < minPrecedence ? $"({text})" : text;
     }
     
+    private readonly Dictionary<Symbol, int> _displayIds = [];
+
     private string Named(BaroIdentifier name, Symbol? symbol)
     {
         if (!showSymbolIds || symbol is null) return Visit(name);
-        return symbol is UnresolvedSymbol ? $"{Visit(name)}#?" : $"{Visit(name)}#{symbol.Id}";
+        return symbol switch
+        {
+            UnresolvedSymbol => $"{Visit(name)}#?",
+            BuiltInSymbol => $"{Visit(name)}#builtin",
+            _ => $"{Visit(name)}#{DisplayId(symbol)}"
+        };
+    }
+
+    private int DisplayId(Symbol symbol)
+    {
+        if (_displayIds.TryGetValue(symbol, out var id)) return id;
+        id = _displayIds.Count;
+        _displayIds[symbol] = id;
+        return id;
     }
 
     private string JoinLines<TNode>(IEnumerable<TNode> nodes) where TNode : IBaroNode =>

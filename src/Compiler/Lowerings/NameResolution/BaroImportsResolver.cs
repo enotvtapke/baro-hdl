@@ -12,9 +12,9 @@ public class BaroImportsResolver(
     SymbolFactory symbolFactory
 )
 {
-    public IReadOnlyDictionary<AbsolutePath, BaroModuleEntry?> Resolve(BaroModule module)
+    public IReadOnlyDictionary<AbsolutePath, BaroModule?> Resolve(BaroModule module)
     {
-        var resolvedModules = new Dictionary<AbsolutePath, BaroModuleEntry?>();
+        var resolvedModules = new Dictionary<AbsolutePath, BaroModule?>();
         ResolveInternal(BuiltIns.Prelude, new Stack<AbsolutePath>(), resolvedModules);
         ResolveInternal(module, new Stack<AbsolutePath>(), resolvedModules);
         return resolvedModules;
@@ -23,7 +23,7 @@ public class BaroImportsResolver(
     private void ResolveInternal(
         BaroModule module,
         Stack<AbsolutePath> resolvingModules,
-        Dictionary<AbsolutePath, BaroModuleEntry?> resolvedModules
+        Dictionary<AbsolutePath, BaroModule?> resolvedModules
     )
     {
         var importerPath = module.SourceSection.SourceFile.Path;
@@ -68,8 +68,6 @@ public class BaroImportsResolver(
 
         Dictionary<string, IBaroDefinition> definitionsByName = [];
         List<IBaroDefinition> definitions = new(module.GlobalDefinitions.Count);
-        Dictionary<string, DefinitionSymbol> publicDefinitions = [];
-        Dictionary<string, DefinitionSymbol> privateDefinitions = [];
         foreach (var definition in module.GlobalDefinitions)
         {
             var name = definition.Name.Name;
@@ -96,27 +94,14 @@ public class BaroImportsResolver(
             var bound = symbolFactory.Bind(definition);
             definitionsByName[name] = bound;
             definitions.Add(bound);
-
-            if (bound.Visibility == Visibility.Public)
-            {
-                publicDefinitions.Add(name, bound.Symbol!);
-            }
-            else
-            {
-                privateDefinitions.Add(name, bound.Symbol!);
-            }
         }
 
         resolvedModules.Add(
             importerPath,
-            new BaroModuleEntry(
-                module with
-                {
-                    Imports = imports, GlobalDefinitions = definitions, Main = symbolFactory.Bind(module.Main)
-                },
-                publicDefinitions,
-                privateDefinitions
-            )
+            module with
+            {
+                Imports = imports, GlobalDefinitions = definitions, Main = symbolFactory.Bind(module.Main)
+            }
         );
         resolvingModules.Pop();
     }

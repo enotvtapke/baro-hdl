@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=ResolveVariables
+// check-fail
+import "auxiliary/lib.trm"
+import "auxiliary/other_lib.trm"
+
+input a
+{ Twice(a) }

@@ -1,0 +1,8 @@
+// compile-flags: --stop-after=ResolveImports
+// check-fail
+macro Twice(x) = Adder(x, x)
+const Twice = 2
+macro Main(x) = x
+
+input a
+{ Twice(a) }

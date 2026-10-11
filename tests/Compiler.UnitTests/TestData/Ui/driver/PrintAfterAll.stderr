@@ -1,0 +1,18 @@
+// ==== IR after Parse ====
+input a
+
+sum = Adder(a, a)
+{ sum: sum }
+
+// ==== IR after ResolveImports ====
+input a
+
+sum = Adder(a, a)
+{ sum: sum }
+
+// ==== IR after ResolveVariables ====
+input a#0
+
+sum#1 = Adder#builtin(a#0, a#0)
+{ sum: sum#1 }
+

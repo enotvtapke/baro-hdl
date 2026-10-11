@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=Parse
+// check-fail
+input a
+sum = Adder(a, a

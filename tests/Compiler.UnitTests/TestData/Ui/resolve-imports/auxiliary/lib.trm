@@ -1,0 +1,3 @@
+pub macro Twice(x) = Adder(x, x)
+
+macro Hidden(x) = x
