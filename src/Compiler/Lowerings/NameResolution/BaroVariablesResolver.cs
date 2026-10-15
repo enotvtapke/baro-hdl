@@ -37,37 +37,49 @@ public sealed class BaroVariablesResolver(
 
     public override BaroBlock VisitBaroBlock(BaroBlock node)
     {
+        _localsScope.EnterScope();
         var statements = new List<IBaroStatement>(node.Statements.Count);
         foreach (var statement in node.Statements)
         {
             switch (statement)
             {
                 case BaroDefineVarStatement stmt:
-                    var bound = symbolFactory.Bind(stmt);
-                    statements.Add(bound);
-                    if (_localsScope.LookupLocal(stmt.Name.Name) is { } previous)
-                    {
-                        switch (previous)
-                        {
-                            case VarSymbol { Owner: var d }:
-                                diagnostics.Error(stmt, $"Variable {stmt.Name} is already defined at {d.SourceSection}");
-                                break;
-                            case ParamSymbol { Owner: var p }:
-                                diagnostics.Error(stmt, $"Variable {stmt.Name} conflicts with parameter declared at {p.SourceSection}");
-                                break;
-                            default: 
-                                throw new BaroCompilationException($"Unexpected symbol kind in locals scope: {previous.GetType().Name} for '{stmt.Name.Name}'");
-                        }
-                        continue;
-                    }
-                    _localsScope.Define(bound.Symbol!);
+                    var boundStmt = symbolFactory.Bind(stmt);
+                    statements.Add(boundStmt);
+                    DefineLocal(boundStmt.Symbol!);
+                    break;
+                case BaroConstDefinition constDef:
+                    var boundConst = symbolFactory.Bind(constDef);
+                    statements.Add(boundConst);
+                    DefineLocal(boundConst.Symbol!);
+                    break;
+                case BaroMacroDefinition macro:
+                    var boundMacro = symbolFactory.Bind(macro);
+                    statements.Add(boundMacro);
+                    DefineLocal(boundMacro.Symbol!);
                     break;
                 default:
                     statements.Add(statement);
                     break;
             }
         }
-        return base.VisitBaroBlock(node with { Statements = statements });
+        var block = base.VisitBaroBlock(node with { Statements = statements });
+        _localsScope.ExitScope();
+        return block;
+    }
+
+    private void DefineLocal(DeclaredSymbol symbol)
+    {
+        if (_localsScope.LookupLocal(symbol.Name) is { } previous)
+        {
+            diagnostics.Error(
+                symbol.Owner,
+                $"Name {symbol.Name} is already declared at {previous.Owner.SourceSection}"
+            );
+            return;
+        }
+
+        _localsScope.Define(symbol);
     }
 
     public override BaroMacroDefinition VisitBaroMacroDefinition(BaroMacroDefinition node)
@@ -91,12 +103,7 @@ public sealed class BaroVariablesResolver(
     public override BaroParameter VisitBaroParameter(BaroParameter node)
     {
         var resolved = symbolFactory.Bind(base.VisitBaroParameter(node));
-        var previousDeclaration = _localsScope.Define(resolved.Symbol!);
-        if (previousDeclaration is ParamSymbol paramSymbol)
-            diagnostics.Error(
-                node,
-                $"Redeclaration of macro parameter {node.Name} already declared at {paramSymbol.Owner.SourceSection}"
-            );
+        DefineLocal(resolved.Symbol!);
         return resolved;
     }
 

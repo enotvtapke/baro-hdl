@@ -1,0 +1,13 @@
+// compile-flags: --stop-after=ResolveVariables --ids
+macro f() {
+    const x = 10
+    const y = {
+        macro g(x) {
+            x
+        }
+        const z = 15
+        g(z) + x
+    }
+    y
+}
+f()

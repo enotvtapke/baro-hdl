@@ -1,0 +1,13 @@
+macro f#0() {
+    const x#1 = 10
+    const y#2 = {
+        macro g#3(x#4) {
+            x#4
+        }
+        const z#5 = 15
+        g#3(z#5) + x#1
+    }
+    y#2
+}
+
+f#0()
