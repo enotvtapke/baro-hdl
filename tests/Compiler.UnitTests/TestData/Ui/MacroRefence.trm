@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=ResolveVariables --ids
+macro f(x) {x}
+g = f
+g()

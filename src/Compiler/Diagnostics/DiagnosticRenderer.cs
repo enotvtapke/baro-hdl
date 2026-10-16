@@ -12,7 +12,7 @@ public static class DiagnosticRenderer
 
         return $"""
                 {diagnostic.Severity}: {diagnostic.Message}
-                  --> {span.SourceFile.Path}:{span.StartLine}:{span.StartCol + 1}
+                At {span}
                 {gutter}{line}
                 {pad}{carets}
                 """;

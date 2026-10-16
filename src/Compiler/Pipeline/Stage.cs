@@ -4,5 +4,6 @@ public enum Stage
 {
     Parse,
     ResolveImports,
-    ResolveVariables
+    ResolveVariables,
+    CheckNoRecursion
 }

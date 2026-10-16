@@ -11,7 +11,7 @@ public record SourceSection(
 {
     public override string ToString()
     {
-        return $"{SourceFile.Path}:{StartLine}:{StartCol + 1}";
+        return $"{Path.GetFileName(SourceFile.Path.FileName)}:{StartLine}:{StartCol + 1}";
     }
 };
 

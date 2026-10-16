@@ -23,6 +23,8 @@ public sealed record AbsolutePath
     
     public AbsolutePath Parent =>
         System.IO.Path.GetDirectoryName(Path) is { Length: > 0 } parent ? new AbsolutePath(parent) : this;
+
+    public string FileName => System.IO.Path.GetFileName(Path); 
     
     public AbsolutePath Combine(string relativePath) => new(System.IO.Path.GetFullPath(relativePath, Path));
 

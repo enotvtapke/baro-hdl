@@ -1,0 +1,12 @@
+Error: Circular macro call detected, macros cannot be recursive:
+Recursion.trm:2:1 -> Recursion.trm:2:1
+At Recursion.trm:3:5
+3 |     directRecursion()
+        ^^^^^^^^^^^^^^^^^
+
+Error: Circular macro call detected, macros cannot be recursive:
+Recursion.trm:6:1 -> Recursion.trm:10:1 -> Recursion.trm:6:1
+At Recursion.trm:11:5
+11 |     mutualRecursion1()
+         ^^^^^^^^^^^^^^^^^^
+

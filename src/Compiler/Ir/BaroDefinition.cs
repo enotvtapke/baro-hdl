@@ -21,6 +21,7 @@ public record BaroMacroDefinition(
     BaroBlock Body
 ) : BaroNode, IBaroCallableDefinition
 {
+    // TODO Make symbol not nullable and throw exception when it is null. Or something similar
     public MacroSymbol? Symbol { get; init; }
     DefinitionSymbol? IBaroDefinition.Symbol => Symbol;
 }
