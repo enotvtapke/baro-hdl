@@ -1,7 +1,58 @@
 using Compiler.Ir;
 using Compiler.Support;
+using static Compiler.Lowerings.NameResolution.BuiltIn;
 
 namespace Compiler.Lowerings.NameResolution;
+
+/// <summary>
+/// Names of the built-in components defined in <see cref="BuiltIns.Prelude"/>.
+/// The enum member name is the identifier the component is referred to by in source code.
+/// </summary>
+public enum BuiltIn
+{
+    // Logic
+    And,
+    Or,
+    Xor,
+    Equals,
+    Greater,
+    Not,
+    SignalCheck,
+    RegExFind,
+
+    // Math
+    Adder,
+    Subtract,
+    Multiply,
+    Divide,
+    Modulo,
+    Exponentiation,
+    Abs,
+    Ceil,
+    Floor,
+    Round,
+    Factorial,
+    SquareRoot,
+
+    // Trigonometry
+    Sin,
+    Cos,
+    Tan,
+    Asin,
+    Acos,
+    Atan,
+
+    // Misc
+    Color,
+    Concatenation,
+    Delay,
+    Memory,
+    Oscillator,
+    Relay,
+    Wifi,
+    InputSelector,
+    OutputSelector,
+}
 
 /// <summary>
 /// Barotrauma wiring components exposed as built-in macros (https://barotraumagame.com/wiki/Wiring_Components).
@@ -10,18 +61,21 @@ namespace Compiler.Lowerings.NameResolution;
 /// </summary>
 public static class BuiltIns
 {
+    public static BaroBuiltInDefinition? ByName(BuiltIn name) =>
+        Prelude.GlobalDefinitions.Find(d => d.Name.Name == name.ToString()) as BaroBuiltInDefinition;
+
     public static BaroModule Prelude => new BaroModule(
         [],
         [
             // Logic
-            Component("And", BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component("Or", BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component("Xor", BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component("Equals", BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component("Greater", BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component("Not", [Setting("ContinuousOutput", 0)], [Pin("signal_in")], ["signal_out"]),
+            Component(And, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(Or, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(Xor, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(BuiltIn.Equals, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(Greater, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(Not, [Setting("ContinuousOutput", 0)], [Pin("signal_in")], ["signal_out"]),
             Component(
-                "SignalCheck",
+                SignalCheck,
                 [
                     Setting("TargetSignal", ""),
                     Setting("Output", "1"),
@@ -32,7 +86,7 @@ public static class BuiltIns
                 ["signal_out"]
             ),
             Component(
-                "RegExFind",
+                RegExFind,
                 [
                     Setting("Expression", ""),
                     Setting("Output", "1"),
@@ -47,30 +101,30 @@ public static class BuiltIns
             ),
 
             // Math
-            Component("Adder", ArithmeticSettings(), BinaryPins(), ["signal_out"]),
-            Component("Subtract", ArithmeticSettings(), BinaryPins(), ["signal_out"]),
-            Component("Multiply", ArithmeticSettings(), BinaryPins(), ["signal_out"]),
-            Component("Divide", ArithmeticSettings(), BinaryPins(), ["signal_out"]),
-            Component("Modulo", [Setting("Modulus", 1.0)], [Pin("signal_in"), Optional("set_modulus")], ["signal_out"]),
+            Component(Adder, ArithmeticSettings(), BinaryPins(), ["signal_out"]),
+            Component(Subtract, ArithmeticSettings(), BinaryPins(), ["signal_out"]),
+            Component(Multiply, ArithmeticSettings(), BinaryPins(), ["signal_out"]),
+            Component(Divide, ArithmeticSettings(), BinaryPins(), ["signal_out"]),
+            Component(Modulo, [Setting("Modulus", 1.0)], [Pin("signal_in"), Optional("set_modulus")], ["signal_out"]),
             Component(
-                "Exponentiation", [Setting("Exponent", 1.0)], [Pin("signal_in"), Optional("set_exponent")], ["signal_out"]
+                Exponentiation, [Setting("Exponent", 1.0)], [Pin("signal_in"), Optional("set_exponent")], ["signal_out"]
             ),
-            Component("Abs", [], [Pin("signal_in")], ["signal_out"]),
-            Component("Ceil", [], [Pin("signal_in")], ["signal_out"]),
-            Component("Floor", [], [Pin("signal_in")], ["signal_out"]),
-            Component("Round", [], [Pin("signal_in")], ["signal_out"]),
-            Component("Factorial", [], [Pin("signal_in")], ["signal_out"]),
-            Component("SquareRoot", [], [Pin("signal_in")], ["signal_out"]),
+            Component(Abs, [], [Pin("signal_in")], ["signal_out"]),
+            Component(Ceil, [], [Pin("signal_in")], ["signal_out"]),
+            Component(Floor, [], [Pin("signal_in")], ["signal_out"]),
+            Component(Round, [], [Pin("signal_in")], ["signal_out"]),
+            Component(Factorial, [], [Pin("signal_in")], ["signal_out"]),
+            Component(SquareRoot, [], [Pin("signal_in")], ["signal_out"]),
 
             // Trigonometry
-            Component("Sin", TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
-            Component("Cos", TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
-            Component("Tan", TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
-            Component("Asin", TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
-            Component("Acos", TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
+            Component(Sin, TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
+            Component(Cos, TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
+            Component(Tan, TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
+            Component(Asin, TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
+            Component(Acos, TrigonometricSettings(), [Pin("signal_in")], ["signal_out"]),
             // When signal_in_x/signal_in_y are connected the input is treated as a vector and Atan2 is computed
             Component(
-                "Atan",
+                Atan,
                 TrigonometricSettings(),
                 [Optional("signal_in"), Optional("signal_in_x"), Optional("signal_in_y")],
                 ["signal_out"]
@@ -78,19 +132,19 @@ public static class BuiltIns
 
             // Misc
             Component(
-                "Color",
+                Color,
                 [Setting("UseHSV", 0)],
                 [Pin("signal_r"), Pin("signal_g"), Pin("signal_b"), Optional("signal_a")],
                 ["signal_out"]
             ),
             Component(
-                "Concatenation",
+                Concatenation,
                 [Setting("Separator", ""), Setting("TimeFrame", 0.0), Setting("MaxOutputLength", 256)],
                 BinaryPins(),
                 ["signal_out"]
             ),
             Component(
-                "Delay",
+                Delay,
                 [
                     Setting("Delay", 1.0),
                     Setting("ResetWhenSignalReceived", 0),
@@ -100,26 +154,26 @@ public static class BuiltIns
                 ["signal_out"]
             ),
             Component(
-                "Memory",
+                Memory,
                 [Setting("Value", ""), Setting("Writeable", 1), Setting("MaxValueLength", 200)],
                 [Pin("signal_in"), Optional("lock_state")],
                 ["signal_out"]
             ),
             // OutputType: 0 = Pulse, 1 = Sawtooth, 2 = Sine, 3 = Square, 4 = Triangle
             Component(
-                "Oscillator",
+                Oscillator,
                 [Setting("Frequency", 1.0), Setting("OutputType", 0)],
                 [Optional("set_frequency"), Optional("set_outputtype")],
                 ["signal_out"]
             ),
             Component(
-                "Relay",
+                Relay,
                 [Setting("IsOn", 1), Setting("MaxPower", 1000.0)],
                 [Optional("power_in"), ..OptionalNumbered("signal_in", 1, 5), Optional("toggle"), Optional("set_state")],
                 ["power_out", ..Numbered("signal_out", 1, 5), "state_out", "load_value_out", "power_value_out"]
             ),
             Component(
-                "Wifi",
+                Wifi,
                 [
                     Setting("Channel", 0),
                     Setting("Range", 20000.0),
@@ -131,13 +185,13 @@ public static class BuiltIns
                 ["signal_out"]
             ),
             Component(
-                "InputSelector",
+                InputSelector,
                 SelectorSettings(),
                 [..OptionalNumbered("signal_in", 0, 10), Optional("set_input"), Optional("move_input")],
                 ["signal_out", "selected_input_out"]
             ),
             Component(
-                "OutputSelector",
+                OutputSelector,
                 SelectorSettings(),
                 [Pin("signal_in"), Optional("set_output"), Optional("move_output")],
                 [..Numbered("signal_out", 0, 10), "selected_output_out"]
@@ -174,11 +228,11 @@ public static class BuiltIns
     private static List<BaroParameter> BinaryComparisonPins() => [..BinaryPins(), Optional("set_output")];
 
     private static BaroBuiltInDefinition Component(
-        string name,
+        BuiltIn name,
         List<BaroParameter> settings,
         List<BaroParameter> inputs,
         List<string> outputs
-    ) => new(Identifier(name), settings, inputs, outputs.Select(Identifier).ToList())
+    ) => new(Identifier(name.ToString()), settings, inputs, outputs.Select(Identifier).ToList())
         { SourceSection = Constants.SyntheticSourceSection };
 
     private static IEnumerable<string> Numbered(string prefix, int from, int count) =>
