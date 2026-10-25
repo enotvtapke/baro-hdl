@@ -229,10 +229,10 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         return node.Op switch
         {
             BinaryOp.Add => Add(left, right, node),
-            // BinaryOp.Sub => expr,
-            // BinaryOp.Mul => expr,
-            // BinaryOp.Div => expr,
-            // BinaryOp.Mod => expr,
+            BinaryOp.Sub => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l - r, (l, r) => l - r),
+            BinaryOp.Mul => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l * r, (l, r) => l * r),
+            BinaryOp.Div => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l / r, (l, r) => l / r),
+            BinaryOp.Mod => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l % r, (l, r) => l % r),
             // BinaryOp.And => expr,
             // BinaryOp.Or => expr,
             // BinaryOp.Xor => expr,
@@ -246,53 +246,29 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         };
     }
 
-    private Value Add(Value left, Value right, BaroBinaryOp node)
-    {
-        return left switch
+    private Value Add(Value left, Value right, BaroBinaryOp node) =>
+        VisitArithmeticBinaryOperation(left, right, node, (l, r) => l + r, (l, r) => l + r, (l, r) => l switch
         {
-            BaroDynamic baroDynamic => right switch
+            BaroDynamic baroDynamic => r switch
             {
-                BaroDynamic baroDynamicRight =>
-                    _builtInCall(Adder, node.SourceSection,
-                        baroDynamic.Residual,
-                        baroDynamicRight.Residual
-                    ),
-                BaroFloat baroFloat =>
-                    _builtInCall(Adder, node.SourceSection,
-                        baroDynamic.Residual,
-                        new BaroFloatLiteral(baroFloat.Value) { SourceSection = node.Right.SourceSection }
-                    ),
-                BaroInt baroInt =>
-                    _builtInCall(Adder, node.SourceSection,
-                        baroDynamic.Residual,
-                        new BaroIntLiteral(baroInt.Value) { SourceSection = node.Right.SourceSection }
-                    ),
                 BaroString baroString =>
-                    _builtInCall(Adder, node.SourceSection,
+                    _builtInCall(Concatenation, node.SourceSection,
                         baroDynamic.Residual,
                         new BaroStringLiteral(baroString.Value) { SourceSection = node.Right.SourceSection }
                     ),
-                _ => Error(node, "Unsupported operand types")
+                _ => null
             },
-            BaroFloat baroFloat => right switch
+            BaroString baroString => r switch
             {
-                BaroFloat baroFloatRight => new BaroFloat(baroFloat.Value + baroFloatRight.Value),
-                BaroInt baroInt => new BaroFloat(baroFloat.Value + baroInt.Value),
-                _ => Error(node, "Unsupported operand types")
-            },
-            BaroInt baroInt => right switch
-            {
-                BaroFloat baroFloat => new BaroFloat(baroInt.Value + baroFloat.Value),
-                BaroInt baroIntRight => new BaroInt(baroInt.Value + baroIntRight.Value),
-                _ => Error(node, "Unsupported operand types")
-            },
-            BaroString baroString => right switch {
                 BaroString baroStringRight => new BaroString(baroString.Value + baroStringRight.Value),
-                _ => Error(node, "Unsupported operand types")
+                BaroDynamic baroDynamic => _builtInCall(Concatenation, node.SourceSection,
+                    new BaroStringLiteral(baroString.Value) { SourceSection = node.Left.SourceSection },
+                    baroDynamic.Residual
+                ),
+                _ => null
             },
-            _ => Error(node, "Unsupported operand types")
-        };
-    }
+            _ => null
+        });
 
     private BuiltIn _toBuiltIn(BinaryOp op) => op switch
     {
@@ -321,35 +297,43 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
     {
         return left switch
         {
-            BaroDynamic baroDynamic => right switch
+            BaroDynamic leftDynamic => right switch
             {
-                BaroDynamic baroDynamicRight =>
+                BaroDynamic rightDynamic =>
                     _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                        baroDynamic.Residual,
-                        baroDynamicRight.Residual
+                        leftDynamic.Residual,
+                        rightDynamic.Residual
                     ),
-                BaroFloat baroFloat =>
+                BaroFloat rightFloat =>
                     _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                        baroDynamic.Residual,
-                        new BaroFloatLiteral(baroFloat.Value) { SourceSection = node.Right.SourceSection }
+                        leftDynamic.Residual,
+                        new BaroFloatLiteral(rightFloat.Value) { SourceSection = node.Right.SourceSection }
                     ),
-                BaroInt baroInt =>
+                BaroInt rightInt =>
                     _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                        baroDynamic.Residual,
-                        new BaroIntLiteral(baroInt.Value) { SourceSection = node.Right.SourceSection }
+                        leftDynamic.Residual,
+                        new BaroIntLiteral(rightInt.Value) { SourceSection = node.Right.SourceSection }
                     ),
                 _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
             },
-            BaroFloat baroFloat => right switch
+            BaroFloat leftFloat => right switch
             {
-                BaroFloat baroFloatRight => new BaroFloat(handleDouble(baroFloat.Value, baroFloatRight.Value)),
-                BaroInt baroInt => new BaroFloat(handleDouble(baroFloat.Value, baroInt.Value)),
+                BaroFloat rightFloat => new BaroFloat(handleDouble(leftFloat.Value, rightFloat.Value)),
+                BaroInt rightInt => new BaroFloat(handleDouble(leftFloat.Value, rightInt.Value)),
+                BaroDynamic rightDynamic => _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
+                    new BaroFloatLiteral(leftFloat.Value) { SourceSection = node.Left.SourceSection },
+                    rightDynamic.Residual
+                ),
                 _ => Error(node, "Unsupported operand types")
             },
-            BaroInt baroInt => right switch
+            BaroInt leftInt => right switch
             {
-                BaroFloat baroFloat => new BaroFloat(handleDouble(baroInt.Value, baroFloat.Value)),
-                BaroInt baroIntRight => new BaroInt(handleLong(baroInt.Value, baroIntRight.Value)),
+                BaroFloat rightFloat => new BaroFloat(handleDouble(leftInt.Value, rightFloat.Value)),
+                BaroInt rightFloat => new BaroInt(handleLong(leftInt.Value, rightFloat.Value)),
+                BaroDynamic rightDynamic => _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
+                    new BaroIntLiteral(leftInt.Value) { SourceSection = node.Left.SourceSection },
+                    rightDynamic.Residual
+                ),
                 _ => Error(node, "Unsupported operand types")
             },
             _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
