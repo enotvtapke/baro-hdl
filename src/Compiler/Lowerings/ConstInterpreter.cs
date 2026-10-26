@@ -7,31 +7,32 @@ using static Compiler.Lowerings.NameResolution.BuiltIn;
 
 namespace Compiler.Lowerings;
 
-public interface Value;
+public interface IValue;
 
-record BaroInt(long Value) : Value;
-record BaroFloat(double Value) : Value;
-record BaroString(string Value) : Value;
-record BaroStruct(Dictionary<string, Value> Value) : Value;
-record BaroClosure(BaroMacroDefinition Def, Env.Scope? Scope) : Value;
-record BaroBuiltin(BaroBuiltInDefinition Def) : Value;
+record BaroInt(long Value, SourceSection Section) : IValue;
+record BaroFloat(double Value, SourceSection Section) : IValue;
+record BaroString(string Value, SourceSection Section) : IValue;
+record BaroNotConnected(SourceSection Section) : IValue;
+record BaroStruct(Dictionary<string, IValue> Value) : IValue;
+record BaroClosure(BaroMacroDefinition Def, Env.Scope? Scope) : IValue;
+record BaroBuiltin(BaroBuiltInDefinition Def) : IValue;
 
-record BaroDynamic(IBaroExpression Residual) : Value;
+record BaroDynamic(IBaroExpression Residual) : IValue;
 
 public class Env
 {
     public class Scope(Scope? parent)
     {
-        public IReadOnlyDictionary<long, Value> Definitions => _definitions;
+        public IReadOnlyDictionary<long, IValue> Definitions => _definitions;
 
-        private readonly Dictionary<long, Value> _definitions = new();
+        private readonly Dictionary<long, IValue> _definitions = new();
         public Scope? Parent => parent;
 
-        public Value? Lookup(Symbol symbol) => _definitions.TryGetValue(symbol.Id, out var s) ? s : parent?.Lookup(symbol);
+        public IValue? Lookup(Symbol symbol) => _definitions.TryGetValue(symbol.Id, out var s) ? s : parent?.Lookup(symbol);
 
-        public Value? LookupLocal(Symbol symbol) => _definitions.GetValueOrDefault(symbol.Id);
+        public IValue? LookupLocal(Symbol symbol) => _definitions.GetValueOrDefault(symbol.Id);
 
-        public Value? Define(Symbol symbol, Value value)
+        public IValue? Define(Symbol symbol, IValue value)
         {
             var previousDefinition = _definitions.GetValueOrDefault(symbol.Id);
             _definitions[symbol.Id] = value;
@@ -59,33 +60,33 @@ public class Env
         return prevScope;
     }
     
-    public Value? Define(Symbol symbol, Value value)
+    public IValue? Define(Symbol symbol, IValue value)
     {
         if (CurrentScope == null) throw new BaroCompilationException("Cannot declare name in top level scope");
         return CurrentScope.Define(symbol, value);
     }
 
-    public Value? Lookup(Symbol symbol) => CurrentScope?.Lookup(symbol);
+    public IValue? Lookup(Symbol symbol) => CurrentScope?.Lookup(symbol);
 
-    public Value? LookupLocal(Symbol symbol) => CurrentScope?.LookupLocal(symbol);
+    public IValue? LookupLocal(Symbol symbol) => CurrentScope?.LookupLocal(symbol);
 }
 
-public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory symbols): BaroVisitor<Value>
+public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory symbols): BaroVisitor<IValue>
 {
     private readonly Env _env = new Env();
 
 
-    public override Value VisitBaroModule(BaroModule node)
+    public override IValue VisitBaroModule(BaroModule node)
     {
         throw new NotImplementedException();
     }
 
-    public override Value VisitBaroImport(BaroImport node)
+    public override IValue VisitBaroImport(BaroImport node)
     {
         return Unit;
     }
 
-    public override Value VisitBaroMacroDefinition(BaroMacroDefinition node)
+    public override IValue VisitBaroMacroDefinition(BaroMacroDefinition node)
     {
         _env.Define(node.Symbol!, new BaroClosure(node, _env.CurrentScope));
         return Unit;
@@ -93,30 +94,30 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
 
     private static BaroStruct Unit => new([]);
 
-    private Value Error(IBaroNode node, string msg)
+    private IValue Error(IBaroNode node, string msg)
     {
         diagnostics.Error(node, msg);
         return Unit;
     }
 
-    public override Value VisitBaroBuiltInDefinition(BaroBuiltInDefinition node)
+    public override IValue VisitBaroBuiltInDefinition(BaroBuiltInDefinition node)
     {
         _env.Define(node.Symbol!, new BaroBuiltin(node));
         return Unit;
     }
 
-    public override Value VisitBaroConstDefinition(BaroConstDefinition node)
+    public override IValue VisitBaroConstDefinition(BaroConstDefinition node)
     {
         _env.Define(node.Symbol!, Visit(node.Value));
         return Unit;
     }
 
-    public override Value VisitBaroParameter(BaroParameter node)
+    public override IValue VisitBaroParameter(BaroParameter node)
     {
         return Unit;
     }
 
-    public override Value VisitBaroBlock(BaroBlock node)
+    public override IValue VisitBaroBlock(BaroBlock node)
     {
         _env.EnterScope();
         foreach (var nodeStatement in node.Statements)
@@ -128,81 +129,176 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         return r ?? throw new BaroCompilationException($"Empty block cannot be lowered at {node.SourceSection}");
     }
 
-    public override Value VisitBaroDefineVarStatement(BaroDefineVarStatement node)
+    public override IValue VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
         _env.Define(node.Symbol!, Visit(node.Value));
         return Unit;
     }
 
-    public override Value VisitBaroExprStatement(BaroExprStatement node)
+    public override IValue VisitBaroExprStatement(BaroExprStatement node)
     {
         return Visit(node.Expr);
     }
+    
+    private Dictionary<string, BaroCallArgument> ResolveArgs(List<BaroParameter> param, List<BaroCallArgument> args)
+    {
+        Dictionary<string, BaroCallArgument> res = [];
+        var lastPositionalArgIndex = args.FindLastIndex(a => a.Name is null);
+        for (int i = 0; i < lastPositionalArgIndex + 1; i++)
+        {
+            if (param[i].Name != args[i].Name)
+            {
+                diagnostics.Error(args[i],
+                    "Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters");
+            }
+            else
+            {
+                res[param[i].Name.Name] = args[i];
+            }
+        }
 
-    public override Value VisitBaroCall(BaroCall node)
+        for (int i = lastPositionalArgIndex + 1; i < args.Count; i++)
+        {
+            res[args[i].Name!.Name] = args[i];
+        }
+
+        return res;
+    }
+
+    private IValue VisitBaroCallBuiltin(BaroCall node, BaroBuiltin callee)
+    {
+        _env.EnterScope();
+        var argByParamName = ResolveArgs(callee.Def.Parameters, node.Arguments);
+        var params1 = callee.Def.Parameters.Select(ReifyParameter);
+        var settings1 = callee.Def.Settings.Select(ReifyParameter);
+
+        _env.ExitScope();
+        if (!Enum.TryParse<BuiltIn>(callee.Def.Name.Name, out var x))
+        {
+            throw new BaroCompilationException($"Unknown builtin {callee.Def.Name}");
+        }
+        return _builtInCall(x, node.SourceSection, params1.ToArray(), settings1.ToArray() );
+
+        IBaroExpression ReifyParameter(BaroParameter param)
+        {
+            var arg = argByParamName.GetValueOrDefault(param.Name.Name);
+            if (arg is null)
+            {
+                diagnostics.Error(node, $"No value passed for parameter {param.Name}");
+                return new BaroNotConnectedLiteral { SourceSection = node.SourceSection };
+            }
+
+            return Reify(Visit(arg.Expression));
+        }
+    }
+
+    private static IBaroExpression Reify(IValue value)
+    {
+        return value switch
+        {
+            BaroDynamic baroDynamic => baroDynamic.Residual,
+            BaroFloat baroFloat => MemCall(new BaroFloatLiteral(baroFloat.Value) { SourceSection = baroFloat.Section }),
+            BaroInt baroInt => MemCall(new BaroIntLiteral(baroInt.Value) { SourceSection = baroInt.Section }),
+            BaroNotConnected baroNotConnected => new BaroNotConnectedLiteral { SourceSection = baroNotConnected.Section},
+            BaroString baroString => MemCall(new BaroStringLiteral(baroString.Value) { SourceSection = baroString.Section }),
+            _ => throw new BaroCompilationException($"Cannot reify value {value}")
+        };
+    }
+
+    private static BaroCall MemCall(IBaroExpression expr)
+    {
+        return new BaroCall(
+            new BaroReference(new BaroIdentifier("Memory") { SourceSection = expr.SourceSection })
+                { SourceSection = expr.SourceSection, Symbol = BuiltIns.ByName(Memory)?.Symbol! },
+            [
+                new BaroCallArgument(expr)
+                    { SourceSection = expr.SourceSection }
+            ],
+            []
+        ) { SourceSection = expr.SourceSection };
+    }
+
+    public override IValue VisitBaroCall(BaroCall node)
     {
         var callee = Visit(node.Callee);
-        // TODO handle builtins
-        if (callee is not BaroClosure c)
+        if (callee is BaroBuiltin b)
         {
-            diagnostics.Error(node, "Value is not callable");
-            return Unit;
+            return VisitBaroCallBuiltin(node, b);
         }
-        Value findValueForParam(BaroParameter param, List<BaroCallArgument> args)
+        if (callee is BaroClosure c)
         {
-            // TODO complete
-            throw new BaroCompilationException();
+            return VisitBaroCallClosure(node, c);
         }
+        diagnostics.Error(node, "Value is not callable");
+        return new BaroNotConnected(node.SourceSection);
+    }
 
+    private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
+    {
         var old = _env.CurrentScope;
-        _env.CurrentScope = c.Scope;
+        _env.CurrentScope = callee.Scope;
         _env.EnterScope();
-        foreach (var param in c.Def.Parameters)
+        var argByParamName = ResolveArgs(callee.Def.Parameters, node.Arguments);
+        foreach (var param in callee.Def.Parameters)
         {
-            _env.Define(param.Symbol!, findValueForParam(param, node.Arguments));
+            DefineParameter(param);
         }
-        foreach (var setting in c.Def.Settings)
+        foreach (var setting in callee.Def.Settings)
         {
-            _env.Define(setting.Symbol!, findValueForParam(setting, node.Settings));
+            DefineParameter(setting);
         }
 
-        var r = Visit(c.Def.Body);
+        var r = Visit(callee.Def.Body);
         _env.ExitScope();
         _env.CurrentScope = old;
         return r;
+
+        void DefineParameter(BaroParameter param)
+        {
+            var arg = argByParamName.GetValueOrDefault(param.Name.Name);
+            if (arg is null)
+            {
+                diagnostics.Error(node, $"No value passed for parameter {param.Name}");
+                _env.Define(param.Symbol!, new BaroNotConnected(node.SourceSection));
+            }
+            else
+            {
+                _env.Define(param.Symbol!, Visit(arg.Expression));
+            }
+        }
     }
 
-    public override Value VisitBaroCallArgument(BaroCallArgument node)
+    public override IValue VisitBaroCallArgument(BaroCallArgument node)
     {
         throw new NotImplementedException();
     }
 
-    public override Value VisitBaroStringLiteral(BaroStringLiteral node)
+    public override IValue VisitBaroStringLiteral(BaroStringLiteral node)
     {
-        return new BaroString(node.Value);
+        return new BaroString(node.Value, node.SourceSection);
     }
 
-    public override Value VisitBaroIntLiteral(BaroIntLiteral node)
+    public override IValue VisitBaroIntLiteral(BaroIntLiteral node)
     {
-        return new BaroInt(node.Value);
+        return new BaroInt(node.Value, node.SourceSection);
     }
 
-    public override Value VisitBaroFloatLiteral(BaroFloatLiteral node)
+    public override IValue VisitBaroFloatLiteral(BaroFloatLiteral node)
     {
-        return new BaroFloat(node.Value);
+        return new BaroFloat(node.Value, node.SourceSection);
     }
 
-    public override Value VisitBaroStructLiteral(BaroStructLiteral node)
+    public override IValue VisitBaroStructLiteral(BaroStructLiteral node)
     {
         return new BaroStruct(node.Fields.ToDictionary(k => k.Name.Name, v => Visit(v.Value)));
     }
 
-    public override Value VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
+    public override IValue VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
     {
-        throw new NotImplementedException();
+        return new BaroNotConnected(node.SourceSection);
     }
 
-    public override Value VisitBaroMemberAccess(BaroMemberAccess node)
+    public override IValue VisitBaroMemberAccess(BaroMemberAccess node)
     {
         var r = Visit(node.Target);
         if (r is not BaroStruct s)
@@ -211,17 +307,17 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         return s.Value[node.MemberName.Name];
     }
 
-    public override Value VisitBaroWireMerge(BaroWireMerge node)
+    public override IValue VisitBaroWireMerge(BaroWireMerge node)
     {
         throw new NotImplementedException();
     }
 
-    public override Value VisitBaroReference(BaroReference node)
+    public override IValue VisitBaroReference(BaroReference node)
     {
         return _env.Lookup(node.Symbol!) ?? throw new BaroCompilationException($"Unresolved reference at {node.SourceSection}");
     }
 
-    public override Value VisitBaroBinaryOp(BaroBinaryOp node)
+    public override IValue VisitBaroBinaryOp(BaroBinaryOp node)
     {
         var left = Visit(node.Left);
         var right = Visit(node.Right);
@@ -246,7 +342,7 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         };
     }
 
-    private Value Add(Value left, Value right, BaroBinaryOp node) =>
+    private IValue Add(IValue left, IValue right, BaroBinaryOp node) =>
         VisitArithmeticBinaryOperation(left, right, node, (l, r) => l + r, (l, r) => l + r, (l, r) => l switch
         {
             BaroDynamic baroDynamic => r switch
@@ -260,7 +356,7 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
             },
             BaroString baroString => r switch
             {
-                BaroString baroStringRight => new BaroString(baroString.Value + baroStringRight.Value),
+                BaroString baroStringRight => new BaroString(baroString.Value + baroStringRight.Value, node.SourceSection),
                 BaroDynamic baroDynamic => _builtInCall(Concatenation, node.SourceSection,
                     new BaroStringLiteral(baroString.Value) { SourceSection = node.Left.SourceSection },
                     baroDynamic.Residual
@@ -285,15 +381,15 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         _ => throw new BaroCompilationException($"Cannot convert binary operation {nameof(op)} to builtin")
     };
 
-    private Value VisitArithmeticBinaryOperation(Value left, Value right, BaroBinaryOp node,
+    private IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
         Func<long, long, long> handleLong,
         Func<double, double, double> handleDouble) =>
         VisitArithmeticBinaryOperation(left, right, node, handleLong, handleDouble, (_, _) => null);
     
-    private Value VisitArithmeticBinaryOperation(Value left, Value right, BaroBinaryOp node,
+    private IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
         Func<long, long, long> handleLong, 
         Func<double, double, double> handleDouble, 
-        Func<Value, Value, Value?> handleExtra)
+        Func<IValue, IValue, IValue?> handleExtra)
     {
         return left switch
         {
@@ -318,8 +414,8 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
             },
             BaroFloat leftFloat => right switch
             {
-                BaroFloat rightFloat => new BaroFloat(handleDouble(leftFloat.Value, rightFloat.Value)),
-                BaroInt rightInt => new BaroFloat(handleDouble(leftFloat.Value, rightInt.Value)),
+                BaroFloat rightFloat => new BaroFloat(handleDouble(leftFloat.Value, rightFloat.Value), node.SourceSection),
+                BaroInt rightInt => new BaroFloat(handleDouble(leftFloat.Value, rightInt.Value), node.SourceSection),
                 BaroDynamic rightDynamic => _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
                     new BaroFloatLiteral(leftFloat.Value) { SourceSection = node.Left.SourceSection },
                     rightDynamic.Residual
@@ -328,8 +424,8 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
             },
             BaroInt leftInt => right switch
             {
-                BaroFloat rightFloat => new BaroFloat(handleDouble(leftInt.Value, rightFloat.Value)),
-                BaroInt rightFloat => new BaroInt(handleLong(leftInt.Value, rightFloat.Value)),
+                BaroFloat rightFloat => new BaroFloat(handleDouble(leftInt.Value, rightFloat.Value), node.SourceSection),
+                BaroInt rightFloat => new BaroInt(handleLong(leftInt.Value, rightFloat.Value), node.SourceSection),
                 BaroDynamic rightDynamic => _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
                     new BaroIntLiteral(leftInt.Value) { SourceSection = node.Left.SourceSection },
                     rightDynamic.Residual
@@ -340,10 +436,10 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
         };
     }
     
-    private Value _builtInCall(BuiltIn name, SourceSection section, params IBaroExpression[] args) => 
+    private IValue _builtInCall(BuiltIn name, SourceSection section, params IBaroExpression[] args) => 
         _builtInCall(name, section, args, []);
 
-    private Value _builtInCall(BuiltIn name, SourceSection section, IBaroExpression[] args, IBaroExpression[] settings) =>
+    private IValue _builtInCall(BuiltIn name, SourceSection section, IBaroExpression[] args, IBaroExpression[] settings) =>
         new BaroDynamic(
             new BaroCall(
                 new BaroReference(new BaroIdentifier(name.ToString()) { SourceSection = section })
@@ -353,12 +449,12 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
             ) { SourceSection = section }
         );
 
-    public override Value VisitBaroUnaryOp(BaroUnaryOp node)
+    public override IValue VisitBaroUnaryOp(BaroUnaryOp node)
     {
         throw new NotImplementedException();
     }
 
-    public override Value VisitBaroIdentifier(BaroIdentifier node)
+    public override IValue VisitBaroIdentifier(BaroIdentifier node)
     {
         throw new NotImplementedException();
     }

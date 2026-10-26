@@ -26,6 +26,7 @@ public record BaroMacroDefinition(
     DefinitionSymbol? IBaroDefinition.Symbol => Symbol;
 }
 
+// TODO Use builtin enum
 public record BaroBuiltInDefinition(
     BaroIdentifier Name,
     List<BaroParameter> Settings,
