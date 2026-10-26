@@ -41,6 +41,7 @@ public record BaroBuiltInDefinition(
 
 public record BaroParameter(BaroIdentifier Name, IBaroExpression? DefaultValue = null) : BaroNode
 {
+    // TODO Add getter that return not nullable symbol and does null check
     public ParamSymbol? Symbol { get; init; }
 }
 

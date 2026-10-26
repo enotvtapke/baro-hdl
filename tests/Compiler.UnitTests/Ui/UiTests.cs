@@ -29,8 +29,8 @@ public class UiTests
         var stderr = new StringWriter();
         var exitCode = BaroCompiler.Run([path, ..directives.CompileFlags], stdout, stderr);
 
-        Golden.Verify(Normalize(stdout.ToString()), Path.ChangeExtension(path, ".stdout"));
         Golden.Verify(Normalize(stderr.ToString()), Path.ChangeExtension(path, ".stderr"));
+        Golden.Verify(Normalize(stdout.ToString()), Path.ChangeExtension(path, ".stdout"));
         Assert.Equal(directives.CheckFail ? BaroDriver.CompilationFailed : BaroDriver.Success, exitCode);
     }
 
