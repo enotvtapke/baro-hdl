@@ -1,0 +1,13 @@
+// compile-flags: --stop-after=InterpretConsts
+const C =   "85"
+
+macro f(y) {
+    { out: y + C + 1 }
+}
+
+macro g(x) {
+    f(x)
+}
+
+input in
+{ out: g(in).out }

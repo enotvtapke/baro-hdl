@@ -1,0 +1,9 @@
+// compile-flags: --stop-after=InterpretConsts --ids
+
+macro f(y) {
+    { out: y }
+}
+
+input in
+r = f(in)
+{ out1: r.out, out2: r.out }

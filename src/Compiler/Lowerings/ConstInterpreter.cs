@@ -289,42 +289,37 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics, SymbolFactory sy
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
     {
+        var argByParamName = ResolveArgs(callee.Def.Parameters, node.Arguments);
+        var args = callee.Def.Parameters.Select(CalculateArgument).ToList();
+        var settings = callee.Def.Settings.Select(CalculateArgument).ToList();
         var old = _env.CurrentScope;
         _env.CurrentScope = callee.Scope;
         _env.EnterScope();
-        var argByParamName = ResolveArgs(callee.Def.Parameters, node.Arguments);
-        foreach (var param in callee.Def.Parameters)
+        foreach (var (param, arg) in callee.Def.Parameters.Zip(args))
         {
-            DefineParameter(param);
+            _env.Define(param.Symbol!, arg);
         }
-        foreach (var setting in callee.Def.Settings)
+        foreach (var (settingParam, setting) in callee.Def.Settings.Zip(settings))
         {
-            DefineParameter(setting);
+            _env.Define(settingParam.Symbol!, setting);
         }
 
         var r = Visit(callee.Def.Body);
         _env.ExitScope();
         _env.CurrentScope = old;
         return r;
-
-        void DefineParameter(BaroParameter param)
+        
+        IValue CalculateArgument(BaroParameter param)
         {
             var arg = argByParamName.GetValueOrDefault(param.Name.Name);
-            if (arg is null)
+            if (arg is not null) return Visit(arg.Expression);
+            if (param.DefaultValue is not null)
             {
-                if (param.DefaultValue is not null)
-                {
-                    _env.Define(param.Symbol!, Visit(param.DefaultValue));
-                    return;
-                }
-                // TODO make errors for settings and params different
-                diagnostics.Error(node, $"No value passed for parameter {param.Name}");
-                _env.Define(param.Symbol!, new BaroNotConnected(node.SourceSection));
+                return Visit(param.DefaultValue);
             }
-            else
-            {
-                _env.Define(param.Symbol!, Visit(arg.Expression));
-            }
+            // TODO make errors for settings and params different
+            diagnostics.Error(node, $"No value passed for parameter {param.Name}");
+            return new BaroNotConnected(node.SourceSection);
         }
     }
 

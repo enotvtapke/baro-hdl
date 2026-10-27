@@ -56,3 +56,11 @@ the function. Baro does not have return keyword because it not needed.
 
 In Barotrauma there is only a single component with side effect: Wifi. Every usage of Wifi component in imported library should 
 be reported in logs to make side effect visible for the user. Or another way to make it visible should be proposed.
+
+### + overloading without types
+
+Plus operation between dynamic and static value is determined by second operand type. It will be Adder if both operands 
+are dynamics. User can use Concatenation or Adder explicitely to tell compiler what operation to use. It will be fixed using
+types.
+
+Maybe I should temporary disable + overloading. Or at least add different operand for string concatenation.
