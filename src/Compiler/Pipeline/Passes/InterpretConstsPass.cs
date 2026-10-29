@@ -22,7 +22,7 @@ public sealed class InterpretConstsPass(
             Body = program.EntryModule.Main.Body with
             {
                 Statements = [],
-                Expression = ConstInterpreter.Reify(v, program.EntryModule.SourceSection)
+                Expression = ConstInterpreter.Lift(v, program.EntryModule.SourceSection)
             }
         }) { SourceSection = program.EntryModule.SourceSection };
         

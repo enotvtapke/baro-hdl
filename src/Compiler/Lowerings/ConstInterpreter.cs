@@ -196,14 +196,14 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
             {
                 if (param.DefaultValue is not null)
                 {
-                    return Reify(Visit(param.DefaultValue), param.SourceSection);
+                    return Lift(Visit(param.DefaultValue), param.SourceSection);
                 }
                 // TODO make errors for settings and params different
                 diagnostics.Error(node, $"No value passed for parameter {param.Name}");
                 return new BaroNotConnectedLiteral { SourceSection = node.SourceSection };
             }
 
-            return Reify(Visit(arg.Expression), param.SourceSection);
+            return Lift(Visit(arg.Expression), param.SourceSection);
         }
         
         IBaroExpression ReifySetting(BaroParameter param)
@@ -223,48 +223,11 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
         }
     }
     
-    public static IBaroExpression ReifyToStatic(IValue value, SourceSection at)
+    private static IBaroExpression ReifyToStatic(IValue value, SourceSection at)
     {
-        return value switch
-        {
-            BaroFloat baroFloat => new BaroFloatLiteral(baroFloat.Value) { SourceSection = at },
-            BaroInt baroInt => new BaroIntLiteral(baroInt.Value) { SourceSection = at },
-            BaroString baroString => new BaroStringLiteral(baroString.Value) { SourceSection = at },
-            _ => throw new BaroCompilationException($"Cannot reify value {value} to static value")
-        };
-    }
-
-    public static IBaroExpression Reify(IValue value, SourceSection at)
-    {
-        return value switch
-        {
-            BaroDynamic baroDynamic => baroDynamic.Residual,
-            BaroFloat baroFloat => MemCall(new BaroFloatLiteral(baroFloat.Value) { SourceSection = at }),
-            BaroInt baroInt => MemCall(new BaroIntLiteral(baroInt.Value) { SourceSection = at }),
-            BaroNotConnected => new BaroNotConnectedLiteral { SourceSection = at },
-            BaroString baroString => MemCall(new BaroStringLiteral(baroString.Value) { SourceSection = at }),
-            BaroStruct baroStruct => new BaroStructLiteral(
-                baroStruct.Value.Select(f =>
-                    new BaroStructLiteral.BaroStructLiteralField(
-                        new BaroIdentifier(f.Key) { SourceSection = at },
-                        Reify(f.Value, at)
-                    )
-                ).ToList()) { SourceSection = at },
-            _ => throw new BaroCompilationException($"Cannot reify value {value}")
-        };
-    }
-
-    private static BaroCall MemCall(IBaroExpression expr)
-    {
-        return new BaroCall(
-            new BaroReference(new BaroIdentifier("Memory") { SourceSection = expr.SourceSection })
-                { SourceSection = expr.SourceSection, Symbol = BuiltIns.ByName(Memory)?.Symbol! },
-            [
-                new BaroCallArgument(expr)
-                    { SourceSection = expr.SourceSection }
-            ],
-            []
-        ) { SourceSection = expr.SourceSection };
+        if (value is BaroDynamic)
+            throw new BaroCompilationException($"Cannot reify value {value} to static value");
+        return Lift(value, at);
     }
 
     public override IValue VisitBaroCall(BaroCall node)
@@ -399,28 +362,28 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     private IValue Add(IValue left, IValue right, BaroBinaryOp node) =>
         VisitArithmeticBinaryOperation(left, right, node, (l, r) => l + r, (l, r) => l + r, (l, r) => l switch
         {
-            BaroDynamic baroDynamic => r switch
+            BaroDynamic => r switch
             {
-                BaroString baroString =>
+                BaroString =>
                     _builtInCall(Concatenation, node.SourceSection,
-                        baroDynamic.Residual,
-                        new BaroStringLiteral(baroString.Value) { SourceSection = node.Right.SourceSection }
+                        Lift(l, node.Left.SourceSection),
+                        Lift(r, node.Right.SourceSection)
                     ),
                 _ => null
             },
             BaroString baroString => r switch
             {
                 BaroString baroStringRight => new BaroString(baroString.Value + baroStringRight.Value),
-                BaroDynamic baroDynamic => _builtInCall(Concatenation, node.SourceSection,
-                    new BaroStringLiteral(baroString.Value) { SourceSection = node.Left.SourceSection },
-                    baroDynamic.Residual
+                BaroDynamic => _builtInCall(Concatenation, node.SourceSection,
+                    Lift(l, node.Left.SourceSection),
+                    Lift(r, node.Right.SourceSection)
                 ),
                 _ => null
             },
             _ => null
         });
 
-    private BuiltIn _toBuiltIn(BinaryOp op) => op switch
+    private static BuiltIn ToBuiltIn(BinaryOp op) => op switch
     {
         BinaryOp.Add => Adder,
         BinaryOp.Sub => Subtract,
@@ -439,6 +402,24 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
         Func<long, long, long> handleLong,
         Func<double, double, double> handleDouble) =>
         VisitArithmeticBinaryOperation(left, right, node, handleLong, handleDouble, (_, _) => null);
+
+    public static IBaroExpression Lift(IValue value, SourceSection at)
+    {
+        return value switch
+        {
+            BaroDynamic baroDynamic => baroDynamic.Residual,
+            BaroFloat baroFloat => new BaroFloatLiteral(baroFloat.Value) { SourceSection = at },
+            BaroInt baroInt => new BaroIntLiteral(baroInt.Value) { SourceSection = at },
+            BaroString baroString => new BaroStringLiteral(baroString.Value) { SourceSection = at },
+            BaroStruct baroStruct => new BaroStructLiteral(baroStruct.Value.Select(f =>
+                new BaroStructLiteral.BaroStructLiteralField(
+                    new BaroIdentifier(f.Key) { SourceSection = at },
+                    Lift(f.Value, at)
+                )).ToList()) { SourceSection = at },
+            BaroNotConnected => new BaroNotConnectedLiteral() { SourceSection = at },
+            _ => throw new BaroCompilationException($"Cannot lift value {value} to IR node at {at}")
+        };
+    }
     
     private IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
         Func<long, long, long> handleLong, 
@@ -447,22 +428,12 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     {
         return left switch
         {
-            BaroDynamic leftDynamic => right switch
+            BaroDynamic => right switch
             {
-                BaroDynamic rightDynamic =>
-                    _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                        leftDynamic.Residual,
-                        rightDynamic.Residual
-                    ),
-                BaroFloat rightFloat =>
-                    _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                        leftDynamic.Residual,
-                        new BaroFloatLiteral(rightFloat.Value) { SourceSection = node.Right.SourceSection }
-                    ),
-                BaroInt rightInt =>
-                    _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                        leftDynamic.Residual,
-                        new BaroIntLiteral(rightInt.Value) { SourceSection = node.Right.SourceSection }
+                BaroDynamic or BaroFloat or BaroInt =>
+                    _builtInCall(ToBuiltIn(node.Op), node.SourceSection,
+                        Lift(left, node.Left.SourceSection),
+                        Lift(right, node.Right.SourceSection)
                     ),
                 _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
             },
@@ -470,19 +441,19 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
             {
                 BaroFloat rightFloat => new BaroFloat(handleDouble(leftFloat.Value, rightFloat.Value)),
                 BaroInt rightInt => new BaroFloat(handleDouble(leftFloat.Value, rightInt.Value)),
-                BaroDynamic rightDynamic => _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                    new BaroFloatLiteral(leftFloat.Value) { SourceSection = node.Left.SourceSection },
-                    rightDynamic.Residual
+                BaroDynamic => _builtInCall(ToBuiltIn(node.Op), node.SourceSection,
+                    Lift(left, node.Left.SourceSection),
+                    Lift(right, node.Right.SourceSection)
                 ),
                 _ => Error(node, "Unsupported operand types")
             },
             BaroInt leftInt => right switch
             {
                 BaroFloat rightFloat => new BaroFloat(handleDouble(leftInt.Value, rightFloat.Value)),
-                BaroInt rightFloat => new BaroInt(handleLong(leftInt.Value, rightFloat.Value)),
-                BaroDynamic rightDynamic => _builtInCall(_toBuiltIn(node.Op), node.SourceSection,
-                    new BaroIntLiteral(leftInt.Value) { SourceSection = node.Left.SourceSection },
-                    rightDynamic.Residual
+                BaroInt baroInt => new BaroInt(handleLong(leftInt.Value, baroInt.Value)),
+                BaroDynamic => _builtInCall(ToBuiltIn(node.Op), node.SourceSection,
+                    Lift(left, node.Left.SourceSection),
+                    Lift(right, node.Right.SourceSection)
                 ),
                 _ => Error(node, "Unsupported operand types")
             },
