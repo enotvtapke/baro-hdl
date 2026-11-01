@@ -7,19 +7,21 @@ namespace Compiler.Lowerings.PartialEvaluation;
 
 public static class LiftHelper
 {
-    internal static BaroDynamic BuiltInCall(BuiltIn name, SourceSection section, params IBaroExpression[] args) => 
-        BuiltInCall(name, section, args, []);
-
-    internal static BaroDynamic BuiltInCall(BuiltIn name, SourceSection section, IBaroExpression[] args, IBaroExpression[] settings) =>
+    internal static BaroDynamic BuiltInCall(
+        BaroBuiltInDefinition builtin,
+        SourceSection section,
+        IBaroExpression[] args,
+        IBaroExpression[] settings
+    ) =>
         new BaroDynamic(
             new BaroCall(
-                new BaroReference(new BaroIdentifier(name.ToString()) { SourceSection = section })
-                    { SourceSection = section, Symbol = BuiltIns.ByName(name)?.Symbol! },
-                settings.Select(s => new BaroCallArgument(s) { SourceSection = s.SourceSection}).ToList(),
+                new BaroReference(new BaroIdentifier(builtin.Name.Name) { SourceSection = section })
+                    { SourceSection = section, Symbol = builtin.Symbol },
+                settings.Select(s => new BaroCallArgument(s) { SourceSection = s.SourceSection }).ToList(),
                 args.Select(a => new BaroCallArgument(a) { SourceSection = a.SourceSection }).ToList()
             ) { SourceSection = section }
         );
-    
+
     internal static IBaroExpression LiftToStatic(IValue value, SourceSection at)
     {
         if (value is BaroDynamic)

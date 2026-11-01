@@ -61,9 +61,6 @@ public enum BuiltIn
 /// </summary>
 public static class BuiltIns
 {
-    public static BaroBuiltInDefinition? ByName(BuiltIn name) =>
-        Prelude.GlobalDefinitions.Find(d => d.Name.Name == name.ToString()) as BaroBuiltInDefinition;
-
     public static BaroModule Prelude => new BaroModule(
         [],
         [

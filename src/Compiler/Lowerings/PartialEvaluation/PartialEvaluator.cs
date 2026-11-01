@@ -1,6 +1,5 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
-using Compiler.Lowerings.NameResolution;
 using Compiler.Support;
 using static Compiler.Lowerings.PartialEvaluation.LiftHelper;
 
@@ -100,15 +99,11 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     
     private BaroDynamic VisitBaroCallBuiltin(BaroCall node, BaroBuiltin callee)
     {
-        if (!Enum.TryParse<BuiltIn>(callee.Def.Name.Name, out var builtIn))
-        {
-            throw new BaroCompilationException($"Unknown builtin {callee.Def.Name}");
-        }
         var argByParamName = _callHelper.ResolveArgs(callee.Def.Parameters, node.Arguments);
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
-        return BuiltInCall(builtIn, node.SourceSection,
+        return BuiltInCall(callee.Def, node.SourceSection,
             args.Zip(callee.Def.Parameters, (value, param) => Lift(value, param.SourceSection)).ToArray(),
             settings.Zip(callee.Def.Settings, (value, param) => LiftToStatic(value, param.SourceSection)).ToArray()
         );

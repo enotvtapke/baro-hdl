@@ -5,7 +5,6 @@ using Compiler.Support;
 using static Compiler.Lowerings.NameResolution.BuiltIn;
 using static Compiler.Lowerings.PartialEvaluation.LiftHelper;
 
-
 namespace Compiler.Lowerings.PartialEvaluation;
 
 public class BinOpEvaluator(DiagnosticsContainer diagnostics)
@@ -15,7 +14,7 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics)
         diagnostics.Error(node, msg);
         return new BaroNotConnected();
     }
-    
+
     public IValue VisitBaroBinaryOp(IValue left, IValue right, BaroBinaryOp node)
     {
         // TODO complete
@@ -38,22 +37,19 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics)
             _ => Error(node, "Unsupported binary operation")
         };
     }
-    
+
     private IValue Add(IValue left, IValue right, BaroBinaryOp node) =>
         VisitArithmeticBinaryOperation(left, right, node, (l, r) => l + r, (l, r) => l + r, (l, r) => l switch
         {
             BaroDynamic => r switch
             {
-                BaroString =>
-                    BuiltInCall(Concatenation, node.SourceSection, Lift(l, node.Left.SourceSection), Lift(r, node.Right.SourceSection)
-                    ),
+                BaroString => Update(node, l, r),
                 _ => null
             },
             BaroString baroString => r switch
             {
                 BaroString baroStringRight => new BaroString(baroString.Value + baroStringRight.Value),
-                BaroDynamic => BuiltInCall(Concatenation, node.SourceSection, Lift(l, node.Left.SourceSection), Lift(r, node.Right.SourceSection)
-                ),
+                BaroDynamic => Update(node, l, r),
                 _ => null
             },
             _ => null
@@ -63,19 +59,17 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics)
         Func<long, long, long> handleLong,
         Func<double, double, double> handleDouble) =>
         VisitArithmeticBinaryOperation(left, right, node, handleLong, handleDouble, (_, _) => null);
-    
+
     private IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
-        Func<long, long, long> handleLong, 
-        Func<double, double, double> handleDouble, 
+        Func<long, long, long> handleLong,
+        Func<double, double, double> handleDouble,
         Func<IValue, IValue, IValue?> handleExtra)
     {
         return left switch
         {
             BaroDynamic => right switch
             {
-                BaroDynamic or BaroFloat or BaroInt =>
-                    BuiltInCall(ToBuiltIn(node.Op), node.SourceSection, Lift(left, node.Left.SourceSection), Lift(right, node.Right.SourceSection)
-                    ),
+                BaroDynamic or BaroFloat or BaroInt => Update(node, left, right),
                 // TODO add operand types in error message
                 _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
             },
@@ -83,34 +77,25 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics)
             {
                 BaroFloat rightFloat => new BaroFloat(handleDouble(leftFloat.Value, rightFloat.Value)),
                 BaroInt rightInt => new BaroFloat(handleDouble(leftFloat.Value, rightInt.Value)),
-                BaroDynamic => BuiltInCall(ToBuiltIn(node.Op), node.SourceSection, Lift(left, node.Left.SourceSection), Lift(right, node.Right.SourceSection)
-                ),
+                BaroDynamic => Update(node, left, right),
                 _ => Error(node, "Unsupported operand types")
             },
             BaroInt leftInt => right switch
             {
                 BaroFloat rightFloat => new BaroFloat(handleDouble(leftInt.Value, rightFloat.Value)),
                 BaroInt baroInt => new BaroInt(handleLong(leftInt.Value, baroInt.Value)),
-                BaroDynamic => BuiltInCall(ToBuiltIn(node.Op), node.SourceSection, Lift(left, node.Left.SourceSection), Lift(right, node.Right.SourceSection)
-                ),
+                BaroDynamic => Update(node, left, right),
                 _ => Error(node, "Unsupported operand types")
             },
             _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
         };
     }
-    
-    private static BuiltIn ToBuiltIn(BinaryOp op) => op switch
+
+    private static BaroDynamic Update(BaroBinaryOp node, IValue l, IValue r)
     {
-        BinaryOp.Add => Adder,
-        BinaryOp.Sub => Subtract,
-        BinaryOp.Mul => Multiply,
-        BinaryOp.Div => Divide,
-        BinaryOp.Mod => Modulo,
-        BinaryOp.And => And,
-        BinaryOp.Or => Or,
-        BinaryOp.Xor => Xor,
-        BinaryOp.Greater => Greater,
-        BinaryOp.Equal => BuiltIn.Equals,
-        _ => throw new BaroCompilationException($"Cannot convert binary operation {nameof(op)} to builtin")
-    };
+        return new BaroDynamic(node with
+        {
+            Left = Lift(l, node.Left.SourceSection), Right = Lift(r, node.Right.SourceSection)
+        });
+    }
 }
