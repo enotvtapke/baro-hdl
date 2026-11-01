@@ -3,12 +3,12 @@ using Compiler.Ir;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Support;
 using static Compiler.Lowerings.NameResolution.BuiltIn;
-using static Compiler.Lowerings.PartialEvaluation.InterpreterUtils;
+using static Compiler.Lowerings.PartialEvaluation.LiftHelper;
 
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class BinaryOpInterpreter(DiagnosticsContainer diagnostics)
+public class BinOpEvaluator(DiagnosticsContainer diagnostics)
 {
     private IValue Error(IBaroNode node, string msg)
     {

@@ -2,15 +2,15 @@ using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Support;
-using static Compiler.Lowerings.PartialEvaluation.InterpreterUtils;
+using static Compiler.Lowerings.PartialEvaluation.LiftHelper;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IValue>
+public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IValue>
 {
-    private readonly BinaryOpInterpreter _interpreter = new(diagnostics);
+    private readonly BinOpEvaluator _binOpEvaluator = new(diagnostics);
     private readonly CallHelper _callHelper = new(diagnostics);
-    private readonly Env _env = new();
+    private readonly EvaluationEnvironment _env = new();
     private readonly Stack<BaroLazy> _evaluatingLazy = [];
     private readonly Dictionary<long, IValue> _globalConstsCache = [];
 
@@ -229,7 +229,7 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     }
 
     public override IValue VisitBaroBinaryOp(BaroBinaryOp node) => 
-        _interpreter.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node);
+        _binOpEvaluator.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node);
 
     public override IValue VisitBaroUnaryOp(BaroUnaryOp node)
     {

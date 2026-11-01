@@ -3,7 +3,7 @@ using Compiler.Support;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class Env
+public class EvaluationEnvironment
 {
     public class Scope(Scope? parent)
     {
@@ -24,7 +24,7 @@ public class Env
         }
     }
 
-    public Env()
+    public EvaluationEnvironment()
     {
         EnterScope();
     }

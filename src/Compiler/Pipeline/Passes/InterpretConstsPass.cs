@@ -14,7 +14,7 @@ public sealed class InterpretConstsPass(
 
     public CompilationUnit Run(CompilationUnit program)
     {
-        var resolver = new ConstInterpreter(diagnostics);
+        var resolver = new PartialEvaluator(diagnostics);
 
         var v = resolver.VisitBaroModule(program.EntryModule);
 
@@ -23,10 +23,9 @@ public sealed class InterpretConstsPass(
             Body = program.EntryModule.Main.Body with
             {
                 Statements = [],
-                Expression = InterpreterUtils.Lift(v, program.EntryModule.SourceSection)
+                Expression = LiftHelper.Lift(v, program.EntryModule.SourceSection)
             }
         }) { SourceSection = program.EntryModule.SourceSection };
-        
         
         return program with
         {

@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=InterpretConsts
+const a = b
+const b = a
+{ p: 1 }

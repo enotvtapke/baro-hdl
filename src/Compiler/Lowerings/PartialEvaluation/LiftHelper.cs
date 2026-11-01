@@ -5,7 +5,7 @@ using Compiler.Support;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public static class InterpreterUtils
+public static class LiftHelper
 {
     internal static BaroDynamic BuiltInCall(BuiltIn name, SourceSection section, params IBaroExpression[] args) => 
         BuiltInCall(name, section, args, []);
