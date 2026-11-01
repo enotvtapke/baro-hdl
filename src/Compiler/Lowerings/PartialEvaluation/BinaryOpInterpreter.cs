@@ -16,7 +16,30 @@ public class BinaryOpInterpreter(DiagnosticsContainer diagnostics)
         return new BaroNotConnected();
     }
     
-    internal IValue Add(IValue left, IValue right, BaroBinaryOp node) =>
+    public IValue VisitBaroBinaryOp(IValue left, IValue right, BaroBinaryOp node)
+    {
+        // TODO complete
+        return node.Op switch
+        {
+            BinaryOp.Add => Add(left, right, node),
+            BinaryOp.Sub => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l - r, (l, r) => l - r),
+            BinaryOp.Mul => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l * r, (l, r) => l * r),
+            BinaryOp.Div => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l / r, (l, r) => l / r),
+            BinaryOp.Mod => VisitArithmeticBinaryOperation(left, right, node, (l, r) => l % r, (l, r) => l % r),
+            // BinaryOp.And => expr,
+            // BinaryOp.Or => expr,
+            // BinaryOp.Xor => expr,
+            // BinaryOp.Greater => expr,
+            // BinaryOp.GreaterEqual => expr,
+            // BinaryOp.Less => expr,
+            // BinaryOp.LessEqual => expr,
+            // BinaryOp.Equal => expr,
+            // BinaryOp.NotEqual => expr,           
+            _ => Error(node, "Unsupported binary operation")
+        };
+    }
+    
+    private IValue Add(IValue left, IValue right, BaroBinaryOp node) =>
         VisitArithmeticBinaryOperation(left, right, node, (l, r) => l + r, (l, r) => l + r, (l, r) => l switch
         {
             BaroDynamic => r switch
@@ -36,27 +59,12 @@ public class BinaryOpInterpreter(DiagnosticsContainer diagnostics)
             _ => null
         });
 
-    private static BuiltIn ToBuiltIn(BinaryOp op) => op switch
-    {
-        BinaryOp.Add => Adder,
-        BinaryOp.Sub => Subtract,
-        BinaryOp.Mul => Multiply,
-        BinaryOp.Div => Divide,
-        BinaryOp.Mod => Modulo,
-        BinaryOp.And => And,
-        BinaryOp.Or => Or,
-        BinaryOp.Xor => Xor,
-        BinaryOp.Greater => Greater,
-        BinaryOp.Equal => BuiltIn.Equals,
-        _ => throw new BaroCompilationException($"Cannot convert binary operation {nameof(op)} to builtin")
-    };
-
-    internal IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
+    private IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
         Func<long, long, long> handleLong,
         Func<double, double, double> handleDouble) =>
         VisitArithmeticBinaryOperation(left, right, node, handleLong, handleDouble, (_, _) => null);
     
-    internal IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
+    private IValue VisitArithmeticBinaryOperation(IValue left, IValue right, BaroBinaryOp node,
         Func<long, long, long> handleLong, 
         Func<double, double, double> handleDouble, 
         Func<IValue, IValue, IValue?> handleExtra)
@@ -90,4 +98,19 @@ public class BinaryOpInterpreter(DiagnosticsContainer diagnostics)
             _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
         };
     }
+    
+    private static BuiltIn ToBuiltIn(BinaryOp op) => op switch
+    {
+        BinaryOp.Add => Adder,
+        BinaryOp.Sub => Subtract,
+        BinaryOp.Mul => Multiply,
+        BinaryOp.Div => Divide,
+        BinaryOp.Mod => Modulo,
+        BinaryOp.And => And,
+        BinaryOp.Or => Or,
+        BinaryOp.Xor => Xor,
+        BinaryOp.Greater => Greater,
+        BinaryOp.Equal => BuiltIn.Equals,
+        _ => throw new BaroCompilationException($"Cannot convert binary operation {nameof(op)} to builtin")
+    };
 }
