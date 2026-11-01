@@ -11,7 +11,7 @@ public class CallHelper(DiagnosticsContainer diagnostics)
         var lastPositionalArgIndex = args.FindLastIndex(a => a.Name is null);
         for (int i = 0; i < lastPositionalArgIndex + 1; i++)
         {
-            if (args[i].Name is not null && param[i].Name != args[i].Name)
+            if (args[i].Name is not null && param[i].Name.Name != args[i].Name!.Name)
             {
                 diagnostics.Error(args[i],
                     "Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters");
