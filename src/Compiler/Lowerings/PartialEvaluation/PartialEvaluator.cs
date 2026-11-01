@@ -106,7 +106,8 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
         }
         var argByParamName = _callHelper.ResolveArgs(callee.Def.Parameters, node.Arguments);
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
-        var settings = EvaluateArguments(node, "setting", callee.Def.Settings, argByParamName);
+        var settingByParamName = _callHelper.ResolveArgs(callee.Def.Settings, node.Settings);
+        var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         return BuiltInCall(builtIn, node.SourceSection,
             args.Zip(callee.Def.Parameters, (value, param) => Lift(value, param.SourceSection)).ToArray(),
             settings.Zip(callee.Def.Settings, (value, param) => LiftToStatic(value, param.SourceSection)).ToArray()
@@ -117,7 +118,8 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     {
         var argByParamName = _callHelper.ResolveArgs(callee.Def.Parameters, node.Arguments);
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
-        var settings = EvaluateArguments(node, "setting", callee.Def.Settings, argByParamName);
+        var settingByParamName = _callHelper.ResolveArgs(callee.Def.Settings, node.Settings);
+        var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         var old = _env.CurrentScope;
         _env.CurrentScope = callee.Scope;
         _env.EnterScope();
