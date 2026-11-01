@@ -183,7 +183,9 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
         var r = Visit(node.Target);
         if (r is not BaroStruct s)
         {
-            return Error(node, $"Member access on not struct target value '{r}' at {node.SourceSection}");
+            var msg = $"Member access on not struct target value '{r}' at {node.SourceSection}";
+            diagnostics.Error(node, msg);
+            return new BaroNotConnected();
         }
         return s.Value[node.MemberName.Name];
     }
@@ -243,12 +245,6 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     
     private static BaroStruct Unit => new([]);
 
-    private BaroNotConnected Error(IBaroNode node, string msg)
-    {
-        diagnostics.Error(node, msg);
-        return new BaroNotConnected();
-    }
-    
     private IValue Force(BaroLazy v)
     {
         if (_evaluatingLazy.Contains(v))

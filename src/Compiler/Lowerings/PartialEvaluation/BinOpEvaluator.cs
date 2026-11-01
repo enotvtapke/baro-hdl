@@ -10,7 +10,7 @@ namespace Compiler.Lowerings.PartialEvaluation;
 
 public class BinOpEvaluator(DiagnosticsContainer diagnostics)
 {
-    private IValue Error(IBaroNode node, string msg)
+    private BaroNotConnected Error(IBaroNode node, string msg)
     {
         diagnostics.Error(node, msg);
         return new BaroNotConnected();
