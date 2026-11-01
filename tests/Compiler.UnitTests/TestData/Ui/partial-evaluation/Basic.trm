@@ -1,4 +1,4 @@
-// compile-flags: --stop-after=InterpretConsts
+// compile-flags: --stop-after=PartialEvaluation
 const THRESHOLD =   "85"
 
 pub macro SmartSensor(tempIn) {

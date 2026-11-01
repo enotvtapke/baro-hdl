@@ -22,7 +22,7 @@ input a#0
 sum#1 = Adder#builtin(a#0, a#0)
 { sum: sum#1 }
 
-// ==== IR after InterpretConsts ====
+// ==== IR after PartialEvaluation ====
 input a#0
 
 { sum: Adder[-999999.0, 999999.0, 0.0](a#0, a#0) }

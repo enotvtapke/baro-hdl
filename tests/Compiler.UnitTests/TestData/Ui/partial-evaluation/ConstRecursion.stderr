@@ -1,47 +1,3 @@
-// ==== IR after Parse ====
-const a = 1 + b
-
-macro f() {
-    2 + a
-}
-
-const b = 2 + a
-
-{ a: a }
-
-// ==== IR after ResolveImports ====
-const a = 1 + b
-
-macro f() {
-    2 + a
-}
-
-const b = 2 + a
-
-{ a: a }
-
-// ==== IR after ResolveVariables ====
-const a = 1 + b
-
-macro f() {
-    2 + a
-}
-
-const b = 2 + a
-
-{ a: a }
-
-// ==== IR after CheckNoRecursion ====
-const a = 1 + b
-
-macro f() {
-    2 + a
-}
-
-const b = 2 + a
-
-{ a: a }
-
 Error: Circular evaluation detected:
 ConstRecursion.trm:3:11 -> ConstRecursion.trm:7:11 -> ConstRecursion.trm:3:11
 At ConstRecursion.trm:3:11
@@ -57,7 +13,4 @@ Error: Unsupported operand types
 At ConstRecursion.trm:3:11
 3 | const a = 1 + b
               ^^^^^
-
-// ==== IR after InterpretConsts ====
-{ a: _ }
 

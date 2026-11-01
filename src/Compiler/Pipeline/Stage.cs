@@ -6,5 +6,5 @@ public enum Stage
     ResolveImports,
     ResolveVariables,
     CheckNoRecursion,
-    InterpretConsts
+    PartialEvaluation
 }

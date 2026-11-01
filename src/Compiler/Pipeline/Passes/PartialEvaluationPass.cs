@@ -10,7 +10,7 @@ public sealed class InterpretConstsPass(
     DiagnosticsContainer diagnostics
 ) : IPass
 {
-    public Stage Stage => Stage.InterpretConsts;
+    public Stage Stage => Stage.PartialEvaluation;
 
     public CompilationUnit Run(CompilationUnit program)
     {

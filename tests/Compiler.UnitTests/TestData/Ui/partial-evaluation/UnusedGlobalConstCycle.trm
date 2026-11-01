@@ -1,4 +1,4 @@
-// compile-flags: --stop-after=InterpretConsts
+// compile-flags: --stop-after=PartialEvaluation
 const a = b
 const b = a
 { p: 1 }

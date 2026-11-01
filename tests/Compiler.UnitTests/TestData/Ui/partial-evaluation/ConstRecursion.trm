@@ -1,4 +1,4 @@
-// compile-flags: --print-after-all
+// compile-flags: --stop-after=PartialEvaluation
 // check-fail
 const a = 1 + b
 macro f() {
