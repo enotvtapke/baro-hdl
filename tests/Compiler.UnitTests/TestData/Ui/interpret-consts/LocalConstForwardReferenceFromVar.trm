@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=InterpretConsts
+macro g(n) {
+    x = c
+    const c = n
+    { x }
+}
+{ first: g(1).x, second: g(2).x }

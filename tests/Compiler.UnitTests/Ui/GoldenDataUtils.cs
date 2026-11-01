@@ -18,7 +18,17 @@ internal static class Golden
             return;
         }
 
-        var expected = File.Exists(goldenPath) ? File.ReadAllText(goldenPath).ReplaceLineEndings("\n") : "";
+        string expected;
+        if (!File.Exists(goldenPath))
+        {
+            if (actual != "") File.WriteAllText(goldenPath, actual);
+            expected = "";
+        }
+        else
+        {
+            expected = File.ReadAllText(goldenPath).ReplaceLineEndings("\n");
+        }
+
         Assert.True(
             expected == actual,
             $"""

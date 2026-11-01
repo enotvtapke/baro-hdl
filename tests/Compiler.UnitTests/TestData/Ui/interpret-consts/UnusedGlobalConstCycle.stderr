@@ -1,0 +1,6 @@
+Error: Local circular evaluation detected:
+UnusedGlobalConstCycle.trm:4:11 -> UnusedGlobalConstCycle.trm:5:11
+At UnusedGlobalConstCycle.trm:4:11
+4 | const a = b
+              ^
+

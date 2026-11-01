@@ -4,7 +4,7 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings;
 
-public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string>
+public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = true) : BaroVisitor<string>
 {
     private const string Indentation = "    ";
 
@@ -20,19 +20,32 @@ public sealed class BaroPrinter(bool showSymbolIds = false) : BaroVisitor<string
         Primary
     }
 
-    public static string Print(IBaroNode node, bool showSymbolIds = false) => new BaroPrinter(showSymbolIds).Visit(node);
+    public static string Print(IBaroNode node, bool showSymbolIds = false, bool extractMain = true) => new BaroPrinter(showSymbolIds, extractMain).Visit(node);
 
     public override string VisitBaroModule(BaroModule node)
     {
-        var sections = new List<string>
+        IEnumerable<string> sections;
+        if (extractMain)
         {
-            JoinLines(node.Imports),
-            JoinDefinitions(node.GlobalDefinitions),
-            string.Join("\n", node.Main.Parameters.Select(p => $"input {Named(p.Name, p.Symbol)}")),
-            JoinLines(node.Main.Body.Statements.Append<IBaroNode>(node.Main.Body.Expression))
-        }.Where(section => section.Length > 0).ToList();
+            sections = new List<string>
+            {
+                JoinLines(node.Imports),
+                JoinDefinitions(node.GlobalDefinitions),
+                string.Join("\n", node.Main.Parameters.Select(p => $"input {Named(p.Name, p.Symbol)}")),
+                JoinLines(node.Main.Body.Statements.Append<IBaroNode>(node.Main.Body.Expression))
+            }.Where(section => section.Length > 0);
+        }
+        else
+        {
+            sections = new List<string>
+            {
+                JoinLines(node.Imports),
+                JoinDefinitions([.. node.GlobalDefinitions, node.Main]),
+            }.Where(section => section.Length > 0);
+        }
 
-        return sections.Count > 0 ? string.Join("\n\n", sections) + "\n" : "";
+        var sectionsList = sections.ToList();
+        return sectionsList.Count > 0 ? string.Join("\n\n", sectionsList) + "\n" : "";
     }
 
     public override string VisitBaroImport(BaroImport node) =>

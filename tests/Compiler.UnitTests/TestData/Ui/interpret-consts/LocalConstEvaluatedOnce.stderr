@@ -1,0 +1,5 @@
+Error: Unsupported operand types
+At LocalConstEvaluatedOnce.trm:5:15
+5 |     const c = 1 + "s"
+                  ^^^^^^^
+

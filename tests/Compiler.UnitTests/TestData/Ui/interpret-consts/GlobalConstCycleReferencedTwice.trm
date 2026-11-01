@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=InterpretConsts
+// check-fail
+const a = b
+const b = a
+{ p: a, q: a }

@@ -1,0 +1,10 @@
+// compile-flags: --stop-after=InterpretConsts
+// check-fail
+macro g() {
+    const c = 1 + "s"
+    macro f() {
+        c
+    }
+    { p: f(), q: c }
+}
+g()

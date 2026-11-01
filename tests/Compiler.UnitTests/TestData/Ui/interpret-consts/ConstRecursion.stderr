@@ -1,0 +1,6 @@
+Error: Circular evaluation detected:
+ConstRecursion.trm:1:11 -> ConstRecursion.trm:2:11
+At ConstRecursion.trm:1:11
+1 | const a = b
+              ^
+

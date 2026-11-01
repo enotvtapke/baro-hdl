@@ -16,7 +16,7 @@ record BaroNotConnected : IValue;
 record BaroStruct(Dictionary<string, IValue> Value) : IValue;
 record BaroClosure(BaroMacroDefinition Def, Env.Scope? Scope) : IValue;
 record BaroBuiltin(BaroBuiltInDefinition Def) : IValue;
-
+record BaroLazy(IBaroExpression Thunk, Env.Scope? DefiningScope) : IValue;
 record BaroDynamic(IBaroExpression Residual) : IValue;
 
 public class Env
@@ -77,11 +77,6 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
 
     public override IValue VisitBaroModule(BaroModule node)
     {
-        foreach (var nodeGlobalDefinition in node.GlobalDefinitions)
-        {
-            Visit(nodeGlobalDefinition);
-        }
-        _env.Define(node.Main.Symbol!, new BaroClosure(node.Main, _env.CurrentScope));
         foreach (var mainParameter in node.Main.Parameters)
         {
             _env.Define(mainParameter.Symbol!,
@@ -110,7 +105,7 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     private IValue Error(IBaroNode node, string msg)
     {
         diagnostics.Error(node, msg);
-        return Unit;
+        return new BaroNotConnected();
     }
 
     public override IValue VisitBaroBuiltInDefinition(BaroBuiltInDefinition node)
@@ -121,7 +116,7 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
 
     public override IValue VisitBaroConstDefinition(BaroConstDefinition node)
     {
-        _env.Define(node.Symbol!, Visit(node.Value));
+        _env.Define(node.Symbol!, new BaroLazy(node.Value, _env.CurrentScope));
         return Unit;
     }
 
@@ -133,7 +128,11 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     public override IValue VisitBaroBlock(BaroBlock node)
     {
         _env.EnterScope();
-        foreach (var nodeStatement in node.Statements)
+        foreach (var nodeStatement in node.Statements.Where(n => n is BaroConstDefinition or BaroMacroDefinition))
+        {
+            Visit(nodeStatement);
+        }
+        foreach (var nodeStatement in node.Statements.Where(n => n is not (BaroConstDefinition or BaroMacroDefinition)))
         {
             Visit(nodeStatement);
         }
@@ -325,15 +324,55 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
         throw new NotImplementedException();
     }
 
-    public override IValue VisitBaroReference(BaroReference node)
+    private readonly Stack<BaroLazy> _evaluatingLazy = [];
+    private IValue TryForce(IValue v)
     {
-        if (node.Symbol is BuiltInSymbol bs)
+        if (v is not BaroLazy { Thunk: var t } l) return v;
+        
+        if (_evaluatingLazy.Contains(l))
         {
-            return new BaroBuiltin(bs.Owner);
+            var importsChain = _evaluatingLazy.Reverse().SkipWhile(p => p != l).Select(x => x.Thunk.SourceSection);
+            diagnostics.Error(
+                l.Thunk,
+                $"Circular evaluation detected:\n{string.Join(" -> ", importsChain)}"
+            );
+            return new BaroNotConnected();
         }
-        return _env.Lookup(node.Symbol!) ?? throw new BaroCompilationException($"Unresolved reference {node.Name} at {node.SourceSection}");
+        _evaluatingLazy.Push(l);
+        var r = Visit(t);
+        _evaluatingLazy.Pop();
+        return r;
     }
 
+    public override IValue VisitBaroReference(BaroReference node)
+    {
+        var lookup = _env.Lookup(node.Symbol!);
+        if (lookup is not null)
+        {
+            var r = TryForce(lookup);
+            if (lookup is BaroLazy { DefiningScope: { } s }) s.Define(node.Symbol!, r);
+            return r;
+        }
+        // Global symbol
+        switch(node.Symbol)
+        {
+            case ConstSymbol constSymbol:
+                if (_globalConstsCache.TryGetValue(constSymbol.Id, out var cached)) return TryForce(cached);
+                var baroLazy = new BaroLazy(constSymbol.Owner.Value, null);
+                _globalConstsCache[constSymbol.Id] = baroLazy;
+                var r = TryForce(baroLazy);
+                return _globalConstsCache[constSymbol.Id] = r;
+            case BuiltInSymbol builtInSymbol:
+                return new BaroBuiltin(builtInSymbol.Owner);
+            case MacroSymbol macroSymbol:
+                return new BaroClosure(macroSymbol.Owner, null);
+            default:
+                throw new BaroCompilationException($"Unresolved reference {node.Name} at {node.SourceSection}");
+        }
+    }
+
+    private readonly Dictionary<long, IValue> _globalConstsCache = [];
+    
     public override IValue VisitBaroBinaryOp(BaroBinaryOp node)
     {
         var left = Visit(node.Left);
@@ -435,6 +474,7 @@ public class ConstInterpreter(DiagnosticsContainer diagnostics): BaroVisitor<IVa
                         Lift(left, node.Left.SourceSection),
                         Lift(right, node.Right.SourceSection)
                     ),
+                // TODO add operand types in error message
                 _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
             },
             BaroFloat leftFloat => right switch

@@ -1,0 +1,9 @@
+// compile-flags: --stop-after=InterpretConsts
+macro g(n) {
+    x = h()
+    macro h() {
+        n
+    }
+    { x }
+}
+{ v: g(7).x }

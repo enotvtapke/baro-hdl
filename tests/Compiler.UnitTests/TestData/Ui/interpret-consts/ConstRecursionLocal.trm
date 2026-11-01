@@ -1,0 +1,12 @@
+// compile-flags: --print-after-all
+
+macro g() {
+    const a = 1 + b
+    macro f() {
+        2 + a
+    }
+    const b = 2 + a
+    { a }
+}
+
+g().a
