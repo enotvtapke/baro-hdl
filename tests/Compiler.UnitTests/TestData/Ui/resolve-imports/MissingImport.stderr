@@ -1,5 +1,5 @@
 Error: Cannot read module $DIR/resolve-imports/auxiliary/no_such_module.trm: Could not find file '$DIR/resolve-imports/auxiliary/no_such_module.trm'.
-  --> $DIR/resolve-imports/MissingImport.trm:3:1
+At MissingImport.trm:3:1
 3 | import "auxiliary/no_such_module.trm"
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

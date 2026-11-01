@@ -8,9 +8,7 @@ macro g() {
     { a: a }
 }
 
-pub macro Main() {
-    g().a
-}
+g().a
 
 // ==== IR after ResolveImports ====
 macro g() {
@@ -22,9 +20,7 @@ macro g() {
     { a: a }
 }
 
-pub macro Main() {
-    g().a
-}
+g().a
 
 // ==== IR after ResolveVariables ====
 macro g() {
@@ -36,9 +32,7 @@ macro g() {
     { a: a }
 }
 
-pub macro Main() {
-    g().a
-}
+g().a
 
 // ==== IR after CheckNoRecursion ====
 macro g() {
@@ -50,12 +44,10 @@ macro g() {
     { a: a }
 }
 
-pub macro Main() {
-    g().a
-}
+g().a
 
-Error: Local circular evaluation detected:
-ConstRecursionLocal.trm:4:15 -> ConstRecursionLocal.trm:8:15
+Error: Circular evaluation detected:
+ConstRecursionLocal.trm:4:15 -> ConstRecursionLocal.trm:8:15 -> ConstRecursionLocal.trm:4:15
 At ConstRecursionLocal.trm:4:15
 4 |     const a = 1 + b
                   ^^^^^
@@ -71,7 +63,5 @@ At ConstRecursionLocal.trm:4:15
                   ^^^^^
 
 // ==== IR after InterpretConsts ====
-pub macro Main() {
-    _
-}
+_
 

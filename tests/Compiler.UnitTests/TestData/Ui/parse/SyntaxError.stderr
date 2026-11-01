@@ -1,5 +1,5 @@
 Error: extraneous input '<EOF>' expecting {',', ')'}
-  --> $DIR/parse/SyntaxError.trm:5:1
+At SyntaxError.trm:5:1
 5 | 
     ^
 

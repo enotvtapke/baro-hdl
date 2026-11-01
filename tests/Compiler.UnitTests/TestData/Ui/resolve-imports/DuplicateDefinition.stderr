@@ -1,10 +1,10 @@
-Error: 'Twice' is already declared in this module at $DIR/resolve-imports/DuplicateDefinition.trm:3:1
-  --> $DIR/resolve-imports/DuplicateDefinition.trm:4:1
+Error: 'Twice' is already declared in this module at DuplicateDefinition.trm:3:1
+At DuplicateDefinition.trm:4:1
 4 | const Twice = 2
     ^^^^^^^^^^^^^^^
 
 Error: Name 'Main' is reserved and cannot be used as macros name
-  --> $DIR/resolve-imports/DuplicateDefinition.trm:5:1
+At DuplicateDefinition.trm:5:1
 5 | macro Main(x) = x
     ^^^^^^^^^^^^^^^^^
 

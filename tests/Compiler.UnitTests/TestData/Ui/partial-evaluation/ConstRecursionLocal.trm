@@ -1,5 +1,5 @@
 // compile-flags: --print-after-all
-
+// check-fail
 macro g() {
     const a = 1 + b
     macro f() {
