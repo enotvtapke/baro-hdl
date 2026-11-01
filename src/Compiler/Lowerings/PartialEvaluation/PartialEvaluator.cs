@@ -99,9 +99,9 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
     
     private BaroDynamic VisitBaroCallBuiltin(BaroCall node, BaroBuiltin callee)
     {
-        var argByParamName = _callHelper.ResolveArgs(callee.Def.Parameters, node.Arguments);
+        var argByParamName = _callHelper.ResolveArgs(callee.Def.Name, "parameter", callee.Def.Parameters, node.Arguments);
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
-        var settingByParamName = _callHelper.ResolveArgs(callee.Def.Settings, node.Settings);
+        var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         return BuiltInCall(callee.Def, node.SourceSection,
             args.Zip(callee.Def.Parameters, (value, param) => Lift(value, param.SourceSection)).ToArray(),
@@ -111,9 +111,9 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
     {
-        var argByParamName = _callHelper.ResolveArgs(callee.Def.Parameters, node.Arguments);
+        var argByParamName = _callHelper.ResolveArgs(callee.Def.Name, "parameter", callee.Def.Parameters, node.Arguments);
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
-        var settingByParamName = _callHelper.ResolveArgs(callee.Def.Settings, node.Settings);
+        var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         var old = _env.CurrentScope;
         _env.CurrentScope = callee.Scope;

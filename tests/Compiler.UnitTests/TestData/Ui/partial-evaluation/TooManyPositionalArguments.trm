@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+macro f(a) {
+    { s: a }
+}
+input in
+{ p: f(1, 2).s, q: Adder[1, 2, 3, 4](in, 1) }

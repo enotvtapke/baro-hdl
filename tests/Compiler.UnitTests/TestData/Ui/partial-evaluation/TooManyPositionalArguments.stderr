@@ -1,0 +1,10 @@
+Error: Too many positional arguments: 'f' takes 1 parameter but 2 were passed
+At TooManyPositionalArguments.trm:7:11
+7 | { p: f(1, 2).s, q: Adder[1, 2, 3, 4](in, 1) }
+              ^
+
+Error: Too many positional arguments: 'Adder' takes 3 settings but 4 were passed
+At TooManyPositionalArguments.trm:7:35
+7 | { p: f(1, 2).s, q: Adder[1, 2, 3, 4](in, 1) }
+                                      ^
+

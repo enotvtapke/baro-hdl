@@ -1,0 +1,15 @@
+Error: Argument for parameter 'a' is already passed at ArgumentAlreadyPassed.trm:7:8
+At ArgumentAlreadyPassed.trm:7:14
+7 | { p: f(1, 2, a = 3).s, q: f(a = 1, b = 2, b = 3).s, r: Adder[TimeFrame = 1, TimeFrame = 2](in, 1) }
+                 ^^^^^
+
+Error: Argument for parameter 'b' is already passed at ArgumentAlreadyPassed.trm:7:36
+At ArgumentAlreadyPassed.trm:7:43
+7 | { p: f(1, 2, a = 3).s, q: f(a = 1, b = 2, b = 3).s, r: Adder[TimeFrame = 1, TimeFrame = 2](in, 1) }
+                                              ^^^^^
+
+Error: Argument for setting 'TimeFrame' is already passed at ArgumentAlreadyPassed.trm:7:62
+At ArgumentAlreadyPassed.trm:7:77
+7 | { p: f(1, 2, a = 3).s, q: f(a = 1, b = 2, b = 3).s, r: Adder[TimeFrame = 1, TimeFrame = 2](in, 1) }
+                                                                                ^^^^^^^^^^^^^
+

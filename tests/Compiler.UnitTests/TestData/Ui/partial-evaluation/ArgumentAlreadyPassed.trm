@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+macro f(a, b) {
+    { s: a }
+}
+input in
+{ p: f(1, 2, a = 3).s, q: f(a = 1, b = 2, b = 3).s, r: Adder[TimeFrame = 1, TimeFrame = 2](in, 1) }
