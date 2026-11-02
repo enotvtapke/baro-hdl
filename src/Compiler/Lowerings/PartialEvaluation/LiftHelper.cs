@@ -26,13 +26,7 @@ public class LiftHelper(DiagnosticsContainer diagnostics)
                 )).ToList()) { SourceSection = at },
             BaroNotConnected => new BaroNotConnectedLiteral { SourceSection = at },
             BaroError baroError => new BaroErrorExpression(baroError.Cause) { SourceSection = at },
-            _ => Error()
+            _ => Lift(diagnostics.ErrorValue(at, $"Cannot materialize value {value} to language construct"), at)
         };
-
-        IBaroExpression Error()
-        {
-            diagnostics.Error(at, $"Cannot materialize value {value} to language construct");
-            return new BaroNotConnectedLiteral { SourceSection = at};
-        }
     }
 }

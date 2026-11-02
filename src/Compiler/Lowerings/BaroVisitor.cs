@@ -23,6 +23,7 @@ public abstract class BaroVisitor<T>
             BaroFloatLiteral n => VisitBaroFloatLiteral(n),
             BaroStructLiteral n => VisitBaroStructLiteral(n),
             BaroNotConnectedLiteral n => VisitBaroNotConnectedLiteral(n),
+            BaroErrorExpression n => VisitBaroErrorExpression(n),
             BaroMemberAccess n => VisitBaroMemberAccess(n),
             BaroWireMerge n => VisitBaroWireMerge(n),
             BaroReference n => VisitBaroReference(n),
@@ -63,6 +64,8 @@ public abstract class BaroVisitor<T>
     public abstract T VisitBaroStructLiteral(BaroStructLiteral node);
 
     public abstract T VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node);
+    
+    public abstract T VisitBaroErrorExpression(BaroErrorExpression node);
 
     public abstract T VisitBaroMemberAccess(BaroMemberAccess node);
 

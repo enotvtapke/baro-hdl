@@ -135,6 +135,9 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
 
     public override string VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node) => "_";
 
+    public override string VisitBaroErrorExpression(BaroErrorExpression node) => 
+        $"error<At {node.Cause.Span}: {node.Cause.Message}>";
+
     public override string VisitBaroMemberAccess(BaroMemberAccess node) =>
         $"{VisitOperand(node.Target, Precedence.Primary)}.{Visit(node.MemberName)}";
 

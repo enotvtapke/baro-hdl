@@ -1,5 +1,6 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
+using Compiler.Source;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
@@ -19,7 +20,23 @@ record BaroError : IValue
     public Diagnostic Cause { get; }
     private BaroError(Diagnostic cause) => Cause = cause;
 
-    public static BaroError Report(DiagnosticsContainer d, IBaroNode at, string msg) => new(d.Error(at, msg));
-
+    internal static BaroError Report(DiagnosticsContainer d, IBaroNode at, string msg) => new(d.Error(at, msg));
+    internal static BaroError Report(DiagnosticsContainer d, SourceSection at, string msg) => new(d.Error(at, msg));
     internal static BaroError FromNode(BaroErrorExpression node) => new(node.Cause);
+}
+
+static class DiagnosticsExtensions
+{
+    extension(DiagnosticsContainer d)
+    {
+        public BaroError ErrorValue(IBaroNode at, string msg)
+        {
+            return BaroError.Report(d, at, msg);
+        }
+
+        public BaroError ErrorValue(SourceSection at, string msg)
+        {
+            return BaroError.Report(d, at, msg);
+        }
+    }
 }

@@ -93,8 +93,8 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         {
             return VisitBaroCallClosure(node, c);
         }
-        diagnostics.Error(node, "Value is not callable");
-        return new BaroNotConnected();
+        
+        return diagnostics.ErrorValue(node, "Value is not callable");
     }
     
     private BaroDynamic VisitBaroCallBuiltin(BaroCall node, BaroBuiltin callee)
@@ -190,6 +190,8 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         return new BaroNotConnected();
     }
 
+    public override IValue VisitBaroErrorExpression(BaroErrorExpression node) => BaroError.FromNode(node);
+
     public override IValue VisitBaroMemberAccess(BaroMemberAccess node)
     {
         var target = Visit(node.Target);
@@ -200,17 +202,20 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
                 Target = residual
             });
         }
+
         if (target is BaroStruct s)
         {
             if (s.Value.TryGetValue(node.MemberName.Name, out var res)) return res;
-            diagnostics.Error(
+            return diagnostics.ErrorValue(
                 node,
                 $"No fields named {node.MemberName} in struct. Existing fields: {string.Join(", ", s.Value.Keys)}"
             );
-            return new BaroNotConnected();
         }
-        diagnostics.Error(node, $"Member access on a target '{target}'");
-        return new BaroNotConnected();
+
+        return diagnostics.ErrorValue(
+            node,
+            $"Member access on a target '{target}'"
+        );
     }
 
     public override IValue VisitBaroWireMerge(BaroWireMerge node)
@@ -273,11 +278,10 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         if (_evaluatingLazy.Contains(v))
         {
             var importsChain = _evaluatingLazy.Reverse().SkipWhile(p => p != v).Select(x => x.Thunk.SourceSection);
-            diagnostics.Error(
+            return diagnostics.ErrorValue(
                 v.Thunk,
                 $"Circular evaluation detected:\n{string.Join(" -> ", importsChain)} -> {v.Thunk.SourceSection}"
             );
-            return new BaroNotConnected();
         }
         _evaluatingLazy.Push(v);
         var r = Visit(v.Thunk);

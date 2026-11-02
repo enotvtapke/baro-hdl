@@ -34,15 +34,14 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
             // BinaryOp.LessEqual => expr,
             // BinaryOp.Equal => expr,
             // BinaryOp.NotEqual => expr,
-            _ => Error(node, "Unsupported binary operation")
+            _ => diagnostics.ErrorValue(node, $"Unsupported binary operation '{node.Op}'")
         };
     }
 
     private IValue? CheckZero(BaroBinaryOp node, double r)
     {
         if (r != 0) return null;
-        diagnostics.Error(node, "Division by zero");
-        return new BaroNotConnected();
+        return diagnostics.ErrorValue(node, "Division by zero");
     }
     
     private IValue Add(IValue left, IValue right, BaroBinaryOp node) =>
@@ -79,23 +78,23 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
             {
                 BaroDynamic or BaroFloat or BaroInt => Update(node, left, right),
                 // TODO add operand types in error message
-                _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
+                _ => handleExtra(left, right) ?? diagnostics.ErrorValue(node, "Unsupported operand types")
             },
             BaroFloat leftFloat => right switch
             {
                 BaroFloat rightFloat => handleDouble(leftFloat.Value, rightFloat.Value),
                 BaroInt rightInt => handleDouble(leftFloat.Value, rightInt.Value),
                 BaroDynamic => Update(node, left, right),
-                _ => Error(node, "Unsupported operand types")
+                _ => diagnostics.ErrorValue(node, "Unsupported operand types")
             },
             BaroInt leftInt => right switch
             {
                 BaroFloat rightFloat => handleDouble(leftInt.Value, rightFloat.Value),
                 BaroInt baroInt => handleLong(leftInt.Value, baroInt.Value),
                 BaroDynamic => Update(node, left, right),
-                _ => Error(node, "Unsupported operand types")
+                _ => diagnostics.ErrorValue(node, "Unsupported operand types")
             },
-            _ => handleExtra(left, right) ?? Error(node, "Unsupported operand types")
+            _ => handleExtra(left, right) ?? diagnostics.ErrorValue(node, "Unsupported operand types")
         };
     }
 
@@ -105,11 +104,5 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
         {
             Left = liftHelper.Lift(l, node.Left.SourceSection), Right = liftHelper.Lift(r, node.Right.SourceSection)
         });
-    }
-    
-    private BaroNotConnected Error(IBaroNode node, string msg)
-    {
-        diagnostics.Error(node, msg);
-        return new BaroNotConnected();
     }
 }

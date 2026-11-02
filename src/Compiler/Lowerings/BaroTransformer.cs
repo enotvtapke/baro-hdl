@@ -169,6 +169,11 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         return node;
     }
 
+    public override BaroNode VisitBaroErrorExpression(BaroErrorExpression node)
+    {
+        return node;
+    }
+
     public override BaroNode VisitBaroMemberAccess(BaroMemberAccess node)
     {
         return node with
