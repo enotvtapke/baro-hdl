@@ -1,13 +1,13 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
+using Compiler.Source;
 using Compiler.Support;
-using static Compiler.Lowerings.PartialEvaluation.LiftHelper;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IValue>
+public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHelper): BaroVisitor<IValue>
 {
-    private readonly BinOpEvaluator _binOpEvaluator = new(diagnostics);
+    private readonly BinOpEvaluator _binOpEvaluator = new(diagnostics, liftHelper);
     private readonly CallHelper _callHelper = new(diagnostics);
     private readonly EvaluationEnvironment _env = new();
     private readonly Stack<BaroLazy> _evaluatingLazy = [];
@@ -104,10 +104,25 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         return BuiltInCall(callee.Def, node.SourceSection,
-            args.Zip(callee.Def.Parameters, (value, param) => Lift(value, param.SourceSection)).ToArray(),
-            settings.Zip(callee.Def.Settings, (value, param) => LiftToStatic(value, param.SourceSection)).ToArray()
+            args.Zip(callee.Def.Parameters, (value, param) => liftHelper.Lift(value, param.SourceSection)).ToArray(),
+            settings.Zip(callee.Def.Settings, (value, param) => liftHelper.LiftToStatic(value, param.SourceSection)).ToArray()
         );
     }
+
+    private static BaroDynamic BuiltInCall(
+        BaroBuiltInDefinition builtin,
+        SourceSection section,
+        IBaroExpression[] args,
+        IBaroExpression[] settings
+    ) =>
+        new(
+            new BaroCall(
+                new BaroReference(new BaroIdentifier(builtin.Name.Name) { SourceSection = section })
+                    { SourceSection = section, Symbol = builtin.Symbol },
+                settings.Select(s => new BaroCallArgument(s) { SourceSection = s.SourceSection }).ToList(),
+                args.Select(a => new BaroCallArgument(a) { SourceSection = a.SourceSection }).ToList()
+            ) { SourceSection = section }
+        );
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
     {
@@ -184,7 +199,12 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics): BaroVisitor<IVa
             diagnostics.Error(node, msg);
             return new BaroNotConnected();
         }
-        return s.Value[node.MemberName.Name];
+        if (s.Value.TryGetValue(node.MemberName.Name, out var res)) return res;
+        diagnostics.Error(
+            node,
+            $"No fields named {node.MemberName} in struct. Existing fields: {string.Join(", ", s.Value.Keys)}"
+        );
+        return new BaroNotConnected();
     }
 
     public override IValue VisitBaroWireMerge(BaroWireMerge node)

@@ -1,35 +1,18 @@
+using Compiler.Diagnostics;
 using Compiler.Ir;
-using Compiler.Lowerings.NameResolution;
 using Compiler.Source;
-using Compiler.Support;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public static class LiftHelper
+public class LiftHelper(DiagnosticsContainer diagnostics)
 {
-    internal static BaroDynamic BuiltInCall(
-        BaroBuiltInDefinition builtin,
-        SourceSection section,
-        IBaroExpression[] args,
-        IBaroExpression[] settings
-    ) =>
-        new BaroDynamic(
-            new BaroCall(
-                new BaroReference(new BaroIdentifier(builtin.Name.Name) { SourceSection = section })
-                    { SourceSection = section, Symbol = builtin.Symbol },
-                settings.Select(s => new BaroCallArgument(s) { SourceSection = s.SourceSection }).ToList(),
-                args.Select(a => new BaroCallArgument(a) { SourceSection = a.SourceSection }).ToList()
-            ) { SourceSection = section }
-        );
-
-    internal static IBaroExpression LiftToStatic(IValue value, SourceSection at)
+    internal IBaroExpression LiftToStatic(IValue value, SourceSection at)
     {
-        if (value is BaroDynamic)
-            throw new BaroCompilationException($"Cannot reify value {value} to static value");
+        if (value is BaroDynamic) diagnostics.Error(at, $"Dynamic value {value} in static context");
         return Lift(value, at);
     }
 
-    internal static IBaroExpression Lift(IValue value, SourceSection at)
+    internal IBaroExpression Lift(IValue value, SourceSection at)
     {
         return value switch
         {
@@ -42,7 +25,13 @@ public static class LiftHelper
                     new BaroIdentifier(f.Key) { SourceSection = at }, Lift(f.Value, at)
                 )).ToList()) { SourceSection = at },
             BaroNotConnected => new BaroNotConnectedLiteral { SourceSection = at },
-            _ => throw new BaroCompilationException($"Cannot lift value {value} to IR node at {at}")
+            _ => Error()
         };
+
+        IBaroExpression Error()
+        {
+            diagnostics.Error(at, $"Cannot materialize value {value} to language construct");
+            return new BaroNotConnectedLiteral { SourceSection = at};
+        }
     }
 }

@@ -14,16 +14,17 @@ public sealed class InterpretConstsPass(
 
     public CompilationUnit Run(CompilationUnit program)
     {
-        var resolver = new PartialEvaluator(diagnostics);
+        var liftHelper = new LiftHelper(diagnostics);
+        var evaluator = new PartialEvaluator(diagnostics, liftHelper);
 
-        var v = resolver.VisitBaroModule(program.EntryModule);
+        var v = evaluator.VisitBaroModule(program.EntryModule);
 
         var m = new BaroModule([], [], program.EntryModule.Main with
         {
             Body = program.EntryModule.Main.Body with
             {
                 Statements = [],
-                Expression = LiftHelper.Lift(v, program.EntryModule.SourceSection)
+                Expression = liftHelper.Lift(v, program.EntryModule.SourceSection)
             }
         }) { SourceSection = program.EntryModule.SourceSection };
         
