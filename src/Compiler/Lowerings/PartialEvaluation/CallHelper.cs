@@ -40,7 +40,17 @@ public class CallHelper(DiagnosticsContainer diagnostics)
 
         for (var i = positionalArgsCount; i < args.Count; i++)
         {
-            Bind(kind, args[i].Name!.Name, args[i], argByParamName);
+            var name = args[i].Name!;
+            if (parameters.All(p => p.Name.Name != name.Name))
+            {
+                var accepted = parameters.Count == 0
+                    ? $"no {kind}s"
+                    : string.Join(", ", parameters.Select(p => p.Name));
+                diagnostics.Error(name, $"Unknown {kind} {name}: macro {callee} takes {accepted}");
+                continue;
+            }
+
+            Bind(kind, name.Name, args[i], argByParamName);
         }
 
         return argByParamName;
