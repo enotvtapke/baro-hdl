@@ -1,3 +1,4 @@
+using Compiler.Diagnostics;
 using static Compiler.Ir.BaroStructLiteral;
 
 namespace Compiler.Ir;
@@ -23,6 +24,8 @@ public record BaroStructLiteral(List<BaroStructLiteralField> Fields) : BaroNode,
 };
 
 public record BaroNotConnectedLiteral : BaroNode, IBaroLiteral;
+
+public record BaroErrorExpression(Diagnostic Cause) : BaroNode, IBaroExpression;
 
 public record BaroCallArgument(IBaroExpression Expression, BaroIdentifier? Name = null) : BaroNode;
 

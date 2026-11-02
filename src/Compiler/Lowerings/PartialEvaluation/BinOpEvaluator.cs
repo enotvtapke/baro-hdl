@@ -5,12 +5,6 @@ namespace Compiler.Lowerings.PartialEvaluation;
 
 public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHelper)
 {
-    private BaroNotConnected Error(IBaroNode node, string msg)
-    {
-        diagnostics.Error(node, msg);
-        return new BaroNotConnected();
-    }
-
     public IValue VisitBaroBinaryOp(IValue left, IValue right, BaroBinaryOp node)
     {
         // TODO complete
@@ -78,6 +72,7 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
         Func<double, double, IValue> handleDouble,
         Func<IValue, IValue, IValue?> handleExtra)
     {
+        if (left is BaroError || right is BaroError) return left;
         return left switch
         {
             BaroDynamic => right switch
@@ -110,5 +105,11 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
         {
             Left = liftHelper.Lift(l, node.Left.SourceSection), Right = liftHelper.Lift(r, node.Right.SourceSection)
         });
+    }
+    
+    private BaroNotConnected Error(IBaroNode node, string msg)
+    {
+        diagnostics.Error(node, msg);
+        return new BaroNotConnected();
     }
 }

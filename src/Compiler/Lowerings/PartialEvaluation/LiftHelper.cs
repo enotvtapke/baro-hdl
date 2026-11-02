@@ -25,6 +25,7 @@ public class LiftHelper(DiagnosticsContainer diagnostics)
                     new BaroIdentifier(f.Key) { SourceSection = at }, Lift(f.Value, at)
                 )).ToList()) { SourceSection = at },
             BaroNotConnected => new BaroNotConnectedLiteral { SourceSection = at },
+            BaroError baroError => new BaroErrorExpression(baroError.Cause) { SourceSection = at },
             _ => Error()
         };
 
