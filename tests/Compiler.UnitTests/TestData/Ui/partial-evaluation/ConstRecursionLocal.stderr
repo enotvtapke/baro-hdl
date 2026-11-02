@@ -4,13 +4,3 @@ At ConstRecursionLocal.trm:4:15
 4 |     const a = 1 + b
                   ^^^^^
 
-Error: Unsupported operand types
-At ConstRecursionLocal.trm:8:15
-8 |     const b = 2 + a
-                  ^^^^^
-
-Error: Unsupported operand types
-At ConstRecursionLocal.trm:4:15
-4 |     const a = 1 + b
-                  ^^^^^
-

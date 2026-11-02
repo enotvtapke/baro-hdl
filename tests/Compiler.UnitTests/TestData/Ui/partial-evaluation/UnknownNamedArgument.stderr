@@ -1,4 +1,4 @@
-Error: Unknown parameter 'zzz': 'f' takes 'a', 'b'
+Error: Unknown parameter 'zzz': macro 'f' takes 'a', 'b'
 At UnknownNamedArgument.trm:10:15
 10 | { p: f(a = 1, zzz = 2).s, q: g(x = 1).s, r: Adder[Timeframe = 1](in, 1) }
                    ^^^
@@ -8,12 +8,12 @@ At UnknownNamedArgument.trm:10:6
 10 | { p: f(a = 1, zzz = 2).s, q: g(x = 1).s, r: Adder[Timeframe = 1](in, 1) }
           ^^^^^^^^^^^^^^^^^
 
-Error: Unknown parameter 'x': 'g' takes no parameters
+Error: Unknown parameter 'x': macro 'g' takes no parameters
 At UnknownNamedArgument.trm:10:32
 10 | { p: f(a = 1, zzz = 2).s, q: g(x = 1).s, r: Adder[Timeframe = 1](in, 1) }
                                     ^
 
-Error: Unknown setting 'Timeframe': 'Adder' takes 'ClampMin', 'ClampMax', 'TimeFrame'
+Error: Unknown setting 'Timeframe': macro 'Adder' takes 'ClampMin', 'ClampMax', 'TimeFrame'
 At UnknownNamedArgument.trm:10:51
 10 | { p: f(a = 1, zzz = 2).s, q: g(x = 1).s, r: Adder[Timeframe = 1](in, 1) }
                                                        ^^^^^^^^^
