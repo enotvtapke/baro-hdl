@@ -192,18 +192,24 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
 
     public override IValue VisitBaroMemberAccess(BaroMemberAccess node)
     {
-        var r = Visit(node.Target);
-        if (r is not BaroStruct s)
+        var target = Visit(node.Target);
+        if (target is BaroDynamic { Residual: var residual })
         {
-            var msg = $"Member access on not struct target value '{r}' at {node.SourceSection}";
-            diagnostics.Error(node, msg);
+            return new BaroDynamic(node with
+            {
+                Target = residual
+            });
+        }
+        if (target is BaroStruct s)
+        {
+            if (s.Value.TryGetValue(node.MemberName.Name, out var res)) return res;
+            diagnostics.Error(
+                node,
+                $"No fields named {node.MemberName} in struct. Existing fields: {string.Join(", ", s.Value.Keys)}"
+            );
             return new BaroNotConnected();
         }
-        if (s.Value.TryGetValue(node.MemberName.Name, out var res)) return res;
-        diagnostics.Error(
-            node,
-            $"No fields named {node.MemberName} in struct. Existing fields: {string.Join(", ", s.Value.Keys)}"
-        );
+        diagnostics.Error(node, $"Member access on a target '{target}'");
         return new BaroNotConnected();
     }
 
