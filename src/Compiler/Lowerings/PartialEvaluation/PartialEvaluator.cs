@@ -323,18 +323,18 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
     
     private static BaroStruct Unit => new([]);
 
-    private IValue Force(BaroLazy v)
+    private IValue Force(BaroLazy lazy)
     {
-        if (_evaluatingLazy.Contains(v))
+        if (_evaluatingLazy.Any(l => ReferenceEquals(l, lazy)))
         {
-            var importsChain = _evaluatingLazy.Reverse().SkipWhile(p => p != v).Select(x => x.Thunk.SourceSection);
+            var importsChain = _evaluatingLazy.Reverse().SkipWhile(p => p != lazy).Select(x => x.Thunk.SourceSection);
             return diagnostics.ErrorValue(
-                v.Thunk,
-                $"Circular evaluation detected:\n{string.Join(" -> ", importsChain)} -> {v.Thunk.SourceSection}"
+                lazy.Thunk,
+                $"Circular evaluation detected:\n{string.Join(" -> ", importsChain)} -> {lazy.Thunk.SourceSection}"
             );
         }
-        _evaluatingLazy.Push(v);
-        var r = _env.InScope(v.DefiningScope, () => Visit(v.Thunk));
+        _evaluatingLazy.Push(lazy);
+        var r = _env.InScope(lazy.DefiningScope, () => Visit(lazy.Thunk));
         _evaluatingLazy.Pop();
         return r;
     }
