@@ -6,7 +6,7 @@ using Compiler.Source;
 
 namespace Compiler.Pipeline.Passes;
 
-public sealed class InterpretConstsPass(
+public sealed class PartialEvaluationPass(
     DiagnosticsContainer diagnostics,
     SymbolFactory symbols
 ) : IPass
