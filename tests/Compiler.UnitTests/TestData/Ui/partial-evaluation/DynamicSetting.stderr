@@ -1,0 +1,5 @@
+Error: Setting 'TimeFrame' must be static, but its value is a signal
+At DynamicSetting.trm:4:26
+4 | { out: Adder[TimeFrame = in](in, 1) }
+                             ^^
+

@@ -9,10 +9,11 @@ public record SourceSection(
     SourceFile SourceFile
 )
 {
-    public override string ToString()
-    {
-        return $"{Path.GetFileName(SourceFile.Path.FileName)}:{StartLine}:{StartCol + 1}";
-    }
-};
+    public bool IsSynthetic => StartLine < 1;
+    
+    public override string ToString() => IsSynthetic
+        ? $"<{SourceFile.Path.FileName}>"
+        : $"{SourceFile.Path.FileName}:{StartLine}:{StartCol + 1}";
+}
 
 public record SourceFile(AbsolutePath Path, string Text);

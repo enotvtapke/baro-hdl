@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input in
+{ out: Adder[TimeFrame = in](in, 1) }

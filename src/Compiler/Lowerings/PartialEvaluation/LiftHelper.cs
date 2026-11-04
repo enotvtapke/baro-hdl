@@ -6,9 +6,9 @@ namespace Compiler.Lowerings.PartialEvaluation;
 
 public class LiftHelper(DiagnosticsContainer diagnostics)
 {
-    internal IBaroExpression LiftToStatic(IValue value, SourceSection at)
+    internal IBaroExpression LiftToStatic(IValue value, SourceSection at, string subject = "Value")
     {
-        if (value is BaroDynamic) diagnostics.Error(at, $"Dynamic value {value} in static context");
+        if (value is BaroDynamic) diagnostics.Error(at, $"{subject} must be static, but its value is a signal");
         return Lift(value, at);
     }
 

@@ -7,16 +7,19 @@ public static class DiagnosticRenderer
     public static string Render(Diagnostic diagnostic)
     {
         var span = diagnostic.Span;
-        if (span == Constants.PreludeSourceSection) return "<prelude>";
-        if (span == Constants.SyntheticSourceSection) return "<synthetic>";
+        var header = $"""
+                      {diagnostic.Severity}: {diagnostic.Message}
+                      At {span}
+                      """;
+        if (span.IsSynthetic) return header;
+
         var line = span.SourceFile.Text.Split('\n')[span.StartLine - 1].TrimEnd('\r');
         var gutter = $"{span.StartLine} | ";
         var pad = new string(' ', gutter.Length + span.StartCol);
         var carets = new string('^', Math.Max(1, span.EndOffset - span.StartOffset + 1));
 
         return $"""
-                {diagnostic.Severity}: {diagnostic.Message}
-                At {span}
+                {header}
                 {gutter}{line}
                 {pad}{carets}
                 """;

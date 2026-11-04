@@ -112,7 +112,9 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         return new BaroDynamic(TmpVar(BuiltInCall(callee.Def, node.SourceSection,
-            settings.Select(value => liftHelper.LiftToStatic(Visit(value.Value), value.At)).ToArray(),
+            settings.Zip(callee.Def.Settings,
+                (bound, setting) => liftHelper.LiftToStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}")
+            ).ToArray(),
             args.Select(value => liftHelper.Lift(Visit(value.Value), value.At)).ToArray()
         ).Residual));
     }
