@@ -73,12 +73,4 @@ public class CallHelper(DiagnosticsContainer diagnostics)
     }
 
     private static string Count(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";
-
-    internal IBaroExpression? BoundExpression(BaroCall call, string kind, BaroParameter param,
-        Dictionary<string, BaroCallArgument> argByParamName)
-    {
-        var expr = argByParamName.GetValueOrDefault(param.Name.Name)?.Expression ?? param.DefaultValue;
-        if (expr is null) diagnostics.Error(call, $"No value passed for {kind} {param.Name}");
-        return expr;
-    }
 }

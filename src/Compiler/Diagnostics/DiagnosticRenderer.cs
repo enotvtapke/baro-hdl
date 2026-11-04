@@ -1,3 +1,5 @@
+using Compiler.Support;
+
 namespace Compiler.Diagnostics;
 
 public static class DiagnosticRenderer
@@ -5,6 +7,8 @@ public static class DiagnosticRenderer
     public static string Render(Diagnostic diagnostic)
     {
         var span = diagnostic.Span;
+        if (span == Constants.PreludeSourceSection) return "<prelude>";
+        if (span == Constants.SyntheticSourceSection) return "<synthetic>";
         var line = span.SourceFile.Text.Split('\n')[span.StartLine - 1].TrimEnd('\r');
         var gutter = $"{span.StartLine} | ";
         var pad = new string(' ', gutter.Length + span.StartCol);

@@ -112,8 +112,8 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         return new BaroDynamic(TmpVar(BuiltInCall(callee.Def, node.SourceSection,
-            settings.Zip(callee.Def.Settings, (value, param) => liftHelper.LiftToStatic(value, param.SourceSection)).ToArray(),
-            args.Zip(callee.Def.Parameters, (value, param) => liftHelper.Lift(value, param.SourceSection)).ToArray()
+            settings.Select(value => liftHelper.LiftToStatic(Visit(value.Value), value.At)).ToArray(),
+            args.Select(value => liftHelper.Lift(Visit(value.Value), value.At)).ToArray()
         ).Residual));
     }
 
@@ -135,9 +135,11 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
     {
         var argByParamName = _callHelper.ResolveArgs(callee.Def.Name, "parameter", callee.Def.Parameters, node.Arguments);
-        var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
+        var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName)
+            .Select(arg => Visit(arg.Value)).ToList();
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
-        var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
+        var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName)
+            .Select(arg => Visit(arg.Value)).ToList();
         return _env.InScope(callee.Scope, () =>
         {
             _env.EnterScope();
@@ -157,15 +159,29 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         });
     }
 
-    private List<IValue> EvaluateArguments(BaroCall call, string kind, List<BaroParameter> parameters,
+    private readonly record struct BoundArg(IBaroExpression Value, SourceSection At);
+
+    private List<BoundArg> EvaluateArguments(BaroCall call, string kind, List<BaroParameter> parameters,
         Dictionary<string, BaroCallArgument> argByParamName)
     {
-        List<IValue> values = new(parameters.Count);
+        List<BoundArg> values = new(parameters.Count);
         foreach (var param in parameters)
         {
-            var expr = _callHelper.BoundExpression(call, kind, param, argByParamName);
-            values.Add(expr is null ? new BaroNotConnected() : Visit(expr));
+            var argValue = argByParamName.GetValueOrDefault(param.Name.Name)?.Expression;
+            if (argValue is not null)
+                values.Add(new BoundArg(argValue, argValue.SourceSection));
+            else if (param.DefaultValue is not null)
+                values.Add(new BoundArg(param.DefaultValue, call.SourceSection));
+            else
+                values.Add(new BoundArg(
+                    liftHelper.Lift(
+                        diagnostics.ErrorValue(call, $"No value passed for {kind} {param.Name}"),
+                        call.SourceSection
+                    ),
+                    call.SourceSection)
+                );
         }
+
         return values;
     }
 

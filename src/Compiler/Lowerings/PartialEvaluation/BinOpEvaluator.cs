@@ -71,7 +71,8 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
         Func<double, double, IValue> handleDouble,
         Func<IValue, IValue, IValue?> handleExtra)
     {
-        if (left is BaroError || right is BaroError) return left;
+        if (left is BaroError) return left;
+        if (right is BaroError) return right;
         return left switch
         {
             BaroDynamic => right switch
