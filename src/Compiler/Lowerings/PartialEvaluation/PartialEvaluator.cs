@@ -16,7 +16,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
     private readonly List<BaroDefineVarStatement> _program = [];
 
     public IReadOnlyList<BaroDefineVarStatement> Program => _program;
-    
+
     public override IValue VisitBaroModule(BaroModule node)
     {
         foreach (var mainParameter in node.Main.Parameters)
@@ -25,10 +25,14 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
                 new BaroDynamic(new BaroReference(mainParameter.Name)
                     { Symbol = mainParameter.Symbol, SourceSection = mainParameter.SourceSection }));
         }
-        return Visit(new BaroCall(new BaroReference(node.Main.Name) { Symbol = node.Main.Symbol, SourceSection = node.Main.SourceSection}, 
-            [], 
-            node.Main.Parameters.Select(p => new BaroCallArgument(new BaroReference(p.Name) { Symbol = p.Symbol, SourceSection = p.SourceSection }) { SourceSection = p.SourceSection}).ToList()
-            ) { SourceSection = node.Main.SourceSection });
+
+        return Visit(new BaroCall(
+            new BaroReference(node.Main.Name) { Symbol = node.Main.Symbol, SourceSection = node.Main.SourceSection },
+            [],
+            node.Main.Parameters.Select(p =>
+                new BaroCallArgument(new BaroReference(p.Name) { Symbol = p.Symbol, SourceSection = p.SourceSection })
+                    { SourceSection = p.SourceSection }).ToList()
+        ) { SourceSection = node.Main.SourceSection });
     }
 
     public override IValue VisitBaroImport(BaroImport node)
@@ -56,7 +60,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
 
     public override IValue VisitBaroParameter(BaroParameter node)
     {
-        return Unit;
+        throw new NotImplementedException();
     }
 
     public override IValue VisitBaroBlock(BaroBlock node)
@@ -72,7 +76,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         }
         var r = Visit(node.Expression);
         _env.ExitScope();
-        return r ?? throw new BaroCompilationException($"Empty block cannot be lowered at {node.SourceSection}");
+        return r;
     }
 
     public override IValue VisitBaroDefineVarStatement(BaroDefineVarStatement node)
@@ -108,16 +112,16 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         return new BaroDynamic(TmpVar(BuiltInCall(callee.Def, node.SourceSection,
-            args.Zip(callee.Def.Parameters, (value, param) => liftHelper.Lift(value, param.SourceSection)).ToArray(),
-            settings.Zip(callee.Def.Settings, (value, param) => liftHelper.LiftToStatic(value, param.SourceSection)).ToArray()
+            settings.Zip(callee.Def.Settings, (value, param) => liftHelper.LiftToStatic(value, param.SourceSection)).ToArray(),
+            args.Zip(callee.Def.Parameters, (value, param) => liftHelper.Lift(value, param.SourceSection)).ToArray()
         ).Residual));
     }
 
     private static BaroDynamic BuiltInCall(
         BaroBuiltInDefinition builtin,
         SourceSection section,
-        IBaroExpression[] args,
-        IBaroExpression[] settings
+        IBaroExpression[] settings,
+        IBaroExpression[] args
     ) =>
         new(
             new BaroCall(
@@ -152,7 +156,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
             return r;
         });
     }
-    
+
     private List<IValue> EvaluateArguments(BaroCall call, string kind, List<BaroParameter> parameters,
         Dictionary<string, BaroCallArgument> argByParamName)
     {
