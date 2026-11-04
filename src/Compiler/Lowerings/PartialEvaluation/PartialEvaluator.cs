@@ -134,22 +134,23 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
-        var old = _env.CurrentScope;
-        _env.CurrentScope = callee.Scope;
-        _env.EnterScope();
-        foreach (var (param, arg) in callee.Def.Parameters.Zip(args))
+        return _env.InScope(callee.Scope, () =>
         {
-            _env.Define(param.Symbol!, arg);
-        }
-        foreach (var (settingParam, setting) in callee.Def.Settings.Zip(settings))
-        {
-            _env.Define(settingParam.Symbol!, setting);
-        }
+            _env.EnterScope();
+            foreach (var (param, arg) in callee.Def.Parameters.Zip(args))
+            {
+                _env.Define(param.Symbol!, arg);
+            }
 
-        var r = Visit(callee.Def.Body);
-        _env.ExitScope();
-        _env.CurrentScope = old;
-        return r;
+            foreach (var (settingParam, setting) in callee.Def.Settings.Zip(settings))
+            {
+                _env.Define(settingParam.Symbol!, setting);
+            }
+
+            var r = Visit(callee.Def.Body);
+            _env.ExitScope();
+            return r;
+        });
     }
     
     private List<IValue> EvaluateArguments(BaroCall call, string kind, List<BaroParameter> parameters,
@@ -307,7 +308,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
             );
         }
         _evaluatingLazy.Push(v);
-        var r = Visit(v.Thunk);
+        var r = _env.InScope(v.DefiningScope, () => Visit(v.Thunk));
         _evaluatingLazy.Pop();
         return r;
     }

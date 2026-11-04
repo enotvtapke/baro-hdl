@@ -31,6 +31,15 @@ public class EvaluationEnvironment
     
     public Scope? CurrentScope;
 
+    public T InScope<T>(Scope? scope, Func<T> action)
+    {
+        var saved = CurrentScope;
+        CurrentScope = scope;
+        var res = action();
+        CurrentScope = saved;
+        return res;
+    }
+
     public void EnterScope()
     {
         CurrentScope = new Scope(CurrentScope);
