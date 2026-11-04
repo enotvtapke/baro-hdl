@@ -267,15 +267,19 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         }
     }
 
-    public override IValue VisitBaroBinaryOp(BaroBinaryOp node) =>
-        new BaroDynamic(
+    public override IValue VisitBaroBinaryOp(BaroBinaryOp node)
+    {
+        var value = _binOpEvaluator.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node);
+        if (value is not BaroDynamic) return value;
+        return new BaroDynamic(
             TmpVar(
                 liftHelper.Lift(
-                    _binOpEvaluator.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node),
+                    value,
                     node.SourceSection
                 )
             )
         );
+    }
 
     public override IValue VisitBaroUnaryOp(BaroUnaryOp node)
     {

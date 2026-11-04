@@ -6,8 +6,7 @@ tmp#203 = tmp#202 + 2
 tmp#204 = Adder[-999999.0, 999999.0, 0.0](tmp#201, tmp#201)
 tmp#205 = tmp#203 + tmp#204.out
 tmp#206 = tmp#205 + 1
-tmp#207 = 5
-tmp#208 = Adder[-999999.0, 999999.0, 0.0](x, tmp#207)
-tmp#209 = tmp#206 + tmp#208
-tmp#210 = tmp#209 + x
-tmp#210
+tmp#207 = Adder[-999999.0, 999999.0, 0.0](x, 5)
+tmp#208 = tmp#206 + tmp#207
+tmp#209 = tmp#208 + x
+tmp#209
