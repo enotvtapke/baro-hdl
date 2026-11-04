@@ -1,3 +1,4 @@
 input a#0
 
-{ sum: Adder#builtin[-999999.0, 999999.0, 0.0](a#0, a#0) }
+tmp#200#1 = Adder#builtin[-999999.0, 999999.0, 0.0](a#0, a#0)
+{ sum: tmp#200#1 }

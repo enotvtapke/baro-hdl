@@ -1,13 +1,14 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
-using Compiler.Lowerings;
+using Compiler.Lowerings.NameResolution;
 using Compiler.Lowerings.PartialEvaluation;
 using Compiler.Source;
 
 namespace Compiler.Pipeline.Passes;
 
 public sealed class InterpretConstsPass(
-    DiagnosticsContainer diagnostics
+    DiagnosticsContainer diagnostics,
+    SymbolFactory symbols
 ) : IPass
 {
     public Stage Stage => Stage.PartialEvaluation;
@@ -15,7 +16,7 @@ public sealed class InterpretConstsPass(
     public CompilationUnit Run(CompilationUnit program)
     {
         var liftHelper = new LiftHelper(diagnostics);
-        var evaluator = new PartialEvaluator(diagnostics, liftHelper);
+        var evaluator = new PartialEvaluator(diagnostics, liftHelper, symbols);
 
         var v = evaluator.VisitBaroModule(program.EntryModule);
 
@@ -23,7 +24,7 @@ public sealed class InterpretConstsPass(
         {
             Body = program.EntryModule.Main.Body with
             {
-                Statements = [],
+                Statements = new List<IBaroStatement>(evaluator.Program),
                 Expression = liftHelper.Lift(v, program.EntryModule.SourceSection)
             }
         }) { SourceSection = program.EntryModule.SourceSection };

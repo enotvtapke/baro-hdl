@@ -1,3 +1,5 @@
 input in
 
-{ out: in + "85" + 1 }
+tmp#204 = in + "85"
+tmp#205 = tmp#204 + 1
+{ out: tmp#205 }

@@ -67,7 +67,7 @@ expr
 
 structLiteral : '{' sep? (structLiteralField (',' sep? structLiteralField)*)? ','? sep? '}' ;
 
-structLiteralField : IDENT ':' sep? expr | IDENT ;
+structLiteralField : IDENT ':' sep? expr | IDENT ; // TODO support expr.IDENT form where ident becomes field name
 
 macroCallArgs : ('[' (settings+=macroCallArg (',' settings+=macroCallArg)*)? ']')? '(' (args+=macroCallArg (',' args+=macroCallArg)*)? ')' ;
 
