@@ -13,9 +13,6 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
     private readonly EvaluationEnvironment _env = new();
     private readonly Stack<BaroLazy> _evaluatingLazy = [];
     private readonly Dictionary<long, IValue> _globalConstsCache = [];
-    private readonly List<BaroDefineVarStatement> _program = [];
-
-    public IReadOnlyList<BaroDefineVarStatement> Program => _program;
 
     public override IValue VisitBaroModule(BaroModule node)
     {
@@ -81,7 +78,15 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
 
     public override IValue VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
-        _env.Define(node.Symbol!, Visit(node.Value));
+        var v = Visit(node.Value);
+        if (v is BaroDynamic { Residual: not BaroReference } dynamic)
+        {
+            _env.Define(node.Symbol!, new BaroDynamic(liftHelper.Var(node.Name.Name, dynamic)));
+        }
+        else
+        {
+            _env.Define(node.Symbol!, v);
+        }
         return Unit;
     }
 
@@ -111,12 +116,12 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
-        return new BaroDynamic(TmpVar(BuiltInCall(callee.Def, node.SourceSection,
+        return BuiltInCall(callee.Def, node.SourceSection,
             settings.Zip(callee.Def.Settings,
                 (bound, setting) => liftHelper.LiftToStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}")
             ).ToArray(),
             args.Select(value => liftHelper.Lift(Visit(value.Value), value.At)).ToArray()
-        ).Residual));
+        );
     }
 
     private static BaroDynamic BuiltInCall(
@@ -285,19 +290,8 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
         }
     }
 
-    public override IValue VisitBaroBinaryOp(BaroBinaryOp node)
-    {
-        var value = _binOpEvaluator.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node);
-        if (value is not BaroDynamic) return value;
-        return new BaroDynamic(
-            TmpVar(
-                liftHelper.Lift(
-                    value,
-                    node.SourceSection
-                )
-            )
-        );
-    }
+    public override IValue VisitBaroBinaryOp(BaroBinaryOp node) => 
+        _binOpEvaluator.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node);
 
     public override IValue VisitBaroUnaryOp(BaroUnaryOp node)
     {
@@ -307,18 +301,6 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
     public override IValue VisitBaroIdentifier(BaroIdentifier node)
     {
         throw new NotImplementedException();
-    }
-    
-    private BaroReference TmpVar(IBaroExpression value)
-    {
-        var at = value.SourceSection;
-        var varDef = symbols.Bind(new BaroDefineVarStatement(new BaroIdentifier("") { SourceSection = at }, value) { SourceSection = at });
-        varDef = varDef with
-        {
-            Name = varDef.Name with { Name = $"tmp#{varDef.Symbol!.Id}" }
-        };
-        _program.Add(varDef);
-        return new BaroReference(varDef.Name with {}) { SourceSection = at, Symbol = varDef.Symbol };
     }
     
     private static BaroStruct Unit => new([]);

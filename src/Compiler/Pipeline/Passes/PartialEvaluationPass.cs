@@ -15,7 +15,7 @@ public sealed class PartialEvaluationPass(
 
     public CompilationUnit Run(CompilationUnit program)
     {
-        var liftHelper = new LiftHelper(diagnostics);
+        var liftHelper = new LiftHelper(diagnostics, symbols);
         var evaluator = new PartialEvaluator(diagnostics, liftHelper, symbols);
 
         var v = evaluator.VisitBaroModule(program.EntryModule);
@@ -24,7 +24,7 @@ public sealed class PartialEvaluationPass(
         {
             Body = program.EntryModule.Main.Body with
             {
-                Statements = new List<IBaroStatement>(evaluator.Program),
+                Statements = new List<IBaroStatement>(liftHelper.Program),
                 Expression = liftHelper.Lift(v, program.EntryModule.SourceSection)
             }
         }) { SourceSection = program.EntryModule.SourceSection };
