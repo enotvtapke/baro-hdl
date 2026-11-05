@@ -241,7 +241,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftH
 
         return diagnostics.ErrorValue(
             node,
-            $"Member access on a target '{target}'"
+            "Target does not have members"
         );
     }
 
