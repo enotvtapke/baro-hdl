@@ -1,5 +1,5 @@
 input in
 
-tmp#204 = in + "85"
-tmp#205 = tmp#204 + 1
-{ out: tmp#205 }
+tmp1 = in + "85"
+tmp2 = tmp1 + 1
+{ out: tmp2 }

@@ -3,7 +3,7 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHelper)
+public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder residualBuilder)
 {
     public IValue VisitBaroBinaryOp(IValue left, IValue right, BaroBinaryOp node)
     {
@@ -103,7 +103,7 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, LiftHelper liftHel
     {
         return new BaroDynamic(node with
         {
-            Left = liftHelper.Lift(l, node.Left.SourceSection), Right = liftHelper.Lift(r, node.Right.SourceSection)
+            Left = residualBuilder.Lift(l, node.Left.SourceSection), Right = residualBuilder.Lift(r, node.Right.SourceSection)
         });
     }
 }

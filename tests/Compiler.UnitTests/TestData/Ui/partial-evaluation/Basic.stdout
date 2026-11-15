@@ -1,4 +1,4 @@
 input waterTemp
 
-tmp#204 = Adder[-999999.0, 999999.0, 0.0](waterTemp, "85")
-{ siren: tmp#204 }
+tmp1 = Adder[-999999.0, 999999.0, 0.0](waterTemp, "85")
+{ siren: tmp1 }

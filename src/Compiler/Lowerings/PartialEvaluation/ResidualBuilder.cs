@@ -6,34 +6,24 @@ using Compiler.Support;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class LiftHelper(DiagnosticsContainer diagnostics, SymbolFactory symbols)
+public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory symbols)
 {
-    private readonly List<BaroDefineVarStatement> _program = [];
-    public IReadOnlyList<BaroDefineVarStatement> Program => _program;
+    private readonly List<BaroDefineVarStatement> _statements = [];
+    public IReadOnlyList<BaroDefineVarStatement> Statements => _statements;
 
-    private readonly Dictionary<string, long> _varNameCounters = [];
-    
-    internal BaroReference Var(string? name, BaroDynamic d)
+    private long _tmpCounter;
+
+    internal BaroReference DefineTmp(IBaroExpression value)
     {
-        var uniqueName = name ?? "tmp";
-        if (!_varNameCounters.TryGetValue(uniqueName, out var count))
-        {
-            _varNameCounters[uniqueName] = 1;
-        }
-        else
-        {
-            _varNameCounters[uniqueName] += 1;
-            uniqueName += count;
-        }
-        if (d is { Residual: BaroReference { Name.Name: var to } })
-            throw new BaroCompilationException($"Attempt to create variable {uniqueName} pointing to another variable {to}");
-        var value = d.Residual;
+        if (value is BaroReference { Name.Name: var to })
+            throw new BaroCompilationException($"Attempt to create a variable pointing to another variable {to}");
         var at = value.SourceSection;
-        var varDef = symbols.Bind(new BaroDefineVarStatement(new BaroIdentifier(uniqueName) { SourceSection = at }, value) { SourceSection = at });
-        _program.Add(varDef);
-        return new BaroReference(varDef.Name with {}) { SourceSection = at, Symbol = varDef.Symbol };
+        var name = new BaroIdentifier($"tmp{++_tmpCounter}") { SourceSection = at };
+        var varDef = symbols.Bind(new BaroDefineVarStatement(name, value) { SourceSection = at });
+        _statements.Add(varDef);
+        return new BaroReference(varDef.Name) { SourceSection = at, Symbol = varDef.Symbol };
     }
-    
+
     internal IBaroExpression LiftToStatic(IValue value, SourceSection at, string subject = "Value")
     {
         if (value is BaroDynamic) diagnostics.Error(at, $"{subject} must be static, but its value is a signal");
@@ -43,8 +33,7 @@ public class LiftHelper(DiagnosticsContainer diagnostics, SymbolFactory symbols)
     internal IBaroExpression Lift(IValue value, SourceSection at) =>
         value switch
         {
-            BaroDynamic { Residual: BaroReference } baroDynamic => baroDynamic.Residual,
-            BaroDynamic baroDynamic => Var(null, baroDynamic),
+            BaroDynamic baroDynamic => baroDynamic.Residual,
             BaroFloat baroFloat => new BaroFloatLiteral(baroFloat.Value) { SourceSection = at },
             BaroInt baroInt => new BaroIntLiteral(baroInt.Value) { SourceSection = at },
             BaroString baroString => new BaroStringLiteral(baroString.Value) { SourceSection = at },
