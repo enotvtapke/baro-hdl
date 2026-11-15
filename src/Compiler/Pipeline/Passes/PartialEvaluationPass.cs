@@ -16,7 +16,7 @@ public sealed class PartialEvaluationPass(
     public CompilationUnit Run(CompilationUnit program)
     {
         var residualBuilder = new ResidualBuilder(diagnostics, symbols);
-        var evaluator = new PartialEvaluator(diagnostics, residualBuilder, symbols);
+        var evaluator = new PartialEvaluator(diagnostics, residualBuilder);
 
         var result = evaluator.VisitBaroModule(program.EntryModule);
 

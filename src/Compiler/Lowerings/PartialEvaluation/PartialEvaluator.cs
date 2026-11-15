@@ -6,7 +6,7 @@ using Compiler.Support;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder residualBuilder, SymbolFactory symbols): BaroVisitor<IValue>
+public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder residualBuilder): BaroVisitor<IValue>
 {
     private readonly BinOpEvaluator _binOpEvaluator = new(diagnostics, residualBuilder);
     private readonly CallHelper _callHelper = new(diagnostics);
