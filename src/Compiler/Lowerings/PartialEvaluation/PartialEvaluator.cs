@@ -110,11 +110,11 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         var call = BuiltInCall(callee.Def, node.SourceSection,
             settings.Zip(callee.Def.Settings,
-                (bound, setting) => residualBuilder.LiftToStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}")
+                (bound, setting) => residualBuilder.MaterializeStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}")
             ).ToArray(),
-            args.Select(value => residualBuilder.Lift(Visit(value.Value), value.At)).ToArray()
+            args.Select(value => residualBuilder.Materialize(Visit(value.Value), value.At)).ToArray()
         );
-        return new BaroDynamic(residualBuilder.DefineTmp(call.Residual));
+        return new BaroDynamic(residualBuilder.DefineTmpVar(call.Residual));
     }
 
     private static BaroDynamic BuiltInCall(
@@ -174,7 +174,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
                 values.Add(new BoundArg(param.DefaultValue, call.SourceSection));
             else
                 values.Add(new BoundArg(
-                    residualBuilder.Lift(
+                    residualBuilder.Materialize(
                         diagnostics.ErrorValue(call, $"No value passed for {kind} {param.Name}"),
                         call.SourceSection
                     ),
@@ -286,7 +286,7 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
     public override IValue VisitBaroBinaryOp(BaroBinaryOp node)
     {
         var value = _binOpEvaluator.VisitBaroBinaryOp(Visit(node.Left), Visit(node.Right), node);
-        return value is BaroDynamic dynamic ? new BaroDynamic(residualBuilder.DefineTmp(dynamic.Residual)) : value;
+        return value is BaroDynamic dynamic ? new BaroDynamic(residualBuilder.DefineTmpVar(dynamic.Residual)) : value;
     }
 
     public override IValue VisitBaroUnaryOp(BaroUnaryOp node)

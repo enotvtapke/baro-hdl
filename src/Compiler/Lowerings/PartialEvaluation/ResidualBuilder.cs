@@ -13,7 +13,7 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
 
     private long _tmpCounter;
 
-    internal BaroReference DefineTmp(IBaroExpression value)
+    internal BaroReference DefineTmpVar(IBaroExpression value)
     {
         if (value is BaroReference { Name.Name: var to })
             throw new BaroCompilationException($"Attempt to create a variable pointing to another variable {to}");
@@ -24,13 +24,13 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
         return new BaroReference(varDef.Name) { SourceSection = at, Symbol = varDef.Symbol };
     }
 
-    internal IBaroExpression LiftToStatic(IValue value, SourceSection at, string subject = "Value")
+    internal IBaroExpression MaterializeStatic(IValue value, SourceSection at, string subject = "Value")
     {
         if (value is BaroDynamic) diagnostics.Error(at, $"{subject} must be static, but its value is a signal");
-        return Lift(value, at);
+        return Materialize(value, at);
     }
 
-    internal IBaroExpression Lift(IValue value, SourceSection at) =>
+    internal IBaroExpression Materialize(IValue value, SourceSection at) =>
         value switch
         {
             BaroDynamic baroDynamic => baroDynamic.Residual,
@@ -39,10 +39,10 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
             BaroString baroString => new BaroStringLiteral(baroString.Value) { SourceSection = at },
             BaroStruct baroStruct => new BaroStructLiteral(baroStruct.Value.Select(f =>
                 new BaroStructLiteral.BaroStructLiteralField(
-                    new BaroIdentifier(f.Key) { SourceSection = at }, Lift(f.Value, at)
+                    new BaroIdentifier(f.Key) { SourceSection = at }, Materialize(f.Value, at)
                 )).ToList()) { SourceSection = at },
             BaroNotConnected => new BaroNotConnectedLiteral { SourceSection = at },
             BaroError baroError => new BaroErrorExpression(baroError.Cause) { SourceSection = at },
-            _ => Lift(diagnostics.ErrorValue(at, $"Cannot materialize value {value} to language construct"), at)
+            _ => Materialize(diagnostics.ErrorValue(at, $"Cannot materialize value {value} to language construct"), at)
         };
 }

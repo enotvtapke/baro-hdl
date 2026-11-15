@@ -103,7 +103,7 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
     {
         return new BaroDynamic(node with
         {
-            Left = residualBuilder.Lift(l, node.Left.SourceSection), Right = residualBuilder.Lift(r, node.Right.SourceSection)
+            Left = residualBuilder.Materialize(l, node.Left.SourceSection), Right = residualBuilder.Materialize(r, node.Right.SourceSection)
         });
     }
 }

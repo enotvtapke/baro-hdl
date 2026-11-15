@@ -25,7 +25,7 @@ public sealed class PartialEvaluationPass(
             Body = program.EntryModule.Main.Body with
             {
                 Statements = new List<IBaroStatement>(residualBuilder.Statements),
-                Expression = residualBuilder.Lift(result, program.EntryModule.SourceSection)
+                Expression = residualBuilder.Materialize(result, program.EntryModule.SourceSection)
             }
         }) { SourceSection = program.EntryModule.SourceSection };
         
