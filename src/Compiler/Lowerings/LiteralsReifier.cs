@@ -1,87 +1,43 @@
 using Compiler.Ir;
-using Compiler.Lowerings.NetList;
-using Compiler.Source;
 using Compiler.Support;
+using static Compiler.Support.IrBuilders;
 
 namespace Compiler.Lowerings;
 
-public class LiteralsReifier(BaroBuiltInDefinition memoryDef)
+// TODO replace equals literals with one memory component
+public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
 {
-    // TODO replace equals literals with one memory component. Maybe use BaroTransformer
-    public BaroModule Translate(BaroModule module)
+    private bool _isStatic;
+
+    public override BaroNode VisitBaroCall(BaroCall node)
     {
-        return module with
-        {
-            Main = module.Main with
-            {
-                Body = module.Main.Body with
-                {
-                    Statements = module.Main.Body.Statements
-                        .Select(Translate).ToList(),
-                    Expression = TranslateExpr(module.Main.Body.Expression)
-                    
-                }
-            }
-        };
+        var callee = VisitAndCast(node.Callee);
+        _isStatic = true;
+        var settings = node.Settings.Select(VisitAndCast).ToList();
+        _isStatic = false;
+        var arguments = node.Arguments.Select(VisitAndCast).ToList();
+        return node with { Callee = callee, Settings = settings, Arguments = arguments };
     }
 
-    private IBaroStatement Translate(IBaroStatement stmt)
+    public override BaroCallArgument VisitBaroCallArgument(BaroCallArgument node)
     {
-        switch (stmt)
-        {
-            case BaroDefineVarStatement baroDefineVarStatement:
-                return TranslateVarDef(baroDefineVarStatement);
-            case BaroExprStatement baroExprStatement:
-                return baroExprStatement with {  Expr = TranslateExpr(baroExprStatement.Expr)};
-            default:
-                throw new BaroCompilationException($"Cannot translate statement {stmt.SourceSection} to NetList");
-        }
+        if (_isStatic) return node;
+        return node with { Expression = Reify(node.Expression) };
     }
 
-    private IBaroExpression TranslateExpr(IBaroExpression baroExprStatement)
-    {
-        if (baroExprStatement is not (BaroCall or BaroMemberAccess)) return baroExprStatement;
-        var (call, builtIn, memberName) = IrToNetListTranslator.CheckExpr(baroExprStatement);
-        List<BaroCallArgument> args = [];
-        foreach (var (param, arg) in builtIn.Parameters.Zip(call.Arguments))
+    private IBaroExpression Reify(IBaroExpression expr) =>
+        expr switch
         {
-            args.Add(arg! with { Expression = Reify(arg.Expression) });
-        }
-
-        return call with { Arguments = args };
-    }
-
-    private IBaroStatement TranslateVarDef(BaroDefineVarStatement baroDefineVarStatement)
-    {
-        var (call, builtIn, memberName) = IrToNetListTranslator.CheckExpr(baroDefineVarStatement.Value);
-        List<BaroCallArgument> args = [];
-        foreach (var (param, arg) in builtIn.Parameters.Zip(call.Arguments))
-        {
-            args.Add(arg! with { Expression = Reify(arg.Expression) });
-        }
-
-        return baroDefineVarStatement with { Value = call with { Arguments = args } };
-    }
-
-    private IBaroExpression MemoryCall(IBaroStaticLiteral literal, SourceSection at) => new BaroCall(
-        new BaroReference(memoryDef.Name with { }) { Symbol = memoryDef.Symbol, SourceSection = at },
-        [new BaroCallArgument(literal) { SourceSection = at }],
-        []
-    ) { SourceSection = at };
-
-    private IBaroExpression Reify(IBaroExpression expr)
-    {
-        return expr switch
-        {
-            BaroFloatLiteral baroFloatLiteral => MemoryCall(baroFloatLiteral, expr.SourceSection),
-            BaroIntLiteral baroIntLiteral => MemoryCall(baroIntLiteral, expr.SourceSection),
-            BaroStringLiteral baroStringLiteral => MemoryCall(baroStringLiteral, expr.SourceSection),
+            BaroFloatLiteral baroFloatLiteral => MemoryCall(baroFloatLiteral),
+            BaroIntLiteral baroIntLiteral => MemoryCall(baroIntLiteral),
+            BaroStringLiteral baroStringLiteral => MemoryCall(baroStringLiteral),
             BaroNotConnectedLiteral baroNotConnectedLiteral => baroNotConnectedLiteral,
-            BaroWireMerge baroWireMerge => baroWireMerge // TODO replace literals with memory call inside wire merge
-            ,
+            BaroWireMerge baroWireMerge => baroWireMerge with { Wires = baroWireMerge.Wires.Select(Reify).ToList() },
             BaroReference baroReference => baroReference,
             BaroMemberAccess baroMemberAccess => baroMemberAccess,
-            _ => throw new ArgumentOutOfRangeException()
+            _ => throw new BaroCompilationException($"Unexpected expression at literals reify: {expr}")
         };
-    }
+
+    private BaroCall MemoryCall(IBaroStaticLiteral literal) => 
+        BuiltInCall(memoryDef, literal.SourceSection, [literal], []);
 }

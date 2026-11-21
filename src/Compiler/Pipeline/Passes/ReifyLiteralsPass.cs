@@ -19,7 +19,7 @@ public sealed class ReifyLiteralsPass : IPass
         {
             Modules = new Dictionary<AbsolutePath, BaroModule>
             {
-                [program.EntryPath] = reifier.Translate(program.EntryModule),
+                [program.EntryPath] = reifier.VisitBaroModule(program.EntryModule),
                 [program.PreludeModule.SourceSection.SourceFile.Path] = program.PreludeModule
             }
         };
