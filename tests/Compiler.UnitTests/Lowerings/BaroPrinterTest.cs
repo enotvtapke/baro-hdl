@@ -1,6 +1,6 @@
-using Compiler.Diagnostics;
 using Compiler.Ir;
 using Compiler.Lowerings;
+using Compiler.Lowerings.NameResolution;
 using Compiler.Source;
 using static Compiler.UnitTests.TestUtils;
 
@@ -123,19 +123,19 @@ public class BaroPrinterTest
         var section = new SourceSection(1, 0, 0, 0, new SourceFile(new AbsolutePath("/tmp/Fake.trm"), ""));
 
         var withSettings = new BaroBuiltInDefinition(
-            Id("Delay"),
+            BuiltIn.Delay,
             [Param("delay", new BaroIntLiteral(1) { SourceSection = section })],
             [Param("signal_in"), Param("set_delay", new BaroNotConnectedLiteral { SourceSection = section })],
             [Id("signal_out")]
         ) { SourceSection = section };
-        var withoutOutputs = new BaroBuiltInDefinition(Id("Sink"), [], [Param("signal_in")], [])
+        var withoutOutputs = new BaroBuiltInDefinition(BuiltIn.Abs, [], [Param("signal_in")], [])
             { SourceSection = section };
 
         Assert.Equal(
             "builtin macro Delay[delay = 1](signal_in, set_delay = _) -> { signal_out }",
             BaroPrinter.Print(withSettings)
         );
-        Assert.Equal("builtin macro Sink(signal_in) -> {}", BaroPrinter.Print(withoutOutputs));
+        Assert.Equal("builtin macro Abs(signal_in) -> {}", BaroPrinter.Print(withoutOutputs));
         return;
 
         BaroIdentifier Id(string name) => new(name) { SourceSection = section };

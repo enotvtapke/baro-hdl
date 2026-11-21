@@ -16,7 +16,9 @@ public sealed class Pipeline
             new ResolveImportsPass(context.Diagnostics, context.Sources, context.Symbols),
             new ResolveVariablesPass(context.Diagnostics, context.Symbols),
             new CheckNoRecursionPass(context.Diagnostics),
-            new PartialEvaluationPass(context.Diagnostics, context.Symbols)
+            new PartialEvaluationPass(context.Diagnostics, context.Symbols),
+            new ReifyBinOpsPass(),
+            new ReifyLiteralsPass()
         ];
 
         if (!Passes.Select(p => p.Stage).SequenceEqual(Enum.GetValues<Stage>()))

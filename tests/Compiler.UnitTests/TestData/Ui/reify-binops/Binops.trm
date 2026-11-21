@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=ReifyBinOps
+input a
+b = a / 2
+c = a + a - b * 10 + b
+{ c }

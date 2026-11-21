@@ -6,5 +6,7 @@ public enum Stage
     ResolveImports,
     ResolveVariables,
     CheckNoRecursion,
-    PartialEvaluation
+    PartialEvaluation,
+    ReifyBinOps,
+    ReifyLiterals
 }

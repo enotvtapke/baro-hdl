@@ -1,0 +1,8 @@
+input a
+
+tmp1 = Divide(a, 2)
+tmp2 = Adder(a, a)
+tmp3 = Multiply(tmp1, 10)
+tmp4 = Subtract(tmp2, tmp3)
+tmp5 = Adder(tmp4, tmp1)
+{ c: tmp5 }

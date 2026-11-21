@@ -77,7 +77,7 @@ sep : NEWLINE+ ;
 
 MACRO: 'macro';
 IMPORT: 'import';
-AS: 'as';
+AS: 'as'; // TODO remove
 CONST: 'const';
 INPUT: 'input';
 PUB: 'pub';

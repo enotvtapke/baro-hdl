@@ -12,11 +12,13 @@ public record BaroCall(IBaroExpression Callee, List<BaroCallArgument> Settings, 
 
 public interface IBaroLiteral : IBaroExpression;
 
-public record BaroStringLiteral(string Value) : BaroNode, IBaroLiteral;
+public interface IBaroStaticLiteral : IBaroLiteral; // TODO look where this type can be used
 
-public record BaroIntLiteral(long Value) : BaroNode, IBaroLiteral;
+public record BaroStringLiteral(string Value) : BaroNode, IBaroStaticLiteral;
 
-public record BaroFloatLiteral(double Value) : BaroNode, IBaroLiteral;
+public record BaroIntLiteral(long Value) : BaroNode, IBaroStaticLiteral;
+
+public record BaroFloatLiteral(double Value) : BaroNode, IBaroStaticLiteral;
 
 public record BaroStructLiteral(List<BaroStructLiteralField> Fields) : BaroNode, IBaroLiteral
 {

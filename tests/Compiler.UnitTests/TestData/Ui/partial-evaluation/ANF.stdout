@@ -1,12 +1,12 @@
 input x
 
-tmp1 = x - x
-tmp2 = x + 1
-tmp3 = tmp2 + 2
+tmp1 = Subtract(x, x)
+tmp2 = Adder(x, Memory[1]())
+tmp3 = Adder(tmp2, Memory[2]())
 tmp4 = Adder[-999999.0, 999999.0, 0.0](tmp1, tmp1)
-tmp5 = tmp3 + tmp4.out
-tmp6 = tmp5 + 1
-tmp7 = Adder[-999999.0, 999999.0, 0.0](x, 5)
-tmp8 = tmp6 + tmp7
-tmp9 = tmp8 + x
+tmp5 = Adder(tmp3, tmp4.out)
+tmp6 = Adder(tmp5, Memory[1]())
+tmp7 = Adder[-999999.0, 999999.0, 0.0](x, Memory[5]())
+tmp8 = Adder(tmp6, tmp7)
+tmp9 = Adder(tmp8, x)
 tmp9

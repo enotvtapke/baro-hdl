@@ -55,9 +55,9 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
 
     public override BaroNode VisitBaroBuiltInDefinition(BaroBuiltInDefinition node)
     {
+        Visit(node.Name);
         var result = node with
         {
-            Name = VisitAndCast(node.Name),
             Settings = node.Settings.Select(VisitAndCast).ToList(),
             Parameters = node.Parameters.Select(VisitAndCast).ToList(),
             Outputs = node.Outputs.Select(VisitAndCast).ToList(),

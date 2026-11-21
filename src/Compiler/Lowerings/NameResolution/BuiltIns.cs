@@ -229,7 +229,7 @@ public static class BuiltIns
         List<BaroParameter> settings,
         List<BaroParameter> inputs,
         List<string> outputs
-    ) => new(Identifier(name.ToString()), settings, inputs, outputs.Select(Identifier).ToList())
+    ) => new(name, settings, inputs, outputs.Select(Identifier).ToList())
         { SourceSection = Constants.SyntheticSourceSection };
 
     private static IEnumerable<string> Numbered(string prefix, int from, int count) =>

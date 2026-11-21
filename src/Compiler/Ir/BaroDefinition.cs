@@ -1,3 +1,6 @@
+using Compiler.Lowerings.NameResolution;
+using Compiler.Support;
+
 namespace Compiler.Ir;
 
 public interface IBaroDefinition : IBaroStatement
@@ -28,13 +31,14 @@ public record BaroMacroDefinition(
 
 // TODO Use builtin enum
 public record BaroBuiltInDefinition(
-    BaroIdentifier Name,
+    BuiltIn Kind,
     List<BaroParameter> Settings,
     List<BaroParameter> Parameters,
     List<BaroIdentifier> Outputs
 ) : BaroNode, IBaroCallableDefinition
 {
     public Visibility Visibility => Visibility.Public;
+    public BaroIdentifier Name { get; } = new(Kind.ToString()) { SourceSection = Constants.SyntheticSourceSection };
     public BuiltInSymbol? Symbol { get; init; }
     DefinitionSymbol? IBaroDefinition.Symbol => Symbol;
 }
