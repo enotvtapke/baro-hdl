@@ -3,6 +3,7 @@ using Compiler.Ir;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Source;
 using Compiler.Support;
+using static Compiler.Support.IrBuilders;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
@@ -108,29 +109,14 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
-        var call = BuiltInCall(callee.Def, node.SourceSection,
+        var call = new BaroDynamic(BuiltInCall(callee.Def, node.SourceSection,
             settings.Zip(callee.Def.Settings,
                 (bound, setting) => residualBuilder.MaterializeStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}")
             ).ToArray(),
             args.Select(value => residualBuilder.Materialize(Visit(value.Value), value.At)).ToArray()
-        );
+        ));
         return new BaroDynamic(residualBuilder.DefineTmpVar(call.Residual));
     }
-
-    private static BaroDynamic BuiltInCall(
-        BaroBuiltInDefinition builtin,
-        SourceSection section,
-        IBaroExpression[] settings,
-        IBaroExpression[] args
-    ) =>
-        new(
-            new BaroCall(
-                new BaroReference(new BaroIdentifier(builtin.Name.Name) { SourceSection = section })
-                    { SourceSection = section, Symbol = builtin.Symbol },
-                settings.Select(s => new BaroCallArgument(s) { SourceSection = s.SourceSection }).ToList(),
-                args.Select(a => new BaroCallArgument(a) { SourceSection = a.SourceSection }).ToList()
-            ) { SourceSection = section }
-        );
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
     {

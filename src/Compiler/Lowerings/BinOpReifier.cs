@@ -1,5 +1,6 @@
 using Compiler.Ir;
 using Compiler.Lowerings.NameResolution;
+using static Compiler.Support.IrBuilders;
 
 namespace Compiler.Lowerings;
 
@@ -28,23 +29,12 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
         };
     }
 
-    private BaroCall BaroCall(BuiltIn builtIn, BaroBinaryOp node)
-    {
-        var baroBuiltInDefinition = FindBuiltIn(builtIn);
-        return new BaroCall(
-            new BaroReference(baroBuiltInDefinition.Name with { })
-                { Symbol = baroBuiltInDefinition.Symbol, SourceSection = node.SourceSection }, [], [
-                new BaroCallArgument(node.Left)
-                {
-                    SourceSection = node.Left.SourceSection,
-                },
-                new BaroCallArgument(node.Right) { SourceSection = node.Right.SourceSection }
-            ]) { SourceSection = node.SourceSection};
-    }
+    private BaroCall BaroCall(BuiltIn builtIn, BaroBinaryOp node) =>
+        BuiltInCall(FindBuiltIn(builtIn), node.SourceSection, [], [
+            node.Left,
+            node.Right
+        ]);
 
-    BaroBuiltInDefinition FindBuiltIn(BuiltIn b)
-    {
-        return prelude.GlobalDefinitions.OfType<BaroBuiltInDefinition>()
-            .First(d => d.Kind == b);
-    }
+    private BaroBuiltInDefinition FindBuiltIn(BuiltIn b) =>
+        prelude.GlobalDefinitions.OfType<BaroBuiltInDefinition>().First(d => d.Kind == b);
 }
