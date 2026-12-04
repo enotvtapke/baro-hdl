@@ -1,17 +1,16 @@
 using System.Globalization;
 using Compiler.Ir;
-using Compiler.Ir.Netlist;
 using Compiler.Support;
 
-namespace Compiler.Lowerings.NetList;
+namespace Compiler.Netlist;
 
-public class IrToNetListTranslator
+public class IrToNetlistTranslator
 {
     private readonly List<Wire> _wires = [];
     private readonly List<Component> _components = [];
     private readonly Dictionary<long, Pin> _vars = [];
 
-    public Ir.Netlist.NetList Translate(BaroModule module)
+    public Netlist Translate(BaroModule module)
     {
         foreach (var bodyStatement in module.Main.Body.Statements)
         {
@@ -20,7 +19,7 @@ public class IrToNetListTranslator
                 { SourceSection = module.Main.Body.Expression.SourceSection });
         }
 
-        return new Ir.Netlist.NetList(_components, _wires);
+        return new Netlist(_components, _wires);
     }
     
     private record LoweredCall(BaroCall Call, BaroBuiltInDefinition Callee, string MemberName);
@@ -39,7 +38,7 @@ public class IrToNetListTranslator
                 loweredCall = LowerToCall(baroExprStatement.Expr);
                 break;
             default:
-                throw new BaroCompilationException($"Cannot translate statement {stmt.SourceSection} to NetList");
+                throw new BaroCompilationException($"Cannot translate statement {stmt.SourceSection} to Netlist");
         }
         var component = new Component(
             loweredCall.Callee.Kind,
