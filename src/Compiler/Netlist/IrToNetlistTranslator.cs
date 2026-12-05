@@ -6,112 +6,94 @@ namespace Compiler.Netlist;
 
 public class IrToNetlistTranslator
 {
-    private readonly List<Wire> _wires = [];
     private readonly List<Component> _components = [];
-    private readonly Dictionary<long, Pin> _vars = [];
+    private readonly List<Wire> _wires = [];
+    private readonly Dictionary<long, Instance> _vars = [];
 
     public Netlist Translate(BaroModule module)
     {
-        foreach (var bodyStatement in module.Main.Body.Statements)
-        {
-            Translate(bodyStatement);
-            Translate(new BaroExprStatement(module.Main.Body.Expression)
-                { SourceSection = module.Main.Body.Expression.SourceSection });
-        }
-
+        foreach (var statement in module.Main.Body.Statements) Translate(statement);
+        // TODO Translate module.Main.Parameters and module.Main.Body.Expression: circuit inputs and outputs
         return new Netlist(_components, _wires);
     }
-    
-    private record LoweredCall(BaroCall Call, BaroBuiltInDefinition Callee, string MemberName);
 
-    private void Translate(IBaroStatement stmt)
+    private sealed record Instance(Component Component, BaroBuiltInDefinition Definition)
     {
-        LoweredCall loweredCall;
-        Symbol? symbol = null;
-        switch (stmt)
+        // TODO Add diagnostics lowering to make it user error before hard exception is thrown on this stage
+        public Pin SoleOutput() => Definition.Outputs is [var only]
+            ? new Pin(only.Name, Component)
+            : throw new BaroCompilationException(
+                $"{Definition.Kind} has {Definition.Outputs.Count} outputs, one must be selected");
+    }
+
+    private void Translate(IBaroStatement statement)
+    {
+        switch (statement)
         {
-            case BaroDefineVarStatement baroDefineVarStatement:
-                loweredCall = LowerToCall(baroDefineVarStatement.Value);
-                symbol = baroDefineVarStatement.Symbol;
+            case BaroDefineVarStatement { Symbol: { } symbol, Value: BaroCall call }:
+                _vars.Add(symbol.Id, Instantiate(call));
                 break;
-            case BaroExprStatement baroExprStatement:
-                loweredCall = LowerToCall(baroExprStatement.Expr);
+            case BaroExprStatement { Expr: BaroCall call }:
+                Instantiate(call);
                 break;
             default:
-                throw new BaroCompilationException($"Cannot translate statement {stmt.SourceSection} to Netlist");
+                throw new BaroCompilationException($"Cannot translate statement {statement.SourceSection} to netlist");
         }
+    }
+
+    private Instance Instantiate(BaroCall call)
+    {
+        if (call.Callee is not BaroReference { Symbol: BuiltInSymbol { Owner: var definition } })
+            throw new BaroCompilationException($"Call to non-builtin {call.Callee} in netlist translator");
+
         var component = new Component(
-            loweredCall.Callee.Kind,
-            loweredCall.Call.Settings.Zip(loweredCall.Callee.Settings).ToDictionary(
-                k => k.Second.Name.Name,
-                v => LiteralToString(v.First.Expression)
+            definition.Kind,
+            definition.Settings.Zip(call.Settings).ToDictionary(
+                s => s.First.Name.Name,
+                s => LiteralToString(s.Second.Expression)
             )
         );
         _components.Add(component);
-        foreach (var (param, arg) in loweredCall.Callee.Parameters.Zip(loweredCall.Call.Arguments))
-        {
-            ExprToWire(arg.Expression, param.Name, component);
-        }
-        if (symbol is not null)
-            _vars[symbol.Id] = new Pin(loweredCall.MemberName, component);
+
+        foreach (var (parameter, argument) in definition.Parameters.Zip(call.Arguments))
+            Connect(argument.Expression, new Pin(parameter.Name.Name, component));
+
+        return new Instance(component, definition);
     }
 
-    private static LoweredCall LowerToCall(IBaroExpression expr)
+    private void Connect(IBaroExpression source, Pin to)
     {
-        BaroBuiltInDefinition builtIn;
-        BaroCall call;
-        string memberName;
-        if (expr is BaroMemberAccess
-            {
-                Target: BaroCall { Callee: BaroReference { Symbol: BuiltInSymbol b } } c,
-                MemberName: { } m
-            })
-        {
-            builtIn = b.Owner;
-            call = c;
-            memberName = m.Name;
-        }
-        else if (expr is BaroCall { Callee: BaroReference { Symbol: BuiltInSymbol b1 } } c1)
-        {
-            builtIn = b1.Owner;
-            call = c1;
-            memberName = builtIn.Outputs.SingleOrDefault()?.Name ?? 
-                         throw new BaroCompilationException("No output pin selected for component with multiple outputs"); // TODO Add diagnostics lowering to make it user error before hard exception is thrown on this stage
-        }
-        else
-            throw new BaroCompilationException($"Call to not builtin {expr} in netlist translator");
-
-        return new LoweredCall(call, builtIn, memberName);
-    }
-    
-    private void ExprToWire(IBaroExpression expr, BaroIdentifier toPinName, Component toComponent)
-    {
-        switch (expr)
+        switch (source)
         {
             case BaroNotConnectedLiteral:
-                return;
-            case BaroWireMerge wireMerge:
-                wireMerge.Wires.ForEach(wire => ExprToWire(wire, toPinName, toComponent));
                 break;
-            case BaroReference { Symbol: { } symbol }:
-            {
-                var from = _vars[symbol.Id];
-                _wires.Add(new Wire(from, new Pin(toPinName.Name, toComponent)));
+            case BaroWireMerge merge:
+                foreach (var wire in merge.Wires) Connect(wire, to);
                 break;
-            }
+            default:
+                _wires.Add(new Wire(OutputPin(source), to));
+                break;
         }
+    }
 
-        throw new BaroCompilationException("Not reference argument in netlist translator");
-    }
-    
-    private static string LiteralToString(IBaroExpression e)
+    private Pin OutputPin(IBaroExpression source) => source switch
     {
-        return e switch
-        {
-            BaroFloatLiteral baroFloatLiteral => baroFloatLiteral.Value.ToString(CultureInfo.InvariantCulture),
-            BaroIntLiteral baroIntLiteral => baroIntLiteral.Value.ToString(CultureInfo.InvariantCulture),
-            BaroStringLiteral baroStringLiteral => baroStringLiteral.Value,
-            _ => throw new ArgumentOutOfRangeException(nameof(e))
-        };
-    }
+        BaroMemberAccess { Target: var target, MemberName.Name: var pin } => new Pin(pin, Resolve(target).Component),
+        _ => Resolve(source).SoleOutput()
+    };
+
+    private Instance Resolve(IBaroExpression source) => source switch
+    {
+        BaroReference { Symbol: { } symbol } => _vars[symbol.Id],
+        BaroCall call => Instantiate(call),
+        _ => throw new BaroCompilationException($"Unexpected signal source {source} in netlist translator")
+    };
+
+    private static string LiteralToString(IBaroExpression literal) => literal switch
+    {
+        BaroFloatLiteral f => f.Value.ToString(CultureInfo.InvariantCulture),
+        BaroIntLiteral i => i.Value.ToString(CultureInfo.InvariantCulture),
+        BaroStringLiteral s => s.Value,
+        _ => throw new BaroCompilationException($"Setting value {literal} is not a static literal")
+    };
 }
