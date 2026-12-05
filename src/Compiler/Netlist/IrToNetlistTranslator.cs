@@ -13,8 +13,14 @@ public class IrToNetlistTranslator
     public Netlist Translate(BaroModule module)
     {
         foreach (var statement in module.Main.Body.Statements) Translate(statement);
-        // TODO Translate module.Main.Parameters and module.Main.Body.Expression: circuit inputs and outputs
-        return new Netlist(_components, _wires);
+        if (module.Main.Body.Expression is not BaroStructLiteral structLiteral) 
+            throw new BaroCompilationException($"Only struct can be result of the module, got {module.Main.Body.Expression}");
+        return new Netlist(
+            Components: _components,
+            Wires: _wires,
+            Inputs: module.Main.Parameters.Select(p => new InputPort(p.Name.Name)).ToList(),
+            Outputs: structLiteral.Fields.Select(f => new OutputPort(f.Name.Name)).ToList()
+        );
     }
 
     private sealed record Instance(Component Component, BaroBuiltInDefinition Definition)

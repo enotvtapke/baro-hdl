@@ -4,10 +4,6 @@ using static Compiler.Lowerings.NameResolution.BuiltIn;
 
 namespace Compiler.Lowerings.NameResolution;
 
-/// <summary>
-/// Names of the built-in components defined in <see cref="BuiltIns.Prelude"/>.
-/// The enum member name is the identifier the component is referred to by in source code.
-/// </summary>
 public enum BuiltIn
 {
     // Logic
@@ -54,11 +50,6 @@ public enum BuiltIn
     OutputSelector,
 }
 
-/// <summary>
-/// Barotrauma wiring components exposed as built-in macros (https://barotraumagame.com/wiki/Wiring_Components).
-/// Pins use the in-game connection ids, settings are the components' editable properties with their in-game defaults.
-/// Booleans are represented as 0/1 and enums as their integer value since the language has no literals for them.
-/// </summary>
 public static class BuiltIns
 {
     public static BaroModule Prelude => new BaroModule(
