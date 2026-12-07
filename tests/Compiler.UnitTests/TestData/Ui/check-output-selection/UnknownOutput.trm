@@ -1,0 +1,4 @@
+// check-fail
+input a
+relay = Relay(signal_in1 = a)
+{ out: relay.signal_out9, sum: Adder(a, a).out }

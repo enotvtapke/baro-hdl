@@ -1,0 +1,10 @@
+Error: Component 'Relay' has no output 'signal_out9'. Existing outputs: 'power_out', 'signal_out1', 'signal_out2', 'signal_out3', 'signal_out4', 'signal_out5', 'state_out', 'load_value_out', 'power_value_out'
+At UnknownOutput.trm:4:14
+4 | { out: relay.signal_out9, sum: Adder(a, a).out }
+                 ^^^^^^^^^^^
+
+Error: Component 'Adder' has no output 'out'. Existing outputs: 'signal_out'
+At UnknownOutput.trm:4:44
+4 | { out: relay.signal_out9, sum: Adder(a, a).out }
+                                               ^^^
+

@@ -33,7 +33,7 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
     internal IBaroExpression Materialize(IValue value, SourceSection at) =>
         value switch
         {
-            BaroDynamic baroDynamic => baroDynamic.Residual,
+            BaroDynamic { Residual: BaroNode residual } => (IBaroExpression)(residual with { SourceSection = at }),
             BaroFloat baroFloat => new BaroFloatLiteral(baroFloat.Value) { SourceSection = at },
             BaroInt baroInt => new BaroIntLiteral(baroInt.Value) { SourceSection = at },
             BaroString baroString => new BaroStringLiteral(baroString.Value) { SourceSection = at },

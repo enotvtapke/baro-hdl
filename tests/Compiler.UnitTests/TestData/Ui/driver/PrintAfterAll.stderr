@@ -40,3 +40,9 @@ input a#0
 tmp1#1 = Adder#builtin[-999999.0, 999999.0, 0.0](a#0, a#0)
 { sum: tmp1#1 }
 
+// ==== IR after CheckOutputSelection ====
+input a#0
+
+tmp1#1 = Adder#builtin[-999999.0, 999999.0, 0.0](a#0, a#0)
+{ sum: tmp1#1 }
+

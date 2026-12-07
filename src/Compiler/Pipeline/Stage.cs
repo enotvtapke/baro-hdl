@@ -8,5 +8,6 @@ public enum Stage
     CheckNoRecursion,
     PartialEvaluation,
     ReifyBinOps,
-    ReifyLiterals
+    ReifyLiterals,
+    CheckOutputSelection
 }

@@ -1,0 +1,12 @@
+// check-fail
+macro double(y) {
+    { out: Adder(y, y) }
+}
+
+macro wrap(y) {
+    { inner: { wire: y } }
+}
+
+input a
+relay = Relay(signal_in1 = a)
+{ doubled: double(relay).out, wrapped: wrap(relay), inline: Adder(InputSelector(signal_in0 = a), a) }

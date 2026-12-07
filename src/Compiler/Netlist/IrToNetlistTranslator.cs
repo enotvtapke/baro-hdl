@@ -25,7 +25,6 @@ public class IrToNetlistTranslator
 
     private sealed record Instance(Component Component, BaroBuiltInDefinition Definition)
     {
-        // TODO Add diagnostics lowering to make it user error before hard exception is thrown on this stage
         public Pin SoleOutput() => Definition.Outputs is [var only]
             ? new Pin(only.Name, Component)
             : throw new BaroCompilationException(

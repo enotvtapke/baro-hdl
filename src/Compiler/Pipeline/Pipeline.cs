@@ -18,7 +18,8 @@ public sealed class Pipeline
             new CheckNoRecursionPass(context.Diagnostics),
             new PartialEvaluationPass(context.Diagnostics, context.Symbols),
             new ReifyBinOpsPass(),
-            new ReifyLiteralsPass()
+            new ReifyLiteralsPass(),
+            new CheckOutputSelectionPass(context.Diagnostics)
         ];
 
         if (!Passes.Select(p => p.Stage).SequenceEqual(Enum.GetValues<Stage>()))

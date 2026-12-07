@@ -5,6 +5,7 @@ namespace Compiler.Lowerings.PartialEvaluation;
 
 public class EvaluationEnvironment
 {
+    // TODO merge with name resolution scope
     public class Scope(Scope? parent)
     {
         public IReadOnlyDictionary<long, IValue> Definitions => _definitions;

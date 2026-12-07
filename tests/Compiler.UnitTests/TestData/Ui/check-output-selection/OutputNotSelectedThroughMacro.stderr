@@ -1,0 +1,20 @@
+Error: Component 'Relay' has 9 outputs, one of them must be selected: 'power_out', 'signal_out1', 'signal_out2', 'signal_out3', 'signal_out4', 'signal_out5', 'state_out', 'load_value_out', 'power_value_out'
+At OutputNotSelectedThroughMacro.trm:3:18
+3 |     { out: Adder(y, y) }
+                     ^
+
+Error: Component 'Relay' has 9 outputs, one of them must be selected: 'power_out', 'signal_out1', 'signal_out2', 'signal_out3', 'signal_out4', 'signal_out5', 'state_out', 'load_value_out', 'power_value_out'
+At OutputNotSelectedThroughMacro.trm:3:21
+3 |     { out: Adder(y, y) }
+                        ^
+
+Error: Component 'InputSelector' has 2 outputs, one of them must be selected: 'signal_out', 'selected_input_out'
+At OutputNotSelectedThroughMacro.trm:12:67
+12 | { doubled: double(relay).out, wrapped: wrap(relay), inline: Adder(InputSelector(signal_in0 = a), a) }
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Error: Component 'Relay' at field 'wrapped.inner.wire' has 9 outputs, one of them must be selected: 'power_out', 'signal_out1', 'signal_out2', 'signal_out3', 'signal_out4', 'signal_out5', 'state_out', 'load_value_out', 'power_value_out'
+At OutputNotSelectedThroughMacro.trm:12:1
+12 | { doubled: double(relay).out, wrapped: wrap(relay), inline: Adder(InputSelector(signal_in0 = a), a) }
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

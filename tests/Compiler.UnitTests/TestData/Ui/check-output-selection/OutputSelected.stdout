@@ -1,0 +1,6 @@
+input a
+
+tmp1 = Relay[1, 1000.0](_, a, _, _, _, _, _, _)
+tmp2 = Adder[-999999.0, 999999.0, 0.0](a, a)
+tmp3 = Adder[-999999.0, 999999.0, 0.0](tmp1.state_out, tmp2)
+{ out: tmp1.signal_out1, state: tmp3 }

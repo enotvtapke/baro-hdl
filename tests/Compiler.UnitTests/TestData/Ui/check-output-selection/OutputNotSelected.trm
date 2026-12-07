@@ -1,0 +1,6 @@
+// check-fail
+input a
+relay = Relay(signal_in1 = a)
+selector = InputSelector(signal_in0 = a)
+sum = relay + 1
+{ direct: relay, nested: Adder(selector, selector), sum }
