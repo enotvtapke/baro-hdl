@@ -166,6 +166,12 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
+    public override BaroBoolLiteral VisitBoolLiteralExpr(BaroParser.BoolLiteralExprContext context) =>
+        new(context.value.Type == BaroParser.TRUE)
+        {
+            SourceSection = Section(context)
+        };
+
     public override BaroBlock VisitBlockExpr(BaroParser.BlockExprContext context) =>
         VisitBlock(context.block());
 

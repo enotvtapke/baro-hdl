@@ -1,0 +1,5 @@
+input a
+
+tmp1 = Relay[false, 1000.0](a, _, _, _, _, _, _, true)
+tmp2 = Relay[true, 1000.0](a, _, _, _, _, _, _, false)
+{ off: tmp1.signal_out1, on: tmp2.signal_out1 }

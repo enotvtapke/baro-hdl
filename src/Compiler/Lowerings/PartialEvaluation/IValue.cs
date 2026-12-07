@@ -9,6 +9,7 @@ public interface IValue;
 record BaroInt(long Value) : IValue;
 record BaroFloat(double Value) : IValue;
 record BaroString(string Value) : IValue;
+record BaroBool(bool Value) : IValue;
 record BaroNotConnected : IValue;
 record BaroStruct(Dictionary<string, IValue> Value) : IValue;
 record BaroClosure(BaroMacroDefinition Def, EvaluationEnvironment.Scope? Scope) : IValue;

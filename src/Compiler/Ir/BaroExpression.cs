@@ -20,6 +20,8 @@ public record BaroIntLiteral(long Value) : BaroNode, IBaroStaticLiteral;
 
 public record BaroFloatLiteral(double Value) : BaroNode, IBaroStaticLiteral;
 
+public record BaroBoolLiteral(bool Value) : BaroNode, IBaroStaticLiteral;
+
 public record BaroStructLiteral(List<BaroStructLiteralField> Fields) : BaroNode, IBaroLiteral
 {
     public record BaroStructLiteralField(BaroIdentifier Name, IBaroExpression Value);

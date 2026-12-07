@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=ReifyLiterals
+input a
+relay = Relay[IsOn = false](a, set_state = true)
+{ out: relay.signal_out1 }

@@ -37,6 +37,7 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
             BaroFloat baroFloat => new BaroFloatLiteral(baroFloat.Value) { SourceSection = at },
             BaroInt baroInt => new BaroIntLiteral(baroInt.Value) { SourceSection = at },
             BaroString baroString => new BaroStringLiteral(baroString.Value) { SourceSection = at },
+            BaroBool baroBool => new BaroBoolLiteral(baroBool.Value) { SourceSection = at },
             BaroStruct baroStruct => new BaroStructLiteral(baroStruct.Value.Select(f =>
                 new BaroStructLiteral.BaroStructLiteralField(
                     new BaroIdentifier(f.Key) { SourceSection = at }, Materialize(f.Value, at)

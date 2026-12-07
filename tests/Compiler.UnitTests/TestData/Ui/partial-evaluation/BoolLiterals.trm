@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+const ENABLED = true
+
+macro Gate[isOn = false](signal, state = ENABLED) = Relay[IsOn = isOn](signal, set_state = state)
+
+input a
+{ off: Gate(a).signal_out1, on: Gate[true](a, false).signal_out1 }

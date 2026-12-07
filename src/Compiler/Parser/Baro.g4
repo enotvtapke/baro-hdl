@@ -51,6 +51,7 @@ stmt
 expr 
     : STRING                                                            # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
+    | value=(TRUE | FALSE)                                              # BoolLiteralExpr
     | structLiteral                                                     # StructLiteralExpr
     | IDENT                                                             # ReferenceExpr
     | block                                                             # BlockExpr
@@ -81,6 +82,8 @@ AS: 'as'; // TODO remove
 CONST: 'const';
 INPUT: 'input';
 PUB: 'pub';
+TRUE: 'true';
+FALSE: 'false';
 
 LPAREN : '(' { _depth++; } ;
 RPAREN : ')' { _depth--; } ;

@@ -127,6 +127,8 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
         return text.AsSpan().IndexOfAny('.', 'E', 'N') >= 0 ? text : text + ".0";
     }
 
+    public override string VisitBaroBoolLiteral(BaroBoolLiteral node) => node.Value ? "true" : "false";
+
     // TODO Add line breaks to too big struct literals
     public override string VisitBaroStructLiteral(BaroStructLiteral node) =>
         node.Fields.Count == 0

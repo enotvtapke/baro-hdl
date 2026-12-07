@@ -191,6 +191,11 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
         return new BaroFloat(node.Value);
     }
 
+    public override IValue VisitBaroBoolLiteral(BaroBoolLiteral node)
+    {
+        return new BaroBool(node.Value);
+    }
+
     public override IValue VisitBaroStructLiteral(BaroStructLiteral node)
     {
         return new BaroStruct(node.Fields.ToDictionary(k => k.Name.Name, v => Visit(v.Value)));

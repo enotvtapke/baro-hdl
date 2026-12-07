@@ -31,6 +31,7 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
             BaroFloatLiteral baroFloatLiteral => MemoryCall(baroFloatLiteral),
             BaroIntLiteral baroIntLiteral => MemoryCall(baroIntLiteral),
             BaroStringLiteral baroStringLiteral => MemoryCall(baroStringLiteral),
+            BaroBoolLiteral baroBoolLiteral => MemoryCall(baroBoolLiteral),
             BaroNotConnectedLiteral baroNotConnectedLiteral => baroNotConnectedLiteral,
             BaroWireMerge baroWireMerge => baroWireMerge with { Wires = baroWireMerge.Wires.Select(Reify).ToList() },
             BaroReference baroReference => baroReference,

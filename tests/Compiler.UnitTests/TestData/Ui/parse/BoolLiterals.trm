@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=Parse
+const ENABLED = true
+
+input a
+relay = Relay[IsOn = false](a, set_state = ENABLED)
+{ out: relay.signal_out1, truthy: true }

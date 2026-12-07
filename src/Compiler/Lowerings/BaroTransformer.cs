@@ -150,6 +150,11 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         return node;
     }
 
+    public override BaroNode VisitBaroBoolLiteral(BaroBoolLiteral node)
+    {
+        return node;
+    }
+
     public override BaroNode VisitBaroStructLiteral(BaroStructLiteral node)
     {
         return node with
