@@ -126,12 +126,17 @@ public class PartialEvaluator(
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
         var call = new BaroDynamic(BuiltInCall(callee.Def, node.SourceSection,
-            settings.Zip(callee.Def.Settings,
-                (bound, setting) => residualBuilder.MaterializeStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}")
-            ).ToArray(),
+            callee.Def.Settings.Zip(settings, MaterializeSetting).ToArray(),
             args.Select(value => residualBuilder.Materialize(Visit(value.Value), value.At)).ToArray()
         ));
         return new BaroDynamic(residualBuilder.DefineTmpVar(call.Residual));
+    }
+
+    private IBaroExpression MaterializeSetting(BaroParameter setting, BoundArg bound)
+    {
+        var value = Visit(bound.Value);
+        if (SettingTypes.Mismatch(setting, value) is { } mismatch) diagnostics.Error(bound.At, mismatch);
+        return residualBuilder.MaterializeStatic(value, bound.At, $"Setting {setting.Name}");
     }
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)

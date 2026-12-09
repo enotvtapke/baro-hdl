@@ -1,0 +1,10 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+{
+    flag: Memory[Writeable = 1](a),
+    integer: Memory[MaxValueLength = "long"](a),
+    number: Delay[Delay = true](a),
+    text: Memory[Value = false](a),
+    accepted: Delay[Delay = 2](Memory[Value = 5](a))
+}

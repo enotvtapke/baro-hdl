@@ -1,0 +1,20 @@
+Error: Setting 'Writeable' must be a boolean, but its value is an integer
+At SettingOfWrongType.trm:5:30
+5 |     flag: Memory[Writeable = 1](a),
+                                 ^
+
+Error: Setting 'MaxValueLength' must be an integer, but its value is a string
+At SettingOfWrongType.trm:6:38
+6 |     integer: Memory[MaxValueLength = "long"](a),
+                                         ^^^^^^
+
+Error: Setting 'Delay' must be a number, but its value is a boolean
+At SettingOfWrongType.trm:7:27
+7 |     number: Delay[Delay = true](a),
+                              ^^^^
+
+Error: Setting 'Value' must be a string or a number, but its value is a boolean
+At SettingOfWrongType.trm:8:26
+8 |     text: Memory[Value = false](a),
+                             ^^^^^
+
