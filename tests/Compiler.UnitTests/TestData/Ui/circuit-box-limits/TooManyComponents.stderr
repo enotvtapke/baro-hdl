@@ -1,0 +1,5 @@
+Error: Circuit has 66 components, but a circuit box holds at most 64
+At TooManyComponents.trm:2:20
+2 | macro inc(x) = x + 1
+                       ^
+

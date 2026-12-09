@@ -1,0 +1,5 @@
+Error: Circuit has 11 inputs, but a circuit box has only 10 input pins
+At TooManyInputs.trm:12:1
+12 | input i10
+     ^^^^^^^^^
+

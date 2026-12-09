@@ -58,9 +58,9 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
             options.PrintAfterAll ? PrintAfterPass : null
         );
 
-        if (diagnostics.HasErrors) return CompilationFailed;
+        if (diagnostics.HasErrors || Emit(program, options, diagnostics) is not { } emitted) return CompilationFailed;
 
-        _output.Write(Emit(program, options));
+        _output.Write(emitted);
         return Success;
 
         void PrintAfterPass(IPass pass, CompilationUnit p)
@@ -74,13 +74,16 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         }
     }
 
-    private static string Emit(CompilationUnit program, DriverOptions options)
+    private static string? Emit(CompilationUnit program, DriverOptions options, DiagnosticsContainer diagnostics)
     {
         if (options.StopAfter is not null || options.Emit == EmitKind.Ir)
             return BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds);
 
         var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
         if (options.Emit == EmitKind.Netlist) return NetlistPrinter.Print(netlist);
+
+        new CircuitBoxLimits(diagnostics).Check(netlist);
+        if (diagnostics.HasErrors) return null;
 
         var name = Path.GetFileNameWithoutExtension(program.EntryPath.FileName);
         return ItemAssemblyWriter.Write(netlist, CircuitBoxLayout.Arrange(netlist), name);

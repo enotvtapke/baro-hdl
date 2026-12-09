@@ -1,0 +1,15 @@
+// check-fail
+input a
+{
+    o0: a,
+    o1: a,
+    o2: a,
+    o3: a,
+    o4: a,
+    o5: a,
+    o6: a,
+    o7: a,
+    o8: a,
+    o9: a,
+    o10: a,
+}
