@@ -16,7 +16,8 @@ public static class DiagnosticRenderer
         var line = span.SourceFile.Text.Split('\n')[span.StartLine - 1].TrimEnd('\r');
         var gutter = $"{span.StartLine} | ";
         var pad = new string(' ', gutter.Length + span.StartCol);
-        var carets = new string('^', Math.Max(1, span.EndOffset - span.StartOffset + 1));
+        var spanLength = span.EndOffset - span.StartOffset + 1;
+        var carets = new string('^', Math.Max(1, Math.Min(spanLength, line.Length - span.StartCol)));
 
         return $"""
                 {header}
