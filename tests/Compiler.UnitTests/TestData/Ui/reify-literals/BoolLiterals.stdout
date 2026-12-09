@@ -1,4 +1,4 @@
 input a
 
-tmp1 = Relay[false, 1000.0](a, _, _, _, _, _, _, Memory[true]())
+tmp1 = Relay[false, 1000.0](a, _, _, _, _, _, _, Memory["1"]())
 { out: tmp1.signal_out1 }

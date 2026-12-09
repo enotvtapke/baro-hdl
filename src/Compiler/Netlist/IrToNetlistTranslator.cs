@@ -99,7 +99,7 @@ public class IrToNetlistTranslator
         BaroFloatLiteral f => f.Value.ToString(CultureInfo.InvariantCulture),
         BaroIntLiteral i => i.Value.ToString(CultureInfo.InvariantCulture),
         BaroStringLiteral s => s.Value,
-        BaroBoolLiteral b => b.Value ? "1" : "0",
+        BaroBoolLiteral b => b.Value ? "True" : "False",
         _ => throw new BaroCompilationException($"Setting value {literal} is not a static literal")
     };
 }

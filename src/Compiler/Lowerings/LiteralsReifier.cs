@@ -31,7 +31,7 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
             BaroFloatLiteral baroFloatLiteral => MemoryCall(baroFloatLiteral),
             BaroIntLiteral baroIntLiteral => MemoryCall(baroIntLiteral),
             BaroStringLiteral baroStringLiteral => MemoryCall(baroStringLiteral),
-            BaroBoolLiteral baroBoolLiteral => MemoryCall(baroBoolLiteral),
+            BaroBoolLiteral baroBoolLiteral => MemoryCall(Signal(baroBoolLiteral)),
             BaroNotConnectedLiteral baroNotConnectedLiteral => baroNotConnectedLiteral,
             BaroWireMerge baroWireMerge => baroWireMerge with { Wires = baroWireMerge.Wires.Select(Reify).ToList() },
             BaroReference baroReference => baroReference,
@@ -39,6 +39,9 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
             BaroCall baroCall => VisitAndCast(baroCall),
             _ => throw new BaroCompilationException($"Unexpected expression at literals reify: {expr}")
         };
+
+    private static BaroStringLiteral Signal(BaroBoolLiteral literal) =>
+        new(literal.Value ? "1" : "0") { SourceSection = literal.SourceSection };
 
     private BaroCall MemoryCall(IBaroStaticLiteral literal) => 
         BuiltInCall(memoryDef, literal.SourceSection, [literal], []);

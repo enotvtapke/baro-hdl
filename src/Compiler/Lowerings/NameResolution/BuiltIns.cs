@@ -61,7 +61,7 @@ public static class BuiltIns
             Component(Xor, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
             Component(BuiltIn.Equals, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
             Component(Greater, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component(Not, [Setting("ContinuousOutput", 0)], [Pin("signal_in")], ["signal_out"]),
+            Component(Not, [Setting("ContinuousOutput", false)], [Pin("signal_in")], ["signal_out"]),
             Component(
                 SignalCheck,
                 [
@@ -79,9 +79,9 @@ public static class BuiltIns
                     Setting("Expression", ""),
                     Setting("Output", "1"),
                     Setting("FalseOutput", "0"),
-                    Setting("UseCaptureGroup", 0),
-                    Setting("OutputEmptyCaptureGroup", 0),
-                    Setting("ContinuousOutput", 1),
+                    Setting("UseCaptureGroup", false),
+                    Setting("OutputEmptyCaptureGroup", false),
+                    Setting("ContinuousOutput", true),
                     Setting("MaxOutputLength", 200),
                 ],
                 [Pin("signal_in"), Optional("set_output"), Optional("set_falseoutput")],
@@ -121,7 +121,7 @@ public static class BuiltIns
             // Misc
             Component(
                 Color,
-                [Setting("UseHSV", 0)],
+                [Setting("UseHSV", false)],
                 [Pin("signal_r"), Pin("signal_g"), Pin("signal_b"), Optional("signal_a")],
                 ["signal_out"]
             ),
@@ -135,15 +135,15 @@ public static class BuiltIns
                 Delay,
                 [
                     Setting("Delay", 1.0),
-                    Setting("ResetWhenSignalReceived", 0),
-                    Setting("ResetWhenDifferentSignalReceived", 0),
+                    Setting("ResetWhenSignalReceived", false),
+                    Setting("ResetWhenDifferentSignalReceived", false),
                 ],
                 [Pin("signal_in"), Optional("set_delay")],
                 ["signal_out"]
             ),
             Component(
                 Memory,
-                [Setting("Value", ""), Setting("Writeable", 1), Setting("MaxValueLength", 200)],
+                [Setting("Value", ""), Setting("Writeable", true), Setting("MaxValueLength", 200)],
                 [Pin("signal_in"), Optional("lock_state")],
                 ["signal_out"]
             ),
@@ -156,7 +156,7 @@ public static class BuiltIns
             ),
             Component(
                 Relay,
-                [Setting("IsOn", 1), Setting("MaxPower", 1000.0)],
+                [Setting("IsOn", true), Setting("MaxPower", 1000.0)],
                 [Optional("power_in"), ..OptionalNumbered("signal_in", 1, 5), Optional("toggle"), Optional("set_state")],
                 ["power_out", ..Numbered("signal_out", 1, 5), "state_out", "load_value_out", "power_value_out"]
             ),
@@ -165,9 +165,9 @@ public static class BuiltIns
                 [
                     Setting("Channel", 0),
                     Setting("Range", 20000.0),
-                    Setting("AllowCrossTeamCommunication", 0),
+                    Setting("AllowCrossTeamCommunication", false),
                     Setting("MinChatMessageInterval", 1.0),
-                    Setting("DiscardDuplicateChatMessages", 1),
+                    Setting("DiscardDuplicateChatMessages", true),
                 ],
                 [Pin("signal_in"), Optional("set_channel")],
                 ["signal_out"]
@@ -206,10 +206,10 @@ public static class BuiltIns
     private static List<BaroParameter> ArithmeticSettings() =>
         [Setting("ClampMin", -999999.0), Setting("ClampMax", 999999.0), Setting("TimeFrame", 0.0)];
 
-    private static List<BaroParameter> TrigonometricSettings() => [Setting("UseRadians", 0)];
+    private static List<BaroParameter> TrigonometricSettings() => [Setting("UseRadians", false)];
 
     private static List<BaroParameter> SelectorSettings() =>
-        [Setting("SelectedConnection", 0), Setting("WrapAround", 1), Setting("SkipEmptyConnections", 1)];
+        [Setting("SelectedConnection", 0), Setting("WrapAround", true), Setting("SkipEmptyConnections", true)];
 
     private static List<BaroParameter> BinaryPins() => [Pin("signal_in1"), Pin("signal_in2")];
 
@@ -234,6 +234,9 @@ public static class BuiltIns
 
     private static BaroParameter Optional(string name) =>
         Parameter(name, new BaroNotConnectedLiteral { SourceSection = Constants.SyntheticSourceSection });
+
+    private static BaroParameter Setting(string name, bool value) =>
+        Parameter(name, new BaroBoolLiteral(value) { SourceSection = Constants.SyntheticSourceSection });
 
     private static BaroParameter Setting(string name, long value) =>
         Parameter(name, new BaroIntLiteral(value) { SourceSection = Constants.SyntheticSourceSection });
