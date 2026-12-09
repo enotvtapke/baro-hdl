@@ -28,11 +28,18 @@ public sealed record InputPort(string Name, SourceSection Origin) : Endpoint(Nam
 
 public sealed record OutputPort(string Name, SourceSection Origin) : Endpoint(Name);
 
-public sealed record Wire(Endpoint From, Endpoint To);
+public sealed record Wire(Endpoint From, Endpoint To)
+{
+    public bool IsInternal => From is Pin && To is Pin;
+}
 
 public sealed record Netlist(
     IReadOnlyList<Component> Components,
     IReadOnlyList<Wire> Wires,
     IReadOnlyList<InputPort> Inputs,
     IReadOnlyList<OutputPort> Outputs
-);
+)
+{
+    public IEnumerable<(Pin From, Pin To)> InternalWires =>
+        Wires.Where(wire => wire.IsInternal).Select(wire => ((Pin)wire.From, (Pin)wire.To));
+}
