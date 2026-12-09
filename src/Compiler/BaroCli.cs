@@ -36,6 +36,12 @@ public static class BaroCli
         DefaultValueFactory = _ => EmitKind.Assembly
     }.AcceptOnlyFromAmong(EmitKinds);
 
+    private static readonly Option<string?> Output = new("--output", "-o")
+    {
+        Description = "Write the result to this file instead of standard output",
+        HelpName = "file"
+    };
+
     private static readonly Option<int> RecursionLimit = new("--recursion-limit")
     {
         Description = "Maximum nesting depth of macro calls; deeper nesting is reported as recursion",
@@ -73,7 +79,7 @@ public static class BaroCli
 
     private static RootCommand CreateRoot()
     {
-        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter, Emit, RecursionLimit };
+        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter, Emit, Output, RecursionLimit };
         root.SetAction(parseResult =>
         {
             var options = new DriverOptions
@@ -82,6 +88,7 @@ public static class BaroCli
                 ShowSymbolIds = parseResult.GetValue(Ids),
                 PrintAfterAll = parseResult.GetValue(PrintAfterAll),
                 Emit = parseResult.GetValue(Emit),
+                OutputPath = parseResult.GetValue(Output),
                 RecursionLimit = parseResult.GetValue(RecursionLimit)
             };
             var configuration = parseResult.InvocationConfiguration;

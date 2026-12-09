@@ -30,4 +30,22 @@ public class BaroDriverTest
         Assert.Equal("input a\n\n{ a: a }\n", output.ToString());
         Assert.Empty(error.ToString());
     }
+
+    [Fact]
+    public void WritesResultToOutputFile()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "Main.trm");
+        var outputPath = Path.Combine(Path.GetTempPath(), "Main.xml");
+        var fs = new InMemoryFileSystem(new Dictionary<string, string> { [path] = "input a\n{ a }\n" });
+        var output = new StringWriter();
+        var error = new StringWriter();
+
+        var exitCode = new BaroDriver(output, error, fs)
+            .Run(path, new DriverOptions { Emit = EmitKind.Ir, OutputPath = outputPath });
+
+        Assert.Equal(BaroDriver.Success, exitCode);
+        Assert.Equal("input a\n\n{ a: a }\n", fs.Written[outputPath]);
+        Assert.Empty(output.ToString());
+        Assert.Empty(error.ToString());
+    }
 }

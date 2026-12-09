@@ -41,6 +41,10 @@ internal static class TestUtils
 
 internal sealed class InMemoryFileSystem(IReadOnlyDictionary<string, string> files) : IFileSystem
 {
+    public Dictionary<string, string> Written { get; } = [];
+
     public string ReadAllText(string path) =>
         files.TryGetValue(path, out var text) ? text : throw new FileNotFoundException(path);
+
+    public void WriteAllText(string path, string text) => Written[path] = text;
 }

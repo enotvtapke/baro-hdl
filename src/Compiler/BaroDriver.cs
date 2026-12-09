@@ -23,6 +23,7 @@ public sealed record DriverOptions
     public bool ShowSymbolIds { get; init; }
     public bool PrintAfterAll { get; init; }
     public EmitKind Emit { get; init; } = EmitKind.Assembly;
+    public string? OutputPath { get; init; }
     public int RecursionLimit { get; init; } = DefaultRecursionLimit;
 }
 
@@ -60,8 +61,7 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
 
         if (diagnostics.HasErrors || Emit(program, options, diagnostics) is not { } emitted) return CompilationFailed;
 
-        _output.Write(emitted);
-        return Success;
+        return Write(emitted, options.OutputPath);
 
         void PrintAfterPass(IPass pass, CompilationUnit p)
         {
@@ -71,6 +71,26 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
             else
                 _error.WriteLine("// <no IR: pass failed>");
             _error.WriteLine();
+        }
+    }
+
+    private int Write(string emitted, string? outputPath)
+    {
+        if (outputPath is null)
+        {
+            _output.Write(emitted);
+            return Success;
+        }
+
+        try
+        {
+            _fileSystem.WriteAllText(outputPath, emitted);
+            return Success;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _error.WriteLine($"Cannot write file at path {outputPath}: {ex.Message}");
+            return UsageError;
         }
     }
 
