@@ -6,29 +6,33 @@ namespace Compiler.Netlist;
 
 public class IrToNetlistTranslator
 {
+    private const string ImplicitOutput = "out";
+
     private readonly List<Component> _components = [];
     private readonly List<Wire> _wires = [];
-    private readonly Dictionary<long, Instance> _vars = [];
+    private readonly Dictionary<long, InputPort> _inputs = [];
+    private readonly Dictionary<long, Component> _variables = [];
 
     public Netlist Translate(BaroModule module)
     {
-        foreach (var statement in module.Main.Body.Statements) Translate(statement);
-        if (module.Main.Body.Expression is not BaroStructLiteral structLiteral) 
-            throw new BaroCompilationException($"Only struct can be result of the module, got {module.Main.Body.Expression}");
-        return new Netlist(
-            Components: _components,
-            Wires: _wires,
-            Inputs: module.Main.Parameters.Select(p => new InputPort(p.Name.Name)).ToList(),
-            Outputs: structLiteral.Fields.Select(f => new OutputPort(f.Name.Name)).ToList()
-        );
+        var main = module.Main;
+        foreach (var input in main.Parameters)
+            _inputs.Add(input.Symbol!.Id, new InputPort(input.Name.Name, input.SourceSection));
+        foreach (var statement in main.Body.Statements) Translate(statement);
+        var outputs = Outputs(main.Body.Expression).Select(output => Expose(output.Name, output.Signal)).ToList();
+        return new Netlist(_components, _wires, _inputs.Values.ToList(), outputs);
     }
 
-    private sealed record Instance(Component Component, BaroBuiltInDefinition Definition)
+    private static IEnumerable<(string Name, IBaroExpression Signal)> Outputs(IBaroExpression result, string? name = null) =>
+        result is BaroStructLiteral { Fields: var fields }
+            ? fields.SelectMany(field => Outputs(field.Value, name is null ? field.Name.Name : $"{name}.{field.Name.Name}"))
+            : [(name ?? ImplicitOutput, result)];
+
+    private OutputPort Expose(string name, IBaroExpression signal)
     {
-        public Pin SoleOutput() => Definition.Outputs is [var only]
-            ? new Pin(only.Name, Component)
-            : throw new BaroCompilationException(
-                $"{Definition.Kind} has {Definition.Outputs.Count} outputs, one must be selected");
+        var output = new OutputPort(name, signal.SourceSection);
+        Connect(signal, output);
+        return output;
     }
 
     private void Translate(IBaroStatement statement)
@@ -36,7 +40,7 @@ public class IrToNetlistTranslator
         switch (statement)
         {
             case BaroDefineVarStatement { Symbol: { } symbol, Value: BaroCall call }:
-                _vars.Add(symbol.Id, Instantiate(call));
+                _variables.Add(symbol.Id, Instantiate(call));
                 break;
             case BaroExprStatement { Expr: BaroCall call }:
                 Instantiate(call);
@@ -46,29 +50,29 @@ public class IrToNetlistTranslator
         }
     }
 
-    private Instance Instantiate(BaroCall call)
+    private Component Instantiate(BaroCall call)
     {
         if (call.Callee is not BaroReference { Symbol: BuiltInSymbol { Owner: var definition } })
             throw new BaroCompilationException($"Call to non-builtin {call.Callee} in netlist translator");
 
         var component = new Component(
             definition.Kind,
-            definition.Settings.Zip(call.Settings).ToDictionary(
-                s => s.First.Name.Name,
-                s => LiteralToString(s.Second.Expression)
-            )
+            definition.Settings.Zip(call.Settings, (setting, value) =>
+                new Setting(setting.Name.Name, LiteralToString(value.Expression))
+            ).ToList(),
+            definition.Parameters.Select(parameter => parameter.Name.Name).ToList(),
+            definition.Outputs.Select(output => output.Name).ToList(),
+            call.SourceSection
         );
-        _components.Add(component);
-
         foreach (var (parameter, argument) in definition.Parameters.Zip(call.Arguments))
             Connect(argument.Expression, new Pin(parameter.Name.Name, component));
-
-        return new Instance(component, definition);
+        _components.Add(component);
+        return component;
     }
 
-    private void Connect(IBaroExpression source, Pin to)
+    private void Connect(IBaroExpression signal, Endpoint to)
     {
-        switch (source)
+        switch (signal)
         {
             case BaroNotConnectedLiteral:
                 break;
@@ -76,30 +80,40 @@ public class IrToNetlistTranslator
                 foreach (var wire in merge.Wires) Connect(wire, to);
                 break;
             default:
-                _wires.Add(new Wire(OutputPin(source), to));
+                _wires.Add(new Wire(Source(signal), to));
                 break;
         }
     }
 
-    private Pin OutputPin(IBaroExpression source) => source switch
-    {
-        BaroMemberAccess { Target: var target, MemberName.Name: var pin } => new Pin(pin, Resolve(target).Component),
-        _ => Resolve(source).SoleOutput()
-    };
+    private Endpoint Source(IBaroExpression signal) =>
+        signal switch
+        {
+            BaroReference { Symbol: ParamSymbol input } => _inputs[input.Id],
+            BaroMemberAccess { Target: var target, MemberName.Name: var output } => new Pin(output, Driver(target)),
+            _ => SoleOutput(Driver(signal))
+        };
 
-    private Instance Resolve(IBaroExpression source) => source switch
-    {
-        BaroReference { Symbol: { } symbol } => _vars[symbol.Id],
-        BaroCall call => Instantiate(call),
-        _ => throw new BaroCompilationException($"Unexpected signal source {source} in netlist translator")
-    };
+    private Component Driver(IBaroExpression signal) =>
+        signal switch
+        {
+            BaroReference { Symbol: { } symbol } => _variables[symbol.Id],
+            BaroCall call => Instantiate(call),
+            _ => throw new BaroCompilationException($"Unexpected signal source {signal} in netlist translator")
+        };
 
-    private static string LiteralToString(IBaroExpression literal) => literal switch
-    {
-        BaroFloatLiteral f => f.Value.ToString(CultureInfo.InvariantCulture),
-        BaroIntLiteral i => i.Value.ToString(CultureInfo.InvariantCulture),
-        BaroStringLiteral s => s.Value,
-        BaroBoolLiteral b => b.Value ? "True" : "False",
-        _ => throw new BaroCompilationException($"Setting value {literal} is not a static literal")
-    };
+    private static Pin SoleOutput(Component component) =>
+        component.Outputs is [var only]
+            ? new Pin(only, component)
+            : throw new BaroCompilationException(
+                $"{component.Kind} has {component.Outputs.Count} outputs, one must be selected");
+
+    private static string LiteralToString(IBaroExpression literal) =>
+        literal switch
+        {
+            BaroFloatLiteral f => f.Value.ToString(CultureInfo.InvariantCulture),
+            BaroIntLiteral i => i.Value.ToString(CultureInfo.InvariantCulture),
+            BaroStringLiteral s => s.Value,
+            BaroBoolLiteral b => b.Value ? "True" : "False",
+            _ => throw new BaroCompilationException($"Setting value {literal} is not a static literal")
+        };
 }

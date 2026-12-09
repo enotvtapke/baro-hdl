@@ -1,17 +1,38 @@
 using Compiler.Lowerings.NameResolution;
+using Compiler.Source;
 
 namespace Compiler.Netlist;
 
-public class Component(BuiltIn Kind, Dictionary<string, string> Settings);
+public sealed record Setting(string Name, string Value);
+
+public sealed class Component(
+    BuiltIn kind,
+    IReadOnlyList<Setting> settings,
+    IReadOnlyList<string> inputs,
+    IReadOnlyList<string> outputs,
+    SourceSection origin
+)
+{
+    public BuiltIn Kind => kind;
+    public IReadOnlyList<Setting> Settings => settings;
+    public IReadOnlyList<string> Inputs => inputs;
+    public IReadOnlyList<string> Outputs => outputs;
+    public SourceSection Origin => origin;
+}
 
 public abstract record Endpoint(string Name);
-    
-public record Pin(string Name, Component Owner) : Endpoint(Name);
 
-public record InputPort(string Name) : Endpoint(Name);
+public sealed record Pin(string Name, Component Owner) : Endpoint(Name);
 
-public record OutputPort(string Name) : Endpoint(Name);
+public sealed record InputPort(string Name, SourceSection Origin) : Endpoint(Name);
 
-public record Wire(Endpoint From, Endpoint To);
+public sealed record OutputPort(string Name, SourceSection Origin) : Endpoint(Name);
 
-public record Netlist(List<Component> Components, List<Wire> Wires, List<InputPort> Inputs, List<OutputPort> Outputs);
+public sealed record Wire(Endpoint From, Endpoint To);
+
+public sealed record Netlist(
+    IReadOnlyList<Component> Components,
+    IReadOnlyList<Wire> Wires,
+    IReadOnlyList<InputPort> Inputs,
+    IReadOnlyList<OutputPort> Outputs
+);
