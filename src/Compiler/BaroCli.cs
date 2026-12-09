@@ -3,7 +3,7 @@ using Compiler.Pipeline;
 
 namespace Compiler;
 
-public static class BaroCompiler
+public static class BaroCli
 {
     private static readonly Argument<string> File = new("file")
     {
@@ -53,7 +53,7 @@ public static class BaroCompiler
     {
         Description = "Maximum nesting depth of macro calls; deeper nesting is reported as recursion",
         HelpName = "depth",
-        DefaultValueFactory = _ => CompilationContext.DefaultRecursionLimit,
+        DefaultValueFactory = _ => DriverOptions.DefaultRecursionLimit,
         CustomParser = result =>
         {
             var text = result.Tokens.Count == 1 ? result.Tokens[0].Value : "";

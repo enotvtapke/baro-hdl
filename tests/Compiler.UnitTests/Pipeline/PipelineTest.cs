@@ -18,7 +18,7 @@ public class PipelineTest
         var diagnostics = new DiagnosticsContainer();
         var sources = new SourceManager(new InMemoryFileSystem(files));
         var entry = new SourceFile(new AbsolutePath(MainPath), mainSource);
-        var context = new CompilationContext(diagnostics, sources, new SymbolFactory());
+        var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), DriverOptions.DefaultRecursionLimit);
         return (new Compiler.Pipeline.Pipeline(context), new CompilationUnit(entry), diagnostics);
     }
 

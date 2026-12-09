@@ -27,7 +27,7 @@ public class UiTests
 
         var stdout = new StringWriter();
         var stderr = new StringWriter();
-        var exitCode = BaroCompiler.Run([path, ..directives.CompileFlags], stdout, stderr);
+        var exitCode = BaroCli.Run([path, ..directives.CompileFlags], stdout, stderr);
 
         Golden.Verify(Normalize(stderr.ToString()), Path.ChangeExtension(path, ".stderr"));
         Golden.Verify(Normalize(stdout.ToString()), Path.ChangeExtension(path, ".stdout"));

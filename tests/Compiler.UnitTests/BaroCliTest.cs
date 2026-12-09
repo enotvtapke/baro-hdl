@@ -1,6 +1,6 @@
 namespace Compiler.UnitTests;
 
-public class BaroCompilerTest
+public class BaroCliTest
 {
     [Theory]
     [InlineData("0")]
@@ -11,7 +11,7 @@ public class BaroCompilerTest
         var output = new StringWriter();
         var error = new StringWriter();
 
-        var exitCode = BaroCompiler.Run(["Main.trm", $"--recursion-limit={limit}"], output, error);
+        var exitCode = BaroCli.Run(["Main.trm", $"--recursion-limit={limit}"], output, error);
 
         Assert.Equal(BaroDriver.UsageError, exitCode);
         Assert.Empty(output.ToString());

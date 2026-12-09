@@ -8,10 +8,12 @@ namespace Compiler;
 
 public sealed record DriverOptions
 {
+    public const int DefaultRecursionLimit = 128;
+
     public Stage? StopAfter { get; init; }
     public bool ShowSymbolIds { get; init; }
     public bool PrintAfterAll { get; init; }
-    public int RecursionLimit { get; init; } = CompilationContext.DefaultRecursionLimit;
+    public int RecursionLimit { get; init; } = DefaultRecursionLimit;
 }
 
 public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = null, IFileSystem? fileSystem = null)
@@ -37,10 +39,9 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
             return UsageError;
         }
 
-        var pipeline = new Pipeline.Pipeline(new CompilationContext(diagnostics, sources, new SymbolFactory())
-        {
-            RecursionLimit = options.RecursionLimit
-        });
+        var pipeline = new Pipeline.Pipeline(
+            new CompilationContext(diagnostics, sources, new SymbolFactory(), options.RecursionLimit)
+        );
         var program = pipeline.Run(
             new CompilationUnit(entryFile),
             options.StopAfter,
