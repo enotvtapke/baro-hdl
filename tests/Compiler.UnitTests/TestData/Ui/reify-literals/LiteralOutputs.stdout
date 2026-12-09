@@ -1,0 +1,3 @@
+input a
+
+{ number: Memory[3](), text: Memory["on"](), flag: Memory["1"](), nested: { deep: Memory[1](), signal: a } }

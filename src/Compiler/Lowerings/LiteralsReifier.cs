@@ -19,6 +19,12 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
         return node with { Callee = callee, Settings = settings, Arguments = arguments };
     }
 
+    public override BaroBlock VisitBaroBlock(BaroBlock node)
+    {
+        var block = base.VisitBaroBlock(node);
+        return block with { Expression = Reify(block.Expression) };
+    }
+
     public override BaroCallArgument VisitBaroCallArgument(BaroCallArgument node)
     {
         if (_isStatic) return node;
@@ -37,6 +43,10 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
             BaroReference baroReference => baroReference,
             BaroMemberAccess baroMemberAccess => baroMemberAccess,
             BaroCall baroCall => VisitAndCast(baroCall),
+            BaroStructLiteral baroStructLiteral => baroStructLiteral with
+            {
+                Fields = baroStructLiteral.Fields.Select(field => field with { Value = Reify(field.Value) }).ToList()
+            },
             _ => throw new BaroCompilationException($"Unexpected expression at literals reify: {expr}")
         };
 
