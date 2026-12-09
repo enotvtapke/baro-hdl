@@ -26,7 +26,19 @@ public static class BaroCli
         HelpName = "stage"
     }.AcceptOnlyFromAmong(Enum.GetNames<Stage>());
 
-    private static readonly Option<int> RecursionLimit = CreateRecursionLimit();
+    private static readonly Option<int> RecursionLimit = new("--recursion-limit")
+    {
+        Description = "Maximum nesting depth of macro calls; deeper nesting is reported as recursion",
+        HelpName = "depth",
+        DefaultValueFactory = _ => DriverOptions.DefaultRecursionLimit,
+        CustomParser = result =>
+        {
+            var text = result.Tokens.Count == 1 ? result.Tokens[0].Value : "";
+            if (int.TryParse(text, out var limit) && limit >= 1) return limit;
+            result.AddError($"--recursion-limit must be a positive integer, got '{text}'");
+            return 0;
+        }
+    };
 
     private static readonly RootCommand Root = CreateRoot();
 
@@ -48,20 +60,6 @@ public static class BaroCli
             EnableDefaultExceptionHandler = false
         });
     }
-
-    private static Option<int> CreateRecursionLimit() => new("--recursion-limit")
-    {
-        Description = "Maximum nesting depth of macro calls; deeper nesting is reported as recursion",
-        HelpName = "depth",
-        DefaultValueFactory = _ => DriverOptions.DefaultRecursionLimit,
-        CustomParser = result =>
-        {
-            var text = result.Tokens.Count == 1 ? result.Tokens[0].Value : "";
-            if (int.TryParse(text, out var limit) && limit >= 1) return limit;
-            result.AddError($"--recursion-limit must be a positive integer, got '{text}'");
-            return 0;
-        }
-    };
 
     private static RootCommand CreateRoot()
     {
