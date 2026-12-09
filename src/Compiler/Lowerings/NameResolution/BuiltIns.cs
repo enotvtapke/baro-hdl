@@ -70,7 +70,7 @@ public static class BuiltIns
                     Setting("FalseOutput", "0"),
                     Setting("MaxOutputLength", 200),
                 ],
-                [Pin("signal_in"), Optional("set_output"), Optional("set_targetsignal")],
+                [Pin("signal_in"), Optional("set_output"), Optional("set_targetsignal"), Optional("set_falseoutput")],
                 ["signal_out"]
             ),
             Component(
@@ -84,7 +84,7 @@ public static class BuiltIns
                     Setting("ContinuousOutput", 1),
                     Setting("MaxOutputLength", 200),
                 ],
-                [Pin("signal_in"), Optional("set_output")],
+                [Pin("signal_in"), Optional("set_output"), Optional("set_falseoutput")],
                 ["signal_out"]
             ),
 
@@ -167,7 +167,7 @@ public static class BuiltIns
                     Setting("Range", 20000.0),
                     Setting("AllowCrossTeamCommunication", 0),
                     Setting("MinChatMessageInterval", 1.0),
-                    Setting("DiscardDuplicateChatMessages", 0),
+                    Setting("DiscardDuplicateChatMessages", 1),
                 ],
                 [Pin("signal_in"), Optional("set_channel")],
                 ["signal_out"]
@@ -213,7 +213,8 @@ public static class BuiltIns
 
     private static List<BaroParameter> BinaryPins() => [Pin("signal_in1"), Pin("signal_in2")];
 
-    private static List<BaroParameter> BinaryComparisonPins() => [..BinaryPins(), Optional("set_output")];
+    private static List<BaroParameter> BinaryComparisonPins() =>
+        [..BinaryPins(), Optional("set_output"), Optional("set_falseoutput")];
 
     private static BaroBuiltInDefinition Component(
         BuiltIn name,
