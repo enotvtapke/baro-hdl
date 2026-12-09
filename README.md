@@ -1,66 +1,236 @@
-## Baro HDL
-Baro is a hardware description language (HDL) for Barotrauma computer game.
+# Baro HDL
 
-### Types
+Baro is a small hardware description language and its compiler. A program describes a signal-processing circuit with
+expressions and macros; the compiler evaluates everything it can at compile time and turns what remains into a netlist
+of components and wires, placed and ready to load into the circuit editor of the game
+[Barotrauma](https://barotraumagame.com/).
 
-This section is outdated and will be reworked.
+```
+macro between(value, low, high) = value >= low && value <= high
 
-There are 3 types in Baro language:
-* _Wire_
-* _Wire bundle_ `{ tempOut, turbinOut }`
-* _Const_
+input temperature
+input limit
 
-Every macro has type `Wire, Wire, ... -> { ... }`, so every macro returns value of type _Wire bundle_.
-
-Values of type _Wire bundle_ (`{ pin }`) are implicitely casted to type _Wire_. So after `temp = Measure(...)` temp has type _Wire_, not _Wire bundle_.
-
-We also have builtin vararg macro `Merge(...) : Wire, Wire, ... -> { out }`. This macro is used to merge several wires into a single wire.
-
-### First class structs
-
-I am planning to add structs to baro language. At first, only struct literals, but when types will be added also struct
-declarations. Structs can only contain wires. Basically, struct is a map of wires. Every entry in struct should have a name.
-
-Structs will have the following syntax:
-{ field1Name: field1Value, field2Name: field2Value, ... }
-
-Structs can have no fields. In this case we will call struct a unit. Units can be used for macros that do not return any value.
-
-When fieldValue is variable reference, corresponding fieldName can be omitted. In this case field name is a variable name.
-
-### First class blocks
-
-I am planning to add blocks to baro language. Block is a list of baro nodes, where last node is an expressions and all 
-other nodes are statements. Blocks are used as bodies of macros inside compiler. When macros are inlided, each call to macro 
-is replaced by block. Blocks can also be used by the user for scoping. Blocks can be nested. Block is an expression and not
-statement. There is no order on statements inside block, because wires and components work in parallel.
-
-Blocks have the following syntax:
 {
-    stmt
-    ...
-    stmt
-    expr
+    overheated: temperature > limit,
+    normal: between(temperature, 1000, limit)
+}
+```
+
+![The circuit generated from the program above, opened in the game](docs/alarm-circuit.png)
+
+*The circuit box the compiler produced from this program, opened in the game. Nothing in it was placed or wired by hand.*
+
+## Why a compiler
+
+Submarines in Barotrauma are automated with circuits: a few dozen kinds of components (adders, comparators, memory
+cells, delays, relays, regular expression matchers) joined by wires that carry string signals. Circuits are built by
+dragging components and wires around an editor. Nothing can be named, parameterised or reused.
+
+Baro replaces the editor with a language. Abstractions exist only in the source: the game receives a finished circuit and
+never learns that it was written with macros.
+
+## What is interesting about it
+
+* **Partial evaluation is the heart of the compiler.** A value is either *static* (a number, string, boolean, struct or
+  macro, known at compile time) or a *signal* (a wire in the running circuit). The evaluator runs the program, folds
+  every static computation, expands every macro call and leaves a residual program in A-normal form that contains only
+  operations on signals. There is no separate inliner or constant folder.
+* **Macros are first-class closures.** They can be passed to other macros, returned from them and stored in structs,
+  and they capture wires and static values from the scope they were defined in. All of that is resolved at compile time
+  and costs no components.
+* **Compile-time and run-time parameters are distinct.** `macro debounced[seconds](signal)` takes settings in `[]`,
+  which must be static, and wires in `()`. Passing a signal where a setting is expected is a compile error.
+* **A netlist intermediate representation and a real backend.** Operators and literals are lowered to components, the
+  result is translated to a netlist, checked against the limits of the target, placed in columns by signal depth and
+  written out in the game's own save format.
+* **Diagnostics point at the source.** Errors carry spans, are rendered with the offending line, and are values inside
+  the evaluator, so one mistake does not hide the next or trigger a cascade.
+* **Every stage can be inspected and is tested through its output.** The compiler can stop after any stage and print
+  the program as it stands; the test suite is made of source files with expected output, in the style of rustc's UI
+  tests.
+
+## A tour of the language
+
+```
+import "lib.trm"                                 // brings in `pub macro Average(a, b) = (a + b) / 2`
+
+const MARGIN = 2 * 250                           // folded at compile time
+
+macro above(limit) {
+    macro check(value) = value > limit           // closes over a wire
+    check                                        // a macro is a value
 }
 
-Statements are newline separated, all other withespaces are ignored. User can omit the last expr in block. In this case
-unit expression ('{}') is added at the end of the block impicitely.
+macro any(check, a, b) = check(a) || check(b)    // a macro taking a macro
 
-### Macro substitution
+macro debounced[seconds = 1](signal) = Delay[Delay = seconds, ResetWhenDifferentSignalReceived = true](signal)
 
-Each call to macro is replaced with block. Substituted block starts with variable declarations, where each variable declares
-a parameter of the call, then follow statements and expression from the body of the macro. Expression is a return value of 
-the function. Baro does not have return keyword because it not needed.
+input reactor
+input turbine
+input limit
 
-### Side effects
+critical = any(above(limit), reactor, turbine)
+gate = Relay[IsOn = false](signal_in1 = Average(reactor, turbine), set_state = critical)
 
-In Barotrauma there is only a single component with side effect: Wifi. Every usage of Wifi component in imported library should 
-be reported in logs to make side effect visible for the user. Or another way to make it visible should be proposed.
+{
+    alarm: debounced[seconds = 3](critical),
+    warning: any(above(limit - MARGIN), reactor, turbine),
+    reading: gate.signal_out1
+}
+```
 
-### + overloading without types
+* `input` declares an input of the circuit; the struct at the end of the program lists its outputs.
+* Components of the game (`Delay`, `Relay`, `Adder`, `Memory` and 31 others) are built-in macros. Their editable
+  properties are settings, their input pins are parameters, and a component with several outputs is used through
+  `.pin`.
+* Arguments can be positional or named, and parameters can have defaults.
+* Arithmetic, comparison and logic operators work on static values and on signals alike; on signals they become
+  components.
+* Blocks are expressions with their own scope; constants and macros defined in a block can refer to each other in any
+  order.
+* `import` makes the `pub` definitions of another file visible.
 
-Plus operation between dynamic and static value is determined by second operand type. It will be Adder if both operands 
-are dynamics. User can use Concatenation or Adder explicitely to tell compiler what operation to use. It will be fixed using
-types.
+This program compiles to 13 components. The macros `above`, `any`, `debounced` and `Average`, the constant `MARGIN`
+and the closure returned by `above` leave no trace in the circuit.
 
-Maybe I should temporary disable + overloading. Or at least add different operand for string concatenation.
+## How the compiler works
+
+The front end and the lowerings are passes over one immutable IR. After the last pass the program is a flat list of
+component instantiations, which is translated to a netlist and handed to the backend.
+
+| Stage | What it does |
+|---|---|
+| Parse | ANTLR 4 grammar; the parse tree is translated to IR records |
+| ResolveImports | loads imported modules, reports missing and circular imports |
+| ResolveVariables | binds every name to a symbol; lexical scopes, shadowing, visibility across modules |
+| PartialEvaluation | evaluates static values, expands macros, emits the residual program in A-normal form |
+| ReifyBinOps | operators on signals become component instantiations |
+| ReifyLiterals | literals used as signals become memory components |
+| CheckOutputSelection | a component with several outputs must have one selected |
+| Netlist translation | component instantiations become components, pins and wires |
+| Circuit box limits | at most 64 components, 10 inputs, 10 outputs and 5 wires per pin |
+| Layout | columns by longest path from the inputs, constants next to their consumers |
+| Emission | an item assembly in the game's XML save format |
+
+The first program of this page after partial evaluation (`--stop-after=PartialEvaluation`). The macro `between` is gone
+and every operation on a signal has a name:
+
+```
+input temperature
+input limit
+
+tmp1 = temperature > limit
+tmp2 = temperature >= 1000
+tmp3 = temperature <= limit
+tmp4 = tmp2 && tmp3
+{ overheated: tmp1, normal: tmp4 }
+```
+
+After the lowerings (`--emit=ir`). There is no component for `>=`, so it is built from `Greater` and `Not`; the constant
+is held by a `Memory`:
+
+```
+input temperature
+input limit
+
+tmp1 = Greater(temperature, limit)
+tmp2 = Not(Greater(Memory[1000](), temperature))
+tmp3 = Not(Greater(temperature, limit))
+tmp4 = And(tmp2, tmp3)
+{ overheated: tmp1, normal: tmp4 }
+```
+
+As a netlist (`--emit=netlist`), which is what the screenshot shows:
+
+```
+input temperature
+input limit
+
+output overheated
+output normal
+
+Greater#0
+Memory#1[Value="1000"]
+Greater#2
+Not#3
+Greater#4
+Not#5
+And#6
+
+temperature -> Greater#0.signal_in1
+limit -> Greater#0.signal_in2
+Memory#1.signal_out -> Greater#2.signal_in1
+temperature -> Greater#2.signal_in2
+Greater#2.signal_out -> Not#3.signal_in
+temperature -> Greater#4.signal_in1
+limit -> Greater#4.signal_in2
+Greater#4.signal_out -> Not#5.signal_in
+Not#3.signal_out -> And#6.signal_in1
+Not#5.signal_out -> And#6.signal_in2
+Greater#0.signal_out -> overheated
+And#6.signal_out -> normal
+```
+
+A diagnostic, for a program that uses a signal as a setting and compares a signal with a string:
+
+```
+Error: Setting 'Delay' must be static, but its value is a signal
+At bad.trm:2:24
+2 | { alarm: Delay[Delay = temperature](temperature > "hot") }
+                           ^^^^^^^^^^^
+
+Error: Unsupported operand types
+At bad.trm:2:37
+2 | { alarm: Delay[Delay = temperature](temperature > "hot") }
+                                        ^^^^^^^^^^^^^^^^^^^
+```
+
+## Usage
+
+The compiler is written in C# and needs the .NET 10 SDK.
+
+```
+dotnet run --project src/Compiler -- alarm.trm -o alarm.xml
+```
+
+| Option | Effect |
+|---|---|
+| `-o, --output <file>` | write the result to a file instead of standard output |
+| `--emit <ir\|netlist\|assembly>` | what to produce after all stages; `assembly` is the default |
+| `--stop-after <stage>` | stop after a stage and print the IR as of that stage |
+| `--print-after-all` | print the IR after every stage |
+| `--ids` | show symbol ids next to names in printed IR |
+| `--recursion-limit <depth>` | maximum nesting depth of macro calls, 128 by default |
+
+To load the result into the game, open the submarine editor and drag the `.xml` file onto the game window, or copy its
+contents and choose "Paste Assembly" in the menu opened with Shift + right click. Inputs and outputs take the pins of
+the circuit box in the order they are written, starting from `signal_in0` and `signal_out0`, and are labelled with
+their names from the source.
+
+## Tests
+
+```
+dotnet test
+```
+
+Most tests are golden tests: a `.trm` source file under `tests/Compiler.UnitTests/TestData/Ui` next to the expected
+standard output or standard error. A leading comment selects compiler flags (`// compile-flags: --stop-after=Parse`) or
+marks a program that must be rejected (`// check-fail`). Running the tests with `BARO_BLESS=1` rewrites the expected
+files from the actual output.
+
+## Repository layout
+
+```
+src/Compiler
+    Parser         grammar and translation of the parse tree to IR
+    Ir             IR nodes and symbols
+    Lowerings      name resolution, partial evaluation, lowerings, checks, IR printer
+    Pipeline       passes and their order
+    Netlist        netlist model, translation from IR, printer
+    Target         circuit box limits, layout, item assembly writer
+    Diagnostics    diagnostics and their rendering
+    BaroDriver.cs  runs the pipeline and the backend
+    BaroCli.cs     command line
+tests/Compiler.UnitTests
+```
