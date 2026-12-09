@@ -1,0 +1,10 @@
+Error: Unsupported operand types
+At EqualityOperatorOnDifferentTypes.trm:4:11
+4 | { static: 1 == "1", signal: a != {} }
+              ^^^^^^^^
+
+Error: Unsupported operand types
+At EqualityOperatorOnDifferentTypes.trm:4:29
+4 | { static: 1 == "1", signal: a != {} }
+                                ^^^^^^^
+

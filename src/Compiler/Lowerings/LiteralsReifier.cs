@@ -36,6 +36,7 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
             BaroWireMerge baroWireMerge => baroWireMerge with { Wires = baroWireMerge.Wires.Select(Reify).ToList() },
             BaroReference baroReference => baroReference,
             BaroMemberAccess baroMemberAccess => baroMemberAccess,
+            BaroCall baroCall => VisitAndCast(baroCall),
             _ => throw new BaroCompilationException($"Unexpected expression at literals reify: {expr}")
         };
 

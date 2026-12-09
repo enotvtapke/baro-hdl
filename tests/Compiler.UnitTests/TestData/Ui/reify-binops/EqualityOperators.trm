@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=ReifyBinOps
+input a
+input b
+{ same: a == b, different: a != 1 }

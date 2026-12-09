@@ -20,10 +20,14 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
             BinaryOp.And => Call(BuiltIn.And, at, left, right),
             BinaryOp.Or => Call(BuiltIn.Or, at, left, right),
             BinaryOp.Xor => Call(BuiltIn.Xor, at, left, right),
+            BinaryOp.Equal => Call(BuiltIn.Equals, at, left, right),
+            BinaryOp.NotEqual => Not(Call(BuiltIn.Equals, at, left, right)),
             // TODO Support the rest of operations
             _ => throw new ArgumentOutOfRangeException()
         };
     }
+
+    private BaroCall Not(BaroCall condition) => Call(BuiltIn.Not, condition.SourceSection, condition);
 
     private BaroCall Call(BuiltIn builtIn, SourceSection at, params IBaroExpression[] arguments) =>
         BuiltInCall(Definition(builtIn), at, [], arguments);

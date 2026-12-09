@@ -1,0 +1,6 @@
+input a
+input b
+
+tmp1 = Equals(a, b)
+tmp2 = Not(Equals(a, 1))
+{ same: tmp1, different: tmp2 }

@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+{ static: 1 == "1", signal: a != {} }

@@ -1,0 +1,4 @@
+input a
+
+tmp1 = Not(Equals(a, Memory[1]()))
+{ different: tmp1 }

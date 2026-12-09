@@ -1,0 +1,3 @@
+// compile-flags: --stop-after=ReifyLiterals
+input a
+{ different: a != 1 }
