@@ -1,5 +1,5 @@
 Error: Circuit has 11 outputs, but a circuit box has only 10 output pins
 At TooManyOutputs.trm:3:1
 3 | {
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ^
 
