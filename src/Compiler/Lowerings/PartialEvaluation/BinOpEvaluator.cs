@@ -23,6 +23,9 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
                 (l, r) => DivisionByZero(node, r) ?? new BaroInt(l % r),
                 (l, r) => DivisionByZero(node, r) ?? new BaroFloat(l % r)
             ),
+            BinaryOp.And => Logic(left, right, node, (l, r) => l && r),
+            BinaryOp.Or => Logic(left, right, node, (l, r) => l || r),
+            BinaryOp.Xor => Logic(left, right, node, (l, r) => l != r),
             _ => diagnostics.ErrorValue(node, $"Unsupported binary operation '{node.Op}'")
         };
     }
@@ -48,6 +51,14 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
             _ when AsNumber(left) is { } l && AsNumber(right) is { } r => onNumbers(l, r),
             (BaroDynamic, BaroDynamic or BaroInt or BaroFloat) or (BaroInt or BaroFloat, BaroDynamic) =>
                 Residual(node, left, right),
+            _ => UnsupportedOperands(node)
+        };
+
+    private IValue Logic(IValue left, IValue right, BaroBinaryOp node, Func<bool, bool, bool> onBooleans) =>
+        (left, right) switch
+        {
+            (BaroBool l, BaroBool r) => new BaroBool(onBooleans(l.Value, r.Value)),
+            (BaroDynamic, BaroDynamic or BaroBool) or (BaroBool, BaroDynamic) => Residual(node, left, right),
             _ => UnsupportedOperands(node)
         };
 

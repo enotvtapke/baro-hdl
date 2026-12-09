@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+input a
+input b
+{ folded: true && false || true ^^ false, signals: a && b || true ^^ a }

@@ -1,5 +1,6 @@
 using Compiler.Ir;
 using Compiler.Lowerings.NameResolution;
+using Compiler.Source;
 using static Compiler.Support.IrBuilders;
 
 namespace Compiler.Lowerings;
@@ -8,33 +9,25 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
 {
     public override BaroNode VisitBaroBinaryOp(BaroBinaryOp node)
     {
+        var (left, right, at) = (node.Left, node.Right, node.SourceSection);
         return node.Op switch
         {
-            BinaryOp.Add => BaroCall(BuiltIn.Adder, node),
-            BinaryOp.Sub => BaroCall(BuiltIn.Subtract, node),
-            BinaryOp.Mul => BaroCall(BuiltIn.Multiply, node),
-            BinaryOp.Div => BaroCall(BuiltIn.Divide, node),
-            BinaryOp.Mod => BaroCall(BuiltIn.Modulo, node),
+            BinaryOp.Add => Call(BuiltIn.Adder, at, left, right),
+            BinaryOp.Sub => Call(BuiltIn.Subtract, at, left, right),
+            BinaryOp.Mul => Call(BuiltIn.Multiply, at, left, right),
+            BinaryOp.Div => Call(BuiltIn.Divide, at, left, right),
+            BinaryOp.Mod => Call(BuiltIn.Modulo, at, left, right),
+            BinaryOp.And => Call(BuiltIn.And, at, left, right),
+            BinaryOp.Or => Call(BuiltIn.Or, at, left, right),
+            BinaryOp.Xor => Call(BuiltIn.Xor, at, left, right),
             // TODO Support the rest of operations
-            // BinaryOp.And => expr,
-            // BinaryOp.Or => expr,
-            // BinaryOp.Xor => expr,
-            // BinaryOp.Greater => expr,
-            // BinaryOp.GreaterEqual => expr,
-            // BinaryOp.Less => expr,
-            // BinaryOp.LessEqual => expr,
-            // BinaryOp.Equal => expr,
-            // BinaryOp.NotEqual => expr,
             _ => throw new ArgumentOutOfRangeException()
         };
     }
 
-    private BaroCall BaroCall(BuiltIn builtIn, BaroBinaryOp node) =>
-        BuiltInCall(FindBuiltIn(builtIn), node.SourceSection, [], [
-            node.Left,
-            node.Right
-        ]);
+    private BaroCall Call(BuiltIn builtIn, SourceSection at, params IBaroExpression[] arguments) =>
+        BuiltInCall(Definition(builtIn), at, [], arguments);
 
-    private BaroBuiltInDefinition FindBuiltIn(BuiltIn b) =>
-        prelude.GlobalDefinitions.OfType<BaroBuiltInDefinition>().First(d => d.Kind == b);
+    private BaroBuiltInDefinition Definition(BuiltIn builtIn) =>
+        prelude.GlobalDefinitions.OfType<BaroBuiltInDefinition>().First(d => d.Kind == builtIn);
 }

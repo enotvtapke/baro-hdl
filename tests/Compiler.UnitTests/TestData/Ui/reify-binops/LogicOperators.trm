@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=ReifyBinOps
+input a
+input b
+{ out: a && b || true ^^ a }

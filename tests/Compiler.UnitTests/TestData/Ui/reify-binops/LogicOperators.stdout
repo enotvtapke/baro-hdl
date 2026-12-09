@@ -1,0 +1,7 @@
+input a
+input b
+
+tmp1 = And(a, b)
+tmp2 = Xor(true, a)
+tmp3 = Or(tmp1, tmp2)
+{ out: tmp3 }

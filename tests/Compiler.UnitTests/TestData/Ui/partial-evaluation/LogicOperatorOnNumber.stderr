@@ -1,0 +1,10 @@
+Error: Unsupported operand types
+At LogicOperatorOnNumber.trm:4:11
+4 | { static: true && 1, signal: a || 1 }
+              ^^^^^^^^^
+
+Error: Unsupported operand types
+At LogicOperatorOnNumber.trm:4:30
+4 | { static: true && 1, signal: a || 1 }
+                                 ^^^^^^
+

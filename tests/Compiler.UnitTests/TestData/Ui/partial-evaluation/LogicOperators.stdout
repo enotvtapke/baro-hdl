@@ -1,0 +1,7 @@
+input a
+input b
+
+tmp1 = a && b
+tmp2 = true ^^ a
+tmp3 = tmp1 || tmp2
+{ folded: true, signals: tmp3 }
