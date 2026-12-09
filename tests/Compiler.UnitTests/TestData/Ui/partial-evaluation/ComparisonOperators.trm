@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+input a
+input b
+{
+    folded: { greater: 2 > 1, greaterOrEqual: 1 >= 2, less: 1 < 1, lessOrEqual: 1 <= 1 },
+    signals: { greater: a > b, greaterOrEqual: a >= 1, less: 1 < a, lessOrEqual: a <= b }
+}

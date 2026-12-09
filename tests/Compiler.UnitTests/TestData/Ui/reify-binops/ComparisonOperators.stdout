@@ -1,0 +1,8 @@
+input a
+input b
+
+tmp1 = Greater(a, b)
+tmp2 = Not(Greater(b, a))
+tmp3 = Greater(b, a)
+tmp4 = Not(Greater(a, b))
+{ greater: tmp1, greaterOrEqual: tmp2, less: tmp3, lessOrEqual: tmp4 }

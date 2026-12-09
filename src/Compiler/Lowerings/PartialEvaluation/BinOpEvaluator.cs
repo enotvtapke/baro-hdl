@@ -9,7 +9,6 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
     {
         if (left is BaroError) return left;
         if (right is BaroError) return right;
-        // TODO complete
         return node.Op switch
         {
             BinaryOp.Add => Add(left, right, node),
@@ -28,7 +27,11 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
             BinaryOp.Xor => Logic(left, right, node, (l, r) => l != r),
             BinaryOp.Equal => Equality(left, right, node, expected: true),
             BinaryOp.NotEqual => Equality(left, right, node, expected: false),
-            _ => diagnostics.ErrorValue(node, $"Unsupported binary operation '{node.Op}'")
+            BinaryOp.Greater => Comparison(left, right, node, (l, r) => l > r),
+            BinaryOp.GreaterEqual => Comparison(left, right, node, (l, r) => l >= r),
+            BinaryOp.Less => Comparison(left, right, node, (l, r) => l < r),
+            BinaryOp.LessEqual => Comparison(left, right, node, (l, r) => l <= r),
+            _ => throw new ArgumentOutOfRangeException(nameof(node), node.Op, "Unknown binary operation")
         };
     }
 
@@ -51,10 +54,14 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
         {
             (BaroInt l, BaroInt r) => onIntegers(l.Value, r.Value),
             _ when AsNumber(left) is { } l && AsNumber(right) is { } r => onNumbers(l, r),
-            (BaroDynamic, BaroDynamic or BaroInt or BaroFloat) or (BaroInt or BaroFloat, BaroDynamic) =>
-                Residual(node, left, right),
+            _ when IsSignalWithNumbers(left, right) => Residual(node, left, right),
             _ => UnsupportedOperands(node)
         };
+
+    private IValue Comparison(IValue left, IValue right, BaroBinaryOp node, Func<double, double, bool> onNumbers) =>
+        AsNumber(left) is { } l && AsNumber(right) is { } r ? new BaroBool(onNumbers(l, r))
+        : IsSignalWithNumbers(left, right) ? Residual(node, left, right)
+        : UnsupportedOperands(node);
 
     private IValue Logic(IValue left, IValue right, BaroBinaryOp node, Func<bool, bool, bool> onBooleans) =>
         (left, right) switch
@@ -77,6 +84,9 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
             _ when AsNumber(left) is { } l && AsNumber(right) is { } r => l == r,
             _ => null
         };
+
+    private static bool IsSignalWithNumbers(IValue left, IValue right) =>
+        (left, right) is (BaroDynamic, BaroDynamic or BaroInt or BaroFloat) or (BaroInt or BaroFloat, BaroDynamic);
 
     private static bool IsSignalComparison(IValue left, IValue right) =>
         (left, right) is (BaroDynamic, BaroDynamic or BaroInt or BaroFloat or BaroString or BaroBool)

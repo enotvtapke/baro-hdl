@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=ReifyBinOps
+input a
+input b
+{ greater: a > b, greaterOrEqual: a >= b, less: a < b, lessOrEqual: a <= b }

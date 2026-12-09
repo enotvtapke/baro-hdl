@@ -1,0 +1,8 @@
+input a
+input b
+
+tmp1 = a > b
+tmp2 = a >= 1
+tmp3 = 1 < a
+tmp4 = a <= b
+{ folded: { greater: true, greaterOrEqual: false, less: false, lessOrEqual: true }, signals: { greater: tmp1, greaterOrEqual: tmp2, less: tmp3, lessOrEqual: tmp4 } }

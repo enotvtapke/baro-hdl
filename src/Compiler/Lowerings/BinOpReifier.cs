@@ -22,8 +22,11 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
             BinaryOp.Xor => Call(BuiltIn.Xor, at, left, right),
             BinaryOp.Equal => Call(BuiltIn.Equals, at, left, right),
             BinaryOp.NotEqual => Not(Call(BuiltIn.Equals, at, left, right)),
-            // TODO Support the rest of operations
-            _ => throw new ArgumentOutOfRangeException()
+            BinaryOp.Greater => Call(BuiltIn.Greater, at, left, right),
+            BinaryOp.Less => Call(BuiltIn.Greater, at, right, left),
+            BinaryOp.GreaterEqual => Not(Call(BuiltIn.Greater, at, right, left)),
+            BinaryOp.LessEqual => Not(Call(BuiltIn.Greater, at, left, right)),
+            _ => throw new ArgumentOutOfRangeException(nameof(node), node.Op, "Unknown binary operation")
         };
     }
 

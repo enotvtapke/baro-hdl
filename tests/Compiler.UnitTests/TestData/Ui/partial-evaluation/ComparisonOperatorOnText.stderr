@@ -1,0 +1,10 @@
+Error: Unsupported operand types
+At ComparisonOperatorOnText.trm:4:11
+4 | { static: "a" < "b", signal: a > "b" }
+              ^^^^^^^^^
+
+Error: Unsupported operand types
+At ComparisonOperatorOnText.trm:4:30
+4 | { static: "a" < "b", signal: a > "b" }
+                                 ^^^^^^^
+
