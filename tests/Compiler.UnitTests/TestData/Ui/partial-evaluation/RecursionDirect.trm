@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+macro directRecursion() {
+    directRecursion()
+}
+
+directRecursion()

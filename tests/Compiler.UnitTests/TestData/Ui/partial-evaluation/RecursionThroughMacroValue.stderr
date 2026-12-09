@@ -1,0 +1,6 @@
+Error: Recursion limit of 4 reached while expanding macro 'selfApply'. Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit
+Innermost calls: 'selfApply' at RecursionThroughMacroValue.trm:7:1 -> 'selfApply' at RecursionThroughMacroValue.trm:4:5 -> 'selfApply' at RecursionThroughMacroValue.trm:4:5 -> 'selfApply' at RecursionThroughMacroValue.trm:4:5 -> 'selfApply' at RecursionThroughMacroValue.trm:4:5
+At RecursionThroughMacroValue.trm:4:5
+4 |     f(f)
+        ^^^^
+

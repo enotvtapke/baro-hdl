@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation --recursion-limit=4
+// check-fail
+macro selfApply(f) {
+    f(f)
+}
+
+selfApply(selfApply)

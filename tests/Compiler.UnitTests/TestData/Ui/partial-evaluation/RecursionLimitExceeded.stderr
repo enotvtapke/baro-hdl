@@ -1,0 +1,6 @@
+Error: Recursion limit of 2 reached while expanding macro 'c'. Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit
+Innermost calls: 'a' at RecursionLimitExceeded.trm:7:1 -> 'b' at RecursionLimitExceeded.trm:3:14 -> 'c' at RecursionLimitExceeded.trm:4:14
+At RecursionLimitExceeded.trm:4:14
+4 | macro b(x) { c(x) }
+                 ^^^^
+

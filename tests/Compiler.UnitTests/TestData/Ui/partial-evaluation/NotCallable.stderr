@@ -1,0 +1,5 @@
+Error: Value is not callable
+At NotCallable.trm:4:1
+4 | x(2)
+    ^^^^
+

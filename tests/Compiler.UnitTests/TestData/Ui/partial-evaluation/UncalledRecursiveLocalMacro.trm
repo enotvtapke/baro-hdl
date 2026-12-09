@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+macro f() {
+    macro unused() { f() }
+    1
+}
+
+f()

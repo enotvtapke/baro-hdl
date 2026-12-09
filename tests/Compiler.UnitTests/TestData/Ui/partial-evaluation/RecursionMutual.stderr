@@ -1,0 +1,6 @@
+Error: Recursion limit of 5 reached while expanding macro 'mutualRecursion2'. Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit
+Innermost calls: ... -> 'mutualRecursion2' at RecursionMutual.trm:4:5 -> 'mutualRecursion1' at RecursionMutual.trm:8:5 -> 'mutualRecursion2' at RecursionMutual.trm:4:5 -> 'mutualRecursion1' at RecursionMutual.trm:8:5 -> 'mutualRecursion2' at RecursionMutual.trm:4:5
+At RecursionMutual.trm:4:5
+4 |     mutualRecursion2()
+        ^^^^^^^^^^^^^^^^^^
+

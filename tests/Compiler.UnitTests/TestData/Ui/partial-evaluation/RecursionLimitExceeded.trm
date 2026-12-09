@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation --recursion-limit=2
+// check-fail
+macro a(x) { b(x) }
+macro b(x) { c(x) }
+macro c(x) { x + 1 }
+
+a(1)

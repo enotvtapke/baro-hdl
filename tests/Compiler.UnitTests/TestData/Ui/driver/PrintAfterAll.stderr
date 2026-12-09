@@ -16,12 +16,6 @@ input a#0
 sum#1 = Adder#builtin(a#0, a#0)
 { sum: sum#1 }
 
-// ==== IR after CheckNoRecursion ====
-input a#0
-
-sum#1 = Adder#builtin(a#0, a#0)
-{ sum: sum#1 }
-
 // ==== IR after PartialEvaluation ====
 input a#0
 

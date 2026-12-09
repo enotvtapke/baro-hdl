@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+x = 1
+x(2)

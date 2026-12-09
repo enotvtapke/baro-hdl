@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+macro apply(f, x) { f(x) }
+macro inc(x) { x + 1 }
+g = inc
+s = { m: inc }
+
+{ viaVar: g(1), viaParameter: apply(inc, 2), viaField: s.m(3) }

@@ -1,8 +1,5 @@
+// compile-flags: --stop-after=PartialEvaluation --recursion-limit=5
 // check-fail
-macro directRecursion() {
-    directRecursion()
-}
-
 macro mutualRecursion1() {
     mutualRecursion2()
 }
@@ -11,5 +8,4 @@ macro mutualRecursion2() {
     mutualRecursion1()
 }
 
-directRecursion()
 mutualRecursion1()

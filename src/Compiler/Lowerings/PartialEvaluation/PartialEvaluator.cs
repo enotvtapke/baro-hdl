@@ -7,12 +7,21 @@ using static Compiler.Support.IrBuilders;
 
 namespace Compiler.Lowerings.PartialEvaluation;
 
-public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder residualBuilder): BaroVisitor<IValue>
+public class PartialEvaluator(
+    DiagnosticsContainer diagnostics,
+    ResidualBuilder residualBuilder,
+    int recursionLimit
+) : BaroVisitor<IValue>
 {
+    private readonly record struct MacroCallFrame(BaroCall Call, BaroMacroDefinition Callee);
+    
+    private const int ReportedCallChainLength = 5;
+
     private readonly BinOpEvaluator _binOpEvaluator = new(diagnostics, residualBuilder);
     private readonly CallHelper _callHelper = new(diagnostics);
     private readonly EvaluationEnvironment _env = new();
     private readonly Stack<BaroLazy> _evaluatingLazy = [];
+    private readonly Stack<MacroCallFrame> _macroCalls = [];
     private readonly Dictionary<long, IValue> _globalConstsCache = [];
 
     public override IValue VisitBaroModule(BaroModule node)
@@ -24,13 +33,20 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
                     { Symbol = mainParameter.Symbol, SourceSection = mainParameter.SourceSection }));
         }
 
-        return Visit(new BaroCall(
-            new BaroReference(node.Main.Name) { Symbol = node.Main.Symbol, SourceSection = node.Main.SourceSection },
-            [],
-            node.Main.Parameters.Select(p =>
-                new BaroCallArgument(new BaroReference(p.Name) { Symbol = p.Symbol, SourceSection = p.SourceSection })
-                    { SourceSection = p.SourceSection }).ToList()
-        ) { SourceSection = node.Main.SourceSection });
+        try
+        {
+            return Visit(new BaroCall(
+                new BaroReference(node.Main.Name) { Symbol = node.Main.Symbol, SourceSection = node.Main.SourceSection },
+                [],
+                node.Main.Parameters.Select(p =>
+                    new BaroCallArgument(new BaroReference(p.Name) { Symbol = p.Symbol, SourceSection = p.SourceSection })
+                        { SourceSection = p.SourceSection }).ToList()
+            ) { SourceSection = node.Main.SourceSection });
+        }
+        catch (EvaluationAbortedException aborted)
+        {
+            return aborted.Error;
+        }
     }
 
     public override IValue VisitBaroImport(BaroImport node)
@@ -126,7 +142,9 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName)
             .Select(arg => Visit(arg.Value)).ToList();
-        return _env.InScope(callee.Scope, () =>
+        if (_macroCalls.Count > recursionLimit) throw RecursionLimitException(node, callee.Def);
+        _macroCalls.Push(new MacroCallFrame(node, callee.Def));
+        var result = _env.InScope(callee.Scope, () =>
         {
             _env.EnterScope();
             foreach (var (param, arg) in callee.Def.Parameters.Zip(args))
@@ -143,6 +161,27 @@ public class PartialEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder 
             _env.ExitScope();
             return r;
         });
+        _macroCalls.Pop();
+        return result;
+    }
+    
+    private sealed class EvaluationAbortedException(BaroError error) : Exception
+    {
+        public BaroError Error => error;
+    }
+    
+    private EvaluationAbortedException RecursionLimitException(BaroCall call, BaroMacroDefinition callee)
+    {
+        var userCalls = _macroCalls.Count - 1;
+        var chain = _macroCalls.Take(Math.Min(userCalls, ReportedCallChainLength - 1)).Reverse()
+            .Append(new MacroCallFrame(call, callee))
+            .Select(frame => $"{frame.Callee.Name} at {frame.Call.SourceSection}");
+        var innermostCalls = (userCalls >= ReportedCallChainLength ? "... -> " : "") + string.Join(" -> ", chain);
+        
+        return new EvaluationAbortedException(diagnostics.ErrorValue(call,
+            $"Recursion limit of {recursionLimit} reached while expanding macro {callee.Name}. " +
+            "Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit\n" +
+            $"Innermost calls: {innermostCalls}"));
     }
 
     private readonly record struct BoundArg(IBaroExpression Value, SourceSection At);

@@ -15,8 +15,7 @@ public sealed class Pipeline
             new ParsePass(context.Diagnostics),
             new ResolveImportsPass(context.Diagnostics, context.Sources, context.Symbols),
             new ResolveVariablesPass(context.Diagnostics, context.Symbols),
-            new CheckNoRecursionPass(context.Diagnostics),
-            new PartialEvaluationPass(context.Diagnostics, context.Symbols),
+            new PartialEvaluationPass(context.Diagnostics, context.Symbols, context.RecursionLimit),
             new ReifyBinOpsPass(),
             new ReifyLiteralsPass(),
             new CheckOutputSelectionPass(context.Diagnostics)

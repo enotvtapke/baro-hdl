@@ -26,6 +26,8 @@ public static class BaroCompiler
         HelpName = "stage"
     }.AcceptOnlyFromAmong(Enum.GetNames<Stage>());
 
+    private static readonly Option<int> RecursionLimit = CreateRecursionLimit();
+
     private static readonly RootCommand Root = CreateRoot();
 
     public static int Main(string[] args) => Run(args, Console.Out, Console.Error);
@@ -47,16 +49,31 @@ public static class BaroCompiler
         });
     }
 
+    private static Option<int> CreateRecursionLimit() => new("--recursion-limit")
+    {
+        Description = "Maximum nesting depth of macro calls; deeper nesting is reported as recursion",
+        HelpName = "depth",
+        DefaultValueFactory = _ => CompilationContext.DefaultRecursionLimit,
+        CustomParser = result =>
+        {
+            var text = result.Tokens.Count == 1 ? result.Tokens[0].Value : "";
+            if (int.TryParse(text, out var limit) && limit >= 1) return limit;
+            result.AddError($"--recursion-limit must be a positive integer, got '{text}'");
+            return 0;
+        }
+    };
+
     private static RootCommand CreateRoot()
     {
-        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter };
+        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter, RecursionLimit };
         root.SetAction(parseResult =>
         {
             var options = new DriverOptions
             {
                 StopAfter = parseResult.GetValue(StopAfter),
                 ShowSymbolIds = parseResult.GetValue(Ids),
-                PrintAfterAll = parseResult.GetValue(PrintAfterAll)
+                PrintAfterAll = parseResult.GetValue(PrintAfterAll),
+                RecursionLimit = parseResult.GetValue(RecursionLimit)
             };
             var configuration = parseResult.InvocationConfiguration;
             return new BaroDriver(configuration.Output, configuration.Error)

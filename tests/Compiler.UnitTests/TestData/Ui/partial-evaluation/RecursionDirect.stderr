@@ -1,0 +1,6 @@
+Error: Recursion limit of 128 reached while expanding macro 'directRecursion'. Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit
+Innermost calls: ... -> 'directRecursion' at RecursionDirect.trm:4:5 -> 'directRecursion' at RecursionDirect.trm:4:5 -> 'directRecursion' at RecursionDirect.trm:4:5 -> 'directRecursion' at RecursionDirect.trm:4:5 -> 'directRecursion' at RecursionDirect.trm:4:5
+At RecursionDirect.trm:4:5
+4 |     directRecursion()
+        ^^^^^^^^^^^^^^^^^
+

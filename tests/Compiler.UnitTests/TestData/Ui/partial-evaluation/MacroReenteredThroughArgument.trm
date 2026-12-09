@@ -1,0 +1,7 @@
+// compile-flags: --stop-after=PartialEvaluation
+macro compose(f, g, x) { f(g(x)) }
+macro inc(x) { x + 1 }
+macro double(x) { x * 2 }
+macro h(x) { compose(inc, double, x) }
+
+compose(h, inc, 1)
