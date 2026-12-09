@@ -1,0 +1,10 @@
+input a
+
+output out
+
+Memory#0[Value="1"]
+Adder#1
+
+a -> Adder#1.signal_in1
+Memory#0.signal_out -> Adder#1.signal_in2
+Adder#1.signal_out -> out

@@ -1,10 +1,17 @@
 using Compiler.Diagnostics;
 using Compiler.Lowerings;
 using Compiler.Lowerings.NameResolution;
+using Compiler.Netlist;
 using Compiler.Pipeline;
 using Compiler.Source;
 
 namespace Compiler;
+
+public enum EmitKind
+{
+    Ir,
+    Netlist
+}
 
 public sealed record DriverOptions
 {
@@ -13,6 +20,7 @@ public sealed record DriverOptions
     public Stage? StopAfter { get; init; }
     public bool ShowSymbolIds { get; init; }
     public bool PrintAfterAll { get; init; }
+    public EmitKind Emit { get; init; } = EmitKind.Ir;
     public int RecursionLimit { get; init; } = DefaultRecursionLimit;
 }
 
@@ -50,7 +58,7 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
 
         if (diagnostics.HasErrors) return CompilationFailed;
 
-        _output.Write(BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds));
+        _output.Write(Emit(program, options));
         return Success;
 
         void PrintAfterPass(IPass pass, CompilationUnit p)
@@ -62,6 +70,14 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
                 _error.WriteLine("// <no IR: pass failed>");
             _error.WriteLine();
         }
+    }
+
+    private static string Emit(CompilationUnit program, DriverOptions options)
+    {
+        if (options.StopAfter is not null || options.Emit == EmitKind.Ir)
+            return BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds);
+
+        return NetlistPrinter.Print(new IrToNetlistTranslator().Translate(program.EntryModule));
     }
 
     private void Report(Diagnostic diagnostic)

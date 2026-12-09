@@ -1,0 +1,5 @@
+input message
+
+Wifi#0[Channel="7", Range="20000", AllowCrossTeamCommunication="False", MinChatMessageInterval="1", DiscardDuplicateChatMessages="True"]
+
+message -> Wifi#0.signal_in

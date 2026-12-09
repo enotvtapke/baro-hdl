@@ -1,0 +1,16 @@
+input a
+input b
+
+output sum
+output scaled
+
+Adder#0
+Memory#1[Value="2"]
+Multiply#2
+
+a -> Adder#0.signal_in1
+b -> Adder#0.signal_in2
+Adder#0.signal_out -> Multiply#2.signal_in1
+Memory#1.signal_out -> Multiply#2.signal_in2
+Adder#0.signal_out -> sum
+Multiply#2.signal_out -> scaled

@@ -1,0 +1,4 @@
+// compile-flags: --emit=netlist
+input message
+Wifi[Channel = 7](message)
+{}

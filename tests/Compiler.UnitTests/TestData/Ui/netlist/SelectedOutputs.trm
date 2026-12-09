@@ -1,0 +1,5 @@
+// compile-flags: --emit=netlist
+input signal
+input state
+relay = Relay[IsOn = false](signal_in1 = signal, set_state = state)
+{ out: relay.signal_out1, state: relay.state_out }

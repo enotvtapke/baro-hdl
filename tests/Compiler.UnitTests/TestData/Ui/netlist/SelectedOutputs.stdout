@@ -1,0 +1,12 @@
+input signal
+input state
+
+output out
+output state
+
+Relay#0[IsOn="False", MaxPower="1000"]
+
+signal -> Relay#0.signal_in1
+state -> Relay#0.set_state
+Relay#0.signal_out1 -> out
+Relay#0.state_out -> state
