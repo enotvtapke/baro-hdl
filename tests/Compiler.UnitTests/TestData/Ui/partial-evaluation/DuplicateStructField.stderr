@@ -1,0 +1,5 @@
+Error: Field 'sum' is already defined in this struct
+At DuplicateStructField.trm:4:15
+4 | { sum: a + 1, sum: a }
+                  ^^^
+

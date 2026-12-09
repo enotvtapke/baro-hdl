@@ -237,7 +237,14 @@ public class PartialEvaluator(
 
     public override IValue VisitBaroStructLiteral(BaroStructLiteral node)
     {
-        return new BaroStruct(node.Fields.ToDictionary(k => k.Name.Name, v => Visit(v.Value)));
+        var fields = new Dictionary<string, IValue>();
+        foreach (var field in node.Fields)
+        {
+            if (!fields.TryAdd(field.Name.Name, Visit(field.Value)))
+                diagnostics.Error(field.Name, $"Field {field.Name} is already defined in this struct");
+        }
+
+        return new BaroStruct(fields);
     }
 
     public override IValue VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
