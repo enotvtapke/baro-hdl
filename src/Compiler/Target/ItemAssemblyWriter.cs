@@ -8,7 +8,6 @@ namespace Compiler.Target;
 public sealed class ItemAssemblyWriter
 {
     private const int CircuitBoxItemId = 1;
-    private const int WiresPerSlot = 32;
     private const string WireItem = "wire";
     private const string ComponentResource = "fpgacircuit";
 
@@ -55,7 +54,7 @@ public sealed class ItemAssemblyWriter
                 RequiredItem("wrench,deattachtool", "Equipped", new XAttribute("excludeditems", "multitool"))
             ),
             Container(_netlist.Components.Select((_, index) => $"{ComponentItemId(index)}")),
-            Container(Enumerable.Range(0, WireItemCount).Chunk(WiresPerSlot)
+            Container(Enumerable.Range(0, WireItemCount).Chunk(CircuitBoxLimits.WiresPerSlot)
                 .Select(stack => string.Join(';', stack.Select(WireItemId)))),
             new XElement("CircuitBox",
                 RequiredItem("idcard", "Picked",
@@ -95,7 +94,7 @@ public sealed class ItemAssemblyWriter
     private XElement WireNode(Wire wire, int id) =>
         new("Wire",
             new XAttribute("id", id),
-            new XAttribute("backingitemid", wire.IsInternal ? $"{id / WiresPerSlot},{id % WiresPerSlot}" : ""),
+            new XAttribute("backingitemid", wire.IsInternal ? WireSlot(id) : ""),
             new XAttribute("prefab", WireItem),
             Connector("From", wire.From),
             Connector("To", wire.To)
@@ -122,6 +121,9 @@ public sealed class ItemAssemblyWriter
 
     private static XElement Item(string identifier, int id, params object?[] content) =>
         new("Item", new XAttribute("name", ""), new XAttribute("identifier", identifier), new XAttribute("ID", id), content);
+
+    private static string WireSlot(int wire) =>
+        $"{wire / CircuitBoxLimits.WiresPerSlot},{wire % CircuitBoxLimits.WiresPerSlot}";
 
     private static int ComponentItemId(int index) => CircuitBoxItemId + 1 + index;
 

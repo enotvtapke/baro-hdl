@@ -1,0 +1,76 @@
+<ItemAssembly name="WithinLimits" description="" hideinmenus="false">
+  <Item name="" identifier="circuitbox" ID="1" rect="0,0,32,32">
+    <Holdable Attached="True">
+      <requireditem items="wrench,deattachtool" type="Equipped" excludeditems="multitool" />
+    </Holdable>
+    <ItemContainer contained="" />
+    <ItemContainer contained="" />
+    <CircuitBox>
+      <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
+      <InputNode pos="-512,0">
+        <ConnectionLabelOverride name="signal_in0" value="i0" />
+        <ConnectionLabelOverride name="signal_in1" value="i1" />
+        <ConnectionLabelOverride name="signal_in2" value="i2" />
+        <ConnectionLabelOverride name="signal_in3" value="i3" />
+        <ConnectionLabelOverride name="signal_in4" value="i4" />
+        <ConnectionLabelOverride name="signal_in5" value="i5" />
+        <ConnectionLabelOverride name="signal_in6" value="i6" />
+        <ConnectionLabelOverride name="signal_in7" value="i7" />
+        <ConnectionLabelOverride name="signal_in8" value="i8" />
+        <ConnectionLabelOverride name="signal_in9" value="i9" />
+      </InputNode>
+      <OutputNode pos="512,0">
+        <ConnectionLabelOverride name="signal_out0" value="o0" />
+        <ConnectionLabelOverride name="signal_out1" value="o1" />
+        <ConnectionLabelOverride name="signal_out2" value="o2" />
+        <ConnectionLabelOverride name="signal_out3" value="o3" />
+        <ConnectionLabelOverride name="signal_out4" value="o4" />
+        <ConnectionLabelOverride name="signal_out5" value="o5" />
+        <ConnectionLabelOverride name="signal_out6" value="o6" />
+        <ConnectionLabelOverride name="signal_out7" value="o7" />
+        <ConnectionLabelOverride name="signal_out8" value="o8" />
+        <ConnectionLabelOverride name="signal_out9" value="o9" />
+      </OutputNode>
+      <Wire id="0" backingitemid="" prefab="wire">
+        <From name="signal_in0" target="" />
+        <To name="signal_out0" target="" />
+      </Wire>
+      <Wire id="1" backingitemid="" prefab="wire">
+        <From name="signal_in1" target="" />
+        <To name="signal_out1" target="" />
+      </Wire>
+      <Wire id="2" backingitemid="" prefab="wire">
+        <From name="signal_in2" target="" />
+        <To name="signal_out2" target="" />
+      </Wire>
+      <Wire id="3" backingitemid="" prefab="wire">
+        <From name="signal_in3" target="" />
+        <To name="signal_out3" target="" />
+      </Wire>
+      <Wire id="4" backingitemid="" prefab="wire">
+        <From name="signal_in4" target="" />
+        <To name="signal_out4" target="" />
+      </Wire>
+      <Wire id="5" backingitemid="" prefab="wire">
+        <From name="signal_in5" target="" />
+        <To name="signal_out5" target="" />
+      </Wire>
+      <Wire id="6" backingitemid="" prefab="wire">
+        <From name="signal_in6" target="" />
+        <To name="signal_out6" target="" />
+      </Wire>
+      <Wire id="7" backingitemid="" prefab="wire">
+        <From name="signal_in7" target="" />
+        <To name="signal_out7" target="" />
+      </Wire>
+      <Wire id="8" backingitemid="" prefab="wire">
+        <From name="signal_in8" target="" />
+        <To name="signal_out8" target="" />
+      </Wire>
+      <Wire id="9" backingitemid="" prefab="wire">
+        <From name="signal_in9" target="" />
+        <To name="signal_out9" target="" />
+      </Wire>
+    </CircuitBox>
+  </Item>
+</ItemAssembly>

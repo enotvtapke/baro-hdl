@@ -1,0 +1,5 @@
+Error: Pin 'signal_out' of Adder is wired to 6 component pins, but a pin holds at most 5 wires
+At TooManyWiresOnPin.trm:4:7
+4 | sum = a + b
+          ^^^^^
+

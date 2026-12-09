@@ -1,0 +1,22 @@
+input i0
+input i1
+input i2
+input i3
+input i4
+input i5
+input i6
+input i7
+input i8
+input i9
+{
+    o0: i0,
+    o1: i1,
+    o2: i2,
+    o3: i3,
+    o4: i4,
+    o5: i5,
+    o6: i6,
+    o7: i7,
+    o8: i8,
+    o9: i9,
+}

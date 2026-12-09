@@ -1,0 +1,5 @@
+// check-fail
+input a
+input b
+sum = a + b
+{ out: Adder(sum, sum) + Adder(sum, sum) + Adder(sum, sum) }
