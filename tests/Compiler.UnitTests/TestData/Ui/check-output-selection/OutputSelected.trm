@@ -1,3 +1,4 @@
+// compile-flags: --emit=ir
 input a
 relay = Relay(signal_in1 = a)
 { out: relay.signal_out1, state: Adder(relay.state_out, Adder(a, a)) }

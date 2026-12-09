@@ -1,0 +1,4 @@
+input a
+input b
+sum = a + b
+{ sum, scaled: sum * 2 }

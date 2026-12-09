@@ -1,0 +1,22 @@
+<ItemAssembly name="PassThrough" description="" hideinmenus="false">
+  <Item name="" identifier="circuitbox" ID="1" rect="0,0,32,32">
+    <Holdable Attached="True">
+      <requireditem items="wrench,deattachtool" type="Equipped" excludeditems="multitool" />
+    </Holdable>
+    <ItemContainer contained="" />
+    <ItemContainer contained="" />
+    <CircuitBox>
+      <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
+      <InputNode pos="-512,0">
+        <ConnectionLabelOverride name="signal_in0" value="a" />
+      </InputNode>
+      <OutputNode pos="512,0">
+        <ConnectionLabelOverride name="signal_out0" value="a" />
+      </OutputNode>
+      <Wire id="0" backingitemid="" prefab="wire">
+        <From name="signal_in0" target="" />
+        <To name="signal_out0" target="" />
+      </Wire>
+    </CircuitBox>
+  </Item>
+</ItemAssembly>

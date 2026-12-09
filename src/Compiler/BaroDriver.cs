@@ -4,13 +4,15 @@ using Compiler.Lowerings.NameResolution;
 using Compiler.Netlist;
 using Compiler.Pipeline;
 using Compiler.Source;
+using Compiler.Target;
 
 namespace Compiler;
 
 public enum EmitKind
 {
     Ir,
-    Netlist
+    Netlist,
+    Assembly
 }
 
 public sealed record DriverOptions
@@ -20,7 +22,7 @@ public sealed record DriverOptions
     public Stage? StopAfter { get; init; }
     public bool ShowSymbolIds { get; init; }
     public bool PrintAfterAll { get; init; }
-    public EmitKind Emit { get; init; } = EmitKind.Ir;
+    public EmitKind Emit { get; init; } = EmitKind.Assembly;
     public int RecursionLimit { get; init; } = DefaultRecursionLimit;
 }
 
@@ -77,7 +79,11 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         if (options.StopAfter is not null || options.Emit == EmitKind.Ir)
             return BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds);
 
-        return NetlistPrinter.Print(new IrToNetlistTranslator().Translate(program.EntryModule));
+        var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
+        if (options.Emit == EmitKind.Netlist) return NetlistPrinter.Print(netlist);
+
+        var name = Path.GetFileNameWithoutExtension(program.EntryPath.FileName);
+        return ItemAssemblyWriter.Write(netlist, CircuitBoxLayout.Arrange(netlist), name);
     }
 
     private void Report(Diagnostic diagnostic)

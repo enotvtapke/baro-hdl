@@ -1,4 +1,4 @@
-// compile-flags: --print-after-all --ids
+// compile-flags: --print-after-all --ids --emit=ir
 input a
 sum = Adder(a, a)
 { sum }

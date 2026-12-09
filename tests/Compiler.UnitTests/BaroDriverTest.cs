@@ -24,7 +24,7 @@ public class BaroDriverTest
         var output = new StringWriter();
         var error = new StringWriter();
 
-        var exitCode = new BaroDriver(output, error, fs).Run(path);
+        var exitCode = new BaroDriver(output, error, fs).Run(path, new DriverOptions { Emit = EmitKind.Ir });
 
         Assert.Equal(BaroDriver.Success, exitCode);
         Assert.Equal("input a\n\n{ a: a }\n", output.ToString());

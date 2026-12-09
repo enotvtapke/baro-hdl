@@ -1,0 +1,359 @@
+<ItemAssembly name="WireSlots" description="" hideinmenus="false">
+  <Item name="" identifier="circuitbox" ID="1" rect="0,0,32,32">
+    <Holdable Attached="True">
+      <requireditem items="wrench,deattachtool" type="Equipped" excludeditems="multitool" />
+    </Holdable>
+    <ItemContainer contained="2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35" />
+    <ItemContainer contained="36;37;38;39;40;41;42;43;44;45;46;47;48;49;50;51;52;53;54;55;56;57;58;59;60;61;62;63;64;65;66;67,68" />
+    <CircuitBox>
+      <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
+      <InputNode pos="-3328,0">
+        <ConnectionLabelOverride name="signal_in0" value="a" />
+      </InputNode>
+      <OutputNode pos="3328,0">
+        <ConnectionLabelOverride name="signal_out0" value="out" />
+      </OutputNode>
+      <Component id="0" position="-2816,384" backingitemid="0,0" usedresource="fpgacircuit" />
+      <Component id="1" position="-2304,384" backingitemid="1,0" usedresource="fpgacircuit" />
+      <Component id="2" position="-2304,160" backingitemid="2,0" usedresource="fpgacircuit" />
+      <Component id="3" position="-1792,384" backingitemid="3,0" usedresource="fpgacircuit" />
+      <Component id="4" position="-1792,160" backingitemid="4,0" usedresource="fpgacircuit" />
+      <Component id="5" position="-1280,384" backingitemid="5,0" usedresource="fpgacircuit" />
+      <Component id="6" position="-1280,160" backingitemid="6,0" usedresource="fpgacircuit" />
+      <Component id="7" position="-768,384" backingitemid="7,0" usedresource="fpgacircuit" />
+      <Component id="8" position="-768,160" backingitemid="8,0" usedresource="fpgacircuit" />
+      <Component id="9" position="-256,384" backingitemid="9,0" usedresource="fpgacircuit" />
+      <Component id="10" position="-256,160" backingitemid="10,0" usedresource="fpgacircuit" />
+      <Component id="11" position="256,384" backingitemid="11,0" usedresource="fpgacircuit" />
+      <Component id="12" position="256,160" backingitemid="12,0" usedresource="fpgacircuit" />
+      <Component id="13" position="768,384" backingitemid="13,0" usedresource="fpgacircuit" />
+      <Component id="14" position="768,160" backingitemid="14,0" usedresource="fpgacircuit" />
+      <Component id="15" position="1280,384" backingitemid="15,0" usedresource="fpgacircuit" />
+      <Component id="16" position="1280,160" backingitemid="16,0" usedresource="fpgacircuit" />
+      <Component id="17" position="1792,384" backingitemid="17,0" usedresource="fpgacircuit" />
+      <Component id="18" position="1792,160" backingitemid="18,0" usedresource="fpgacircuit" />
+      <Component id="19" position="2304,384" backingitemid="19,0" usedresource="fpgacircuit" />
+      <Component id="20" position="2304,160" backingitemid="20,0" usedresource="fpgacircuit" />
+      <Component id="21" position="2816,384" backingitemid="21,0" usedresource="fpgacircuit" />
+      <Component id="22" position="2816,160" backingitemid="22,0" usedresource="fpgacircuit" />
+      <Component id="23" position="-2816,-64" backingitemid="23,0" usedresource="fpgacircuit" />
+      <Component id="24" position="-2816,-288" backingitemid="24,0" usedresource="fpgacircuit" />
+      <Component id="25" position="-2304,-64" backingitemid="25,0" usedresource="fpgacircuit" />
+      <Component id="26" position="-2304,-288" backingitemid="26,0" usedresource="fpgacircuit" />
+      <Component id="27" position="-1792,-64" backingitemid="27,0" usedresource="fpgacircuit" />
+      <Component id="28" position="-1792,-288" backingitemid="28,0" usedresource="fpgacircuit" />
+      <Component id="29" position="-1280,-64" backingitemid="29,0" usedresource="fpgacircuit" />
+      <Component id="30" position="-1280,-288" backingitemid="30,0" usedresource="fpgacircuit" />
+      <Component id="31" position="-768,-64" backingitemid="31,0" usedresource="fpgacircuit" />
+      <Component id="32" position="-768,-288" backingitemid="32,0" usedresource="fpgacircuit" />
+      <Component id="33" position="-256,-64" backingitemid="33,0" usedresource="fpgacircuit" />
+      <Wire id="0" backingitemid="0,0" prefab="wire">
+        <From name="signal_out" target="0" />
+        <To name="signal_in2" target="1" />
+      </Wire>
+      <Wire id="1" backingitemid="0,1" prefab="wire">
+        <From name="signal_out" target="1" />
+        <To name="signal_in1" target="3" />
+      </Wire>
+      <Wire id="2" backingitemid="0,2" prefab="wire">
+        <From name="signal_out" target="2" />
+        <To name="signal_in2" target="3" />
+      </Wire>
+      <Wire id="3" backingitemid="0,3" prefab="wire">
+        <From name="signal_out" target="3" />
+        <To name="signal_in1" target="5" />
+      </Wire>
+      <Wire id="4" backingitemid="0,4" prefab="wire">
+        <From name="signal_out" target="4" />
+        <To name="signal_in2" target="5" />
+      </Wire>
+      <Wire id="5" backingitemid="0,5" prefab="wire">
+        <From name="signal_out" target="5" />
+        <To name="signal_in1" target="7" />
+      </Wire>
+      <Wire id="6" backingitemid="0,6" prefab="wire">
+        <From name="signal_out" target="6" />
+        <To name="signal_in2" target="7" />
+      </Wire>
+      <Wire id="7" backingitemid="0,7" prefab="wire">
+        <From name="signal_out" target="7" />
+        <To name="signal_in1" target="9" />
+      </Wire>
+      <Wire id="8" backingitemid="0,8" prefab="wire">
+        <From name="signal_out" target="8" />
+        <To name="signal_in2" target="9" />
+      </Wire>
+      <Wire id="9" backingitemid="0,9" prefab="wire">
+        <From name="signal_out" target="9" />
+        <To name="signal_in1" target="11" />
+      </Wire>
+      <Wire id="10" backingitemid="0,10" prefab="wire">
+        <From name="signal_out" target="10" />
+        <To name="signal_in2" target="11" />
+      </Wire>
+      <Wire id="11" backingitemid="0,11" prefab="wire">
+        <From name="signal_out" target="11" />
+        <To name="signal_in1" target="13" />
+      </Wire>
+      <Wire id="12" backingitemid="0,12" prefab="wire">
+        <From name="signal_out" target="12" />
+        <To name="signal_in2" target="13" />
+      </Wire>
+      <Wire id="13" backingitemid="0,13" prefab="wire">
+        <From name="signal_out" target="13" />
+        <To name="signal_in1" target="15" />
+      </Wire>
+      <Wire id="14" backingitemid="0,14" prefab="wire">
+        <From name="signal_out" target="14" />
+        <To name="signal_in2" target="15" />
+      </Wire>
+      <Wire id="15" backingitemid="0,15" prefab="wire">
+        <From name="signal_out" target="15" />
+        <To name="signal_in1" target="17" />
+      </Wire>
+      <Wire id="16" backingitemid="0,16" prefab="wire">
+        <From name="signal_out" target="16" />
+        <To name="signal_in2" target="17" />
+      </Wire>
+      <Wire id="17" backingitemid="0,17" prefab="wire">
+        <From name="signal_out" target="17" />
+        <To name="signal_in1" target="19" />
+      </Wire>
+      <Wire id="18" backingitemid="0,18" prefab="wire">
+        <From name="signal_out" target="18" />
+        <To name="signal_in2" target="19" />
+      </Wire>
+      <Wire id="19" backingitemid="0,19" prefab="wire">
+        <From name="signal_out" target="19" />
+        <To name="signal_in1" target="21" />
+      </Wire>
+      <Wire id="20" backingitemid="0,20" prefab="wire">
+        <From name="signal_out" target="20" />
+        <To name="signal_in2" target="21" />
+      </Wire>
+      <Wire id="21" backingitemid="0,21" prefab="wire">
+        <From name="signal_out" target="21" />
+        <To name="signal_in1" target="23" />
+      </Wire>
+      <Wire id="22" backingitemid="0,22" prefab="wire">
+        <From name="signal_out" target="22" />
+        <To name="signal_in2" target="23" />
+      </Wire>
+      <Wire id="23" backingitemid="0,23" prefab="wire">
+        <From name="signal_out" target="23" />
+        <To name="signal_in1" target="25" />
+      </Wire>
+      <Wire id="24" backingitemid="0,24" prefab="wire">
+        <From name="signal_out" target="24" />
+        <To name="signal_in2" target="25" />
+      </Wire>
+      <Wire id="25" backingitemid="0,25" prefab="wire">
+        <From name="signal_out" target="25" />
+        <To name="signal_in1" target="27" />
+      </Wire>
+      <Wire id="26" backingitemid="0,26" prefab="wire">
+        <From name="signal_out" target="26" />
+        <To name="signal_in2" target="27" />
+      </Wire>
+      <Wire id="27" backingitemid="0,27" prefab="wire">
+        <From name="signal_out" target="27" />
+        <To name="signal_in1" target="29" />
+      </Wire>
+      <Wire id="28" backingitemid="0,28" prefab="wire">
+        <From name="signal_out" target="28" />
+        <To name="signal_in2" target="29" />
+      </Wire>
+      <Wire id="29" backingitemid="0,29" prefab="wire">
+        <From name="signal_out" target="29" />
+        <To name="signal_in1" target="31" />
+      </Wire>
+      <Wire id="30" backingitemid="0,30" prefab="wire">
+        <From name="signal_out" target="30" />
+        <To name="signal_in2" target="31" />
+      </Wire>
+      <Wire id="31" backingitemid="0,31" prefab="wire">
+        <From name="signal_out" target="31" />
+        <To name="signal_in1" target="33" />
+      </Wire>
+      <Wire id="32" backingitemid="1,0" prefab="wire">
+        <From name="signal_out" target="32" />
+        <To name="signal_in2" target="33" />
+      </Wire>
+      <Wire id="33" backingitemid="" prefab="wire">
+        <From name="signal_in0" target="" />
+        <To name="signal_in1" target="1" />
+      </Wire>
+      <Wire id="34" backingitemid="" prefab="wire">
+        <From name="signal_out" target="33" />
+        <To name="signal_out0" target="" />
+      </Wire>
+    </CircuitBox>
+  </Item>
+  <Item name="" identifier="memorycomponent" ID="2" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="3" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="4" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="5" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="6" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="7" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="8" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="9" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="10" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="11" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="12" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="13" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="14" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="15" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="16" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="17" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="18" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="19" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="20" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="21" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="22" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="23" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="24" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="25" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="26" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="27" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="28" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="29" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="30" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="31" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="32" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="33" hideinassemblypreview="true" />
+  <Item name="" identifier="memorycomponent" ID="34" hideinassemblypreview="true">
+    <MemoryComponent Value="1" />
+  </Item>
+  <Item name="" identifier="addercomponent" ID="35" hideinassemblypreview="true" />
+  <Item name="" identifier="wire" ID="36" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="37" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="38" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="39" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="40" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="41" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="42" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="43" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="44" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="45" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="46" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="47" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="48" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="49" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="50" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="51" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="52" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="53" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="54" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="55" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="56" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="57" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="58" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="59" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="60" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="61" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="62" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="63" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="64" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="65" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="66" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="67" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="68" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+</ItemAssembly>
