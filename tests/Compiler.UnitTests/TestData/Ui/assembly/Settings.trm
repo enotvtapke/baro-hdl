@@ -1,0 +1,3 @@
+input signal
+delayed = Delay[Delay = 2, ResetWhenSignalReceived = true](signal)
+{ checked: SignalCheck[TargetSignal = "on", Output = "open"](delayed) }

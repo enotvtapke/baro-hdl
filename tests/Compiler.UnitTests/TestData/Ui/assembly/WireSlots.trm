@@ -1,0 +1,6 @@
+macro inc(x) = x + 1
+macro inc4(x) = inc(inc(inc(inc(x))))
+macro inc16(x) = inc4(inc4(inc4(inc4(x))))
+
+input a
+{ out: inc(inc16(a)) }

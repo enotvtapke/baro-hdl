@@ -1,3 +1,4 @@
+// compile-flags: --emit=ir
 input x
 z = x - x
 y = x + 1 + 2 + Adder(z, z).signal_out + 1 + Adder(x, 1 + 4) + x

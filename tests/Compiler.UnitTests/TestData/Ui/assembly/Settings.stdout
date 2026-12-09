@@ -1,0 +1,41 @@
+<ItemAssembly name="Settings" description="" hideinmenus="false">
+  <Item name="" identifier="circuitbox" ID="1" rect="0,0,32,32">
+    <Holdable Attached="True">
+      <requireditem items="wrench,deattachtool" type="Equipped" excludeditems="multitool" />
+    </Holdable>
+    <ItemContainer contained="2,3" />
+    <ItemContainer contained="4" />
+    <CircuitBox>
+      <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
+      <InputNode pos="-768,0">
+        <ConnectionLabelOverride name="signal_in0" value="signal" />
+      </InputNode>
+      <OutputNode pos="768,0">
+        <ConnectionLabelOverride name="signal_out0" value="checked" />
+      </OutputNode>
+      <Component id="0" position="-256,80" backingitemid="0,0" usedresource="fpgacircuit" />
+      <Component id="1" position="256,48" backingitemid="1,0" usedresource="fpgacircuit" />
+      <Wire id="0" backingitemid="0,0" prefab="wire">
+        <From name="signal_out" target="0" />
+        <To name="signal_in" target="1" />
+      </Wire>
+      <Wire id="1" backingitemid="" prefab="wire">
+        <From name="signal_in0" target="" />
+        <To name="signal_in" target="0" />
+      </Wire>
+      <Wire id="2" backingitemid="" prefab="wire">
+        <From name="signal_out" target="1" />
+        <To name="signal_out0" target="" />
+      </Wire>
+    </CircuitBox>
+  </Item>
+  <Item name="" identifier="delaycomponent" ID="2" hideinassemblypreview="true">
+    <DelayComponent Delay="2" ResetWhenSignalReceived="True" ResetWhenDifferentSignalReceived="False" />
+  </Item>
+  <Item name="" identifier="signalcheckcomponent" ID="3" hideinassemblypreview="true">
+    <SignalCheckComponent TargetSignal="on" Output="open" FalseOutput="0" MaxOutputLength="200" />
+  </Item>
+  <Item name="" identifier="wire" ID="4" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+</ItemAssembly>

@@ -1,3 +1,4 @@
+// compile-flags: --emit=ir
 x = -1
 y = -5966954784
 z = 6666

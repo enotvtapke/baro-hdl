@@ -33,7 +33,7 @@ public static class BaroCli
     {
         Description = "What to print once all stages have run",
         HelpName = string.Join('|', EmitKinds),
-        DefaultValueFactory = _ => EmitKind.Ir
+        DefaultValueFactory = _ => EmitKind.Assembly
     }.AcceptOnlyFromAmong(EmitKinds);
 
     private static readonly Option<int> RecursionLimit = new("--recursion-limit")
