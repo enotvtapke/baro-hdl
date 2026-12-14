@@ -2,6 +2,6 @@
 input a
 input b
 {
-    folded: { numbers: 4 / 2 == 2, strings: "on" != "off", booleans: true == false },
+    folded: { numbers: 4 % 2 == 2, strings: "on" != "off", booleans: true == false },
     signals: { same: a == b, number: a != 1, text: "on" == a, boolean: a != true }
 }

@@ -5,4 +5,4 @@ tmp1 = a == b
 tmp2 = a != 1
 tmp3 = "on" == a
 tmp4 = a != true
-{ folded: { numbers: true, strings: true, booleans: false }, signals: { same: tmp1, number: tmp2, text: tmp3, boolean: tmp4 } }
+{ folded: { numbers: false, strings: true, booleans: false }, signals: { same: tmp1, number: tmp2, text: tmp3, boolean: tmp4 } }
