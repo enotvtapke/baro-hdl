@@ -5,13 +5,11 @@ output nested.constant
 output nested.changed
 
 Memory#0[Value="1"]
-Equals#1
-Not#2
-Memory#3[Value="3"]
+Equals#1[TimeFrame="0", Output="0", FalseOutput="1", MaxOutputLength="200"]
+Memory#2[Value="3"]
 
 a -> Equals#1.signal_in1
 Memory#0.signal_out -> Equals#1.signal_in2
-Equals#1.signal_out -> Not#2.signal_in
 a -> passthrough
-Memory#3.signal_out -> nested.constant
-Not#2.signal_out -> nested.changed
+Memory#2.signal_out -> nested.constant
+Equals#1.signal_out -> nested.changed

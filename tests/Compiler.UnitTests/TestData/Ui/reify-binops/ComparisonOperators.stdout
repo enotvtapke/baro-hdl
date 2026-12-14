@@ -2,7 +2,7 @@ input a
 input b
 
 tmp1 = Greater(a, b)
-tmp2 = Not(Greater(b, a))
+tmp2 = Greater[0.0, "0", "1", 200](b, a)
 tmp3 = Greater(b, a)
-tmp4 = Not(Greater(a, b))
+tmp4 = Greater[0.0, "0", "1", 200](a, b)
 { greater: tmp1, greaterOrEqual: tmp2, less: tmp3, lessOrEqual: tmp4 }

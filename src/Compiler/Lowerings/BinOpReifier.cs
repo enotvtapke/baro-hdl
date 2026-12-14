@@ -22,16 +22,28 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
             BinaryOp.Or => Call(BuiltIn.Or, at, left, right),
             BinaryOp.Xor => Call(BuiltIn.Xor, at, left, right),
             BinaryOp.Equal => Call(BuiltIn.Equals, at, left, right),
-            BinaryOp.NotEqual => Not(Call(BuiltIn.Equals, at, left, right)),
+            BinaryOp.NotEqual => Negated(BuiltIn.Equals, at, left, right),
             BinaryOp.Greater => Call(BuiltIn.Greater, at, left, right),
             BinaryOp.Less => Call(BuiltIn.Greater, at, right, left),
-            BinaryOp.GreaterEqual => Not(Call(BuiltIn.Greater, at, right, left)),
-            BinaryOp.LessEqual => Not(Call(BuiltIn.Greater, at, left, right)),
+            BinaryOp.GreaterEqual => Negated(BuiltIn.Greater, at, right, left),
+            BinaryOp.LessEqual => Negated(BuiltIn.Greater, at, left, right),
             _ => throw new BaroCompilationException($"Unknown binary operation '{node.Op}' to reify")
         };
     }
 
-    private BaroCall Not(BaroCall condition) => Call(BuiltIn.Not, condition.SourceSection, condition);
+    private BaroCall Negated(BuiltIn comparison, SourceSection at, params IBaroExpression[] arguments)
+    {
+        var definition = Definition(comparison);
+        var settings = definition.Settings.Select(setting => setting.Name.Name switch
+        {
+            "Output" => Signal("0", at),
+            "FalseOutput" => Signal("1", at),
+            _ => setting.DefaultValue!
+        });
+        return BuiltInCall(definition, at, settings.ToArray(), arguments);
+    }
+
+    private static BaroStringLiteral Signal(string value, SourceSection at) => new(value) { SourceSection = at };
 
     private BaroCall Call(BuiltIn builtIn, SourceSection at, params IBaroExpression[] arguments) =>
         BuiltInCall(Definition(builtIn), at, [], arguments);
