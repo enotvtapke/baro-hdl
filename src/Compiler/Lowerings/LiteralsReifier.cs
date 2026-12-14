@@ -7,52 +7,17 @@ namespace Compiler.Lowerings;
 // TODO replace equals literals with one memory component
 public class LiteralsReifier(BaroBuiltInDefinition memoryDef) : BaroTransformer
 {
-    private bool _isStatic;
+    public override BaroNode VisitBaroCall(BaroCall node) =>
+        node with { Arguments = node.Arguments.Select(VisitAndCast).ToList() };
 
-    public override BaroNode VisitBaroCall(BaroCall node)
-    {
-        var callee = VisitAndCast(node.Callee);
-        _isStatic = true;
-        var settings = node.Settings.Select(VisitAndCast).ToList();
-        _isStatic = false;
-        var arguments = node.Arguments.Select(VisitAndCast).ToList();
-        return node with { Callee = callee, Settings = settings, Arguments = arguments };
-    }
+    public override BaroNode VisitBaroIntLiteral(BaroIntLiteral node) => Memory(node);
 
-    public override BaroBlock VisitBaroBlock(BaroBlock node)
-    {
-        var block = base.VisitBaroBlock(node);
-        return block with { Expression = Reify(block.Expression) };
-    }
+    public override BaroNode VisitBaroFloatLiteral(BaroFloatLiteral node) => Memory(node);
 
-    public override BaroCallArgument VisitBaroCallArgument(BaroCallArgument node)
-    {
-        if (_isStatic) return node;
-        return node with { Expression = Reify(node.Expression) };
-    }
+    public override BaroNode VisitBaroStringLiteral(BaroStringLiteral node) => Memory(node);
 
-    private IBaroExpression Reify(IBaroExpression expr) =>
-        expr switch
-        {
-            BaroFloatLiteral baroFloatLiteral => MemoryCall(baroFloatLiteral),
-            BaroIntLiteral baroIntLiteral => MemoryCall(baroIntLiteral),
-            BaroStringLiteral baroStringLiteral => MemoryCall(baroStringLiteral),
-            BaroBoolLiteral baroBoolLiteral => MemoryCall(Signal(baroBoolLiteral)),
-            BaroNotConnectedLiteral baroNotConnectedLiteral => baroNotConnectedLiteral,
-            BaroWireMerge baroWireMerge => baroWireMerge with { Wires = baroWireMerge.Wires.Select(Reify).ToList() },
-            BaroReference baroReference => baroReference,
-            BaroMemberAccess baroMemberAccess => baroMemberAccess,
-            BaroCall baroCall => VisitAndCast(baroCall),
-            BaroStructLiteral baroStructLiteral => baroStructLiteral with
-            {
-                Fields = baroStructLiteral.Fields.Select(field => field with { Value = Reify(field.Value) }).ToList()
-            },
-            _ => throw new BaroCompilationException($"Unexpected expression at literals reify: {expr}")
-        };
+    public override BaroNode VisitBaroBoolLiteral(BaroBoolLiteral node) =>
+        Memory(new BaroStringLiteral(node.Value ? "1" : "0") { SourceSection = node.SourceSection });
 
-    private static BaroStringLiteral Signal(BaroBoolLiteral literal) =>
-        new(literal.Value ? "1" : "0") { SourceSection = literal.SourceSection };
-
-    private BaroCall MemoryCall(IBaroStaticLiteral literal) => 
-        BuiltInCall(memoryDef, literal.SourceSection, [literal], []);
+    private BaroCall Memory(IBaroStaticLiteral value) => BuiltInCall(memoryDef, value.SourceSection, [value], []);
 }

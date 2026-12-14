@@ -48,6 +48,7 @@ stmt
     | expr                    # ExprStmt
     ;
 
+// TODO add integer division
 expr 
     : STRING                                                            # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
