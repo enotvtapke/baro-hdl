@@ -1,6 +1,7 @@
 using Compiler.Ir;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Source;
+using Compiler.Support;
 using static Compiler.Support.IrBuilders;
 
 namespace Compiler.Lowerings;
@@ -26,7 +27,7 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
             BinaryOp.Less => Call(BuiltIn.Greater, at, right, left),
             BinaryOp.GreaterEqual => Not(Call(BuiltIn.Greater, at, right, left)),
             BinaryOp.LessEqual => Not(Call(BuiltIn.Greater, at, left, right)),
-            _ => throw new ArgumentOutOfRangeException(nameof(node), node.Op, "Unknown binary operation")
+            _ => throw new BaroCompilationException($"Unknown binary operation '{node.Op}' to reify")
         };
     }
 
