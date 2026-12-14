@@ -130,13 +130,9 @@ public class PartialEvaluator(
             args.Select(value => residualBuilder.Materialize(Visit(value.Value), value.At)).ToArray()
         ));
         return new BaroDynamic(residualBuilder.DefineTmpVar(call.Residual));
-    }
-
-    private IBaroExpression MaterializeSetting(BaroParameter setting, BoundArg bound)
-    {
-        var value = Visit(bound.Value);
-        if (SettingTypes.Mismatch(setting, value) is { } mismatch) diagnostics.Error(bound.At, mismatch);
-        return residualBuilder.MaterializeStatic(value, bound.At, $"Setting {setting.Name}");
+        
+        IBaroExpression MaterializeSetting(BaroParameter setting, BoundArg bound) => 
+            residualBuilder.MaterializeStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}");
     }
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)
