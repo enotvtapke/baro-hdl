@@ -49,6 +49,7 @@ stmt
     ;
 
 // TODO add integer division
+// TODO add lambda literals
 expr 
     : STRING                                                            # StringLiteralExpr
     | DECIMAL                                                           # IntLiteralExpr
@@ -96,6 +97,7 @@ LINE_COMMENT : '//' ~[\r\n]* -> skip ;
 WS : [ \t]+ -> skip ;
 
 IDENT: [A-Za-z_][a-zA-Z_0-9]* ;
+// TODO add float literals
 DECIMAL: [0-9]+ ;
 // TODO add escaping
 STRING: '"' (~["])* '"' ;

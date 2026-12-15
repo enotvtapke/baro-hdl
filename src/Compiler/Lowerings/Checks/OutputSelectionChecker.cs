@@ -63,19 +63,8 @@ public class OutputSelectionChecker(DiagnosticsContainer diagnostics)
         }
     }
 
-    private BaroBuiltInDefinition? ComponentOf(IBaroExpression source)
-    {
-        switch (source)
-        {
-            case BaroReference { Symbol: { } symbol }:
-                return _components.GetValueOrDefault(symbol.Id);
-            case BaroCall call:
-                CheckArguments(call);
-                return BuiltInOf(call);
-            default:
-                return null;
-        }
-    }
+    private BaroBuiltInDefinition? ComponentOf(IBaroExpression source) =>
+        source is BaroReference { Symbol: { } symbol } ? _components.GetValueOrDefault(symbol.Id) : null;
 
     private static string OutputNotSelected(BaroBuiltInDefinition component, string? atFieldName)
     {

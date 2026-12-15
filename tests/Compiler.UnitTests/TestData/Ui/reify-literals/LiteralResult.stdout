@@ -1,1 +1,2 @@
-Memory[5]()
+literal1 = Memory[5]()
+literal1

@@ -5,7 +5,7 @@ using Compiler.Source;
 
 namespace Compiler.Pipeline.Passes;
 
-public sealed class ReifyLiteralsPass : IPass
+public sealed class ReifyLiteralsPass(SymbolFactory symbols) : IPass
 {
     public Stage Stage => Stage.ReifyLiterals;
 
@@ -13,7 +13,7 @@ public sealed class ReifyLiteralsPass : IPass
     {
         var memoryDef = program.PreludeModule.GlobalDefinitions.OfType<BaroBuiltInDefinition>()
             .First(d => d.Kind == BuiltIn.Memory);
-        var reifier = new LiteralsReifier(memoryDef);
+        var reifier = new LiteralsReifier(memoryDef, symbols);
 
         return program with
         {

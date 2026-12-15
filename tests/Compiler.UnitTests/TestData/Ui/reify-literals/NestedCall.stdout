@@ -1,4 +1,5 @@
 input a
 
-tmp1 = Equals[0.0, "0", "1", 200](a, Memory[1]())
+literal1 = Memory[1]()
+tmp1 = Equals[0.0, "0", "1", 200](a, literal1)
 { different: tmp1 }

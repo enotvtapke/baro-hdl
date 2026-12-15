@@ -1,3 +1,7 @@
 input a
 
-{ number: Memory[3](), text: Memory["on"](), flag: Memory["1"](), nested: { deep: Memory[1](), signal: a } }
+literal1 = Memory[3]()
+literal2 = Memory["on"]()
+literal3 = Memory["1"]()
+literal4 = Memory[1]()
+{ number: literal1, text: literal2, flag: literal3, nested: { deep: literal4, signal: a } }

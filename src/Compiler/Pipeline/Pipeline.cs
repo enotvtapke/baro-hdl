@@ -17,7 +17,7 @@ public sealed class Pipeline
             new ResolveVariablesPass(context.Diagnostics, context.Symbols),
             new PartialEvaluationPass(context.Diagnostics, context.Symbols, context.RecursionLimit),
             new ReifyBinOpsPass(),
-            new ReifyLiteralsPass(),
+            new ReifyLiteralsPass(context.Symbols),
             new CheckOutputSelectionPass(context.Diagnostics)
         ];
 

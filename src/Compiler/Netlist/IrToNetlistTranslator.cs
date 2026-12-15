@@ -94,12 +94,9 @@ public class IrToNetlistTranslator
         };
 
     private Component Driver(IBaroExpression signal) =>
-        signal switch
-        {
-            BaroReference { Symbol: { } symbol } => _variables[symbol.Id],
-            BaroCall call => Instantiate(call),
-            _ => throw new BaroCompilationException($"Unexpected signal source {signal} in netlist translator")
-        };
+        signal is BaroReference { Symbol: { } variable }
+            ? _variables[variable.Id]
+            : throw new BaroCompilationException($"Unexpected signal source {signal} in netlist translator");
 
     private static Pin SoleOutput(Component component) =>
         component.Outputs is [var only]
