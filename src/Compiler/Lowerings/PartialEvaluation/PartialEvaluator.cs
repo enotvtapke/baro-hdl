@@ -1,6 +1,5 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
-using Compiler.Lowerings.NameResolution;
 using Compiler.Source;
 using Compiler.Support;
 using static Compiler.Support.IrBuilders;
@@ -247,6 +246,9 @@ public class PartialEvaluator(
 
         return new BaroStruct(fields);
     }
+
+    public override IValue VisitBaroLambdaLiteral(BaroLambdaLiteral node) =>
+        new BaroClosure(node.Macro, _env.CurrentScope);
 
     public override IValue VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
     {

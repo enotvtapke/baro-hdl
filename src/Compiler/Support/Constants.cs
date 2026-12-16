@@ -18,6 +18,9 @@ public static class Constants
         new(-1, -1, -1, -1, SyntheticSourceFile);
 
     public static readonly BaroIdentifier MainIdentifier = new("Main") { SourceSection = SyntheticSourceSection };
+    
+    public static readonly BaroIdentifier LambdaIdentifier = new("<lambda>") 
+        { SourceSection = SyntheticSourceSection };
 
     public static BaroStructLiteral Unit(SourceSection section) => new([]) { SourceSection = section };
 }

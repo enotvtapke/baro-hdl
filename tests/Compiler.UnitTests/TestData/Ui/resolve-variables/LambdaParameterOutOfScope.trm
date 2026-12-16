@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=ResolveVariables
+// check-fail
+input x
+increment = (value) = value + 1
+{ out: increment(x), leaked: value }

@@ -10,6 +10,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
 
     private enum Precedence
     {
+        Lambda,
         Or,
         Xor,
         And,
@@ -53,22 +54,18 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
             ? $"import {Quote(node.Path)}"
             : $"import {Quote(node.Path)} as {Visit(node.Alias)}";
 
-    public override string VisitBaroMacroDefinition(BaroMacroDefinition node)
+    public override string VisitBaroMacroDefinition(BaroMacroDefinition node) =>
+        $"{VisibilityPrefix(node.Visibility)}macro {Named(node.Name, node.Symbol)}{Signature(node)} {Visit(node.Body)}";
+
+    public override string VisitBaroLambdaLiteral(BaroLambdaLiteral node) =>
+        node.Macro.Body is { Statements.Count: 0, Expression: var result }
+            ? $"{Signature(node.Macro)} = {Visit(result)}"
+            : $"{Signature(node.Macro)} {Visit(node.Macro.Body)}";
+
+    private string Signature(BaroMacroDefinition macro)
     {
-        var builder = new StringBuilder();
-        builder.Append(VisibilityPrefix(node.Visibility));
-        builder.Append("macro ");
-        builder.Append(Named(node.Name, node.Symbol));
-
-        if (node.Settings.Count > 0)
-        {
-            builder.Append('[').Append(JoinInline(node.Settings)).Append(']');
-        }
-
-        builder.Append('(').Append(JoinInline(node.Parameters)).Append(") ");
-        builder.Append(Visit(node.Body));
-
-        return builder.ToString();
+        var settings = macro.Settings.Count > 0 ? $"[{JoinInline(macro.Settings)}]" : "";
+        return $"{settings}({JoinInline(macro.Parameters)})";
     }
 
     public override string VisitBaroBuiltInDefinition(BaroBuiltInDefinition node)
@@ -230,6 +227,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
         {
             BaroBinaryOp binaryOp => PrecedenceOf(binaryOp.Op),
             BaroUnaryOp => Precedence.Unary,
+            BaroLambdaLiteral => Precedence.Lambda,
             _ => Precedence.Primary
         };
 

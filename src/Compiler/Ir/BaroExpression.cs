@@ -25,7 +25,9 @@ public record BaroBoolLiteral(bool Value) : BaroNode, IBaroStaticLiteral;
 public record BaroStructLiteral(List<BaroStructLiteralField> Fields) : BaroNode, IBaroLiteral
 {
     public record BaroStructLiteralField(BaroIdentifier Name, IBaroExpression Value);
-};
+}
+
+public record BaroLambdaLiteral(BaroMacroDefinition Macro) : BaroNode, IBaroLiteral;
 
 public record BaroNotConnectedLiteral : BaroNode, IBaroLiteral;
 

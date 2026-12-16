@@ -1,0 +1,8 @@
+// compile-flags: --stop-after=Parse
+input x
+{
+    out: Adder({
+        doubled = x + x
+        doubled
+    }, x)
+}

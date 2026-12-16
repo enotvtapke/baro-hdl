@@ -91,13 +91,27 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         new(
             Visibility: context.PUB() is not null ? Visibility.Public : Visibility.Private,
             Name: Ident(context.IDENT()),
-            Settings: context._settings.Select(VisitMacroParam).ToList(),
-            Parameters: context._params.Select(VisitMacroParam).ToList(),
+            Settings: context.macroSettings()?._settings?.Select(VisitMacroParam).ToList() ?? [],
+            Parameters: context.macroArgs()._params.Select(VisitMacroParam).ToList(),
             Body: (BaroBlock) Visit(context.macroBody())
         )
         {
             SourceSection = Section(context)
         };
+
+    public override BaroLambdaLiteral VisitLambdaLiteralExpr(BaroParser.LambdaLiteralExprContext context) =>
+        new(
+            new BaroMacroDefinition(
+                Visibility: Visibility.Public,
+                Name: Constants.LambdaIdentifier,
+                Settings: context.lambdaLiteral().macroSettings()?._settings?.Select(VisitMacroParam).ToList() ?? [],
+                Parameters: context.lambdaLiteral().macroArgs()._params.Select(VisitMacroParam).ToList(),
+                Body: (BaroBlock)Visit(context.lambdaLiteral().macroBody())
+            )
+            {
+                SourceSection = Section(context)
+            }
+        ) { SourceSection = Section(context) };
 
     public override BaroBlock VisitMacroBlockBody(BaroParser.MacroBlockBodyContext context) => 
         VisitBlock(context.block());

@@ -1,0 +1,22 @@
+// compile-flags: --stop-after=Parse
+macro any(check, a, b) = check(a) || check(b)
+
+input x
+input limit
+
+increment = (v) = v + 1
+scaled = [factor = 2](v, offset = 0) = v * factor + offset
+checked = (v) {
+    margin = limit - 5
+    v > margin
+}
+{
+    immediate: ((v) = v - 1)(x),
+    argument: any((v) = v > limit, x, limit),
+    block: any((v) {
+        margin = limit - 5
+        v > margin
+    }, x, limit),
+    curried: ((a) = (b) = a + b)(x)(limit),
+    named: scaled[3](increment(x), offset = 1)
+}

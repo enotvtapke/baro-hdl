@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=ResolveVariables --ids
+input x
+offset = x + 1
+shift = (x, step = offset) = x + offset + step
+{ out: shift(5), nested: ((a) = (b) = a + b + x)(1)(2) }

@@ -1,0 +1,21 @@
+// compile-flags: --stop-after=PartialEvaluation
+macro any(check, a, b) = check(a) || check(b)
+macro adder(amount) = (value) = value + amount
+
+input x
+input limit
+
+scaled = [factor = 2](value, offset = 0) = value * factor + offset
+operations = { increment: adder(1), halve: (value) = value / 2 }
+{
+    captured: any((value) = value > limit, x, limit),
+    block: any((value) {
+        margin = limit - 5
+        value > margin
+    }, x, limit),
+    returned: adder(limit)(x),
+    stored: operations.halve(operations.increment(x)),
+    settings: scaled[3](x, offset = 1),
+    curried: ((a) = (b) = a + b)(x)(limit),
+    folded: ((a, b) = a * b)(6, 7)
+}

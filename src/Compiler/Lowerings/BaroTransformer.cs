@@ -169,6 +169,9 @@ public abstract class BaroTransformer : BaroVisitor<BaroNode>
         };
     }
 
+    public override BaroNode VisitBaroLambdaLiteral(BaroLambdaLiteral node) =>
+        node with { Macro = VisitBaroMacroDefinition(node.Macro) };
+
     public override BaroNode VisitBaroNotConnectedLiteral(BaroNotConnectedLiteral node)
     {
         return node;

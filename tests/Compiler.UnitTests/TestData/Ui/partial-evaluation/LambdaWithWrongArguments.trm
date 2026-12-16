@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input x
+{ tooMany: ((value) = value)(x, x), missing: ((a, b) = a + b)(x), unknown: ((value) = value)(other = x) }

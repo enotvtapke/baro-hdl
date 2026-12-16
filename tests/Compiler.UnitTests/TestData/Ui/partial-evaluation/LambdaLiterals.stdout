@@ -1,0 +1,18 @@
+input x
+input limit
+
+tmp1 = x > limit
+tmp2 = limit > limit
+tmp3 = tmp1 || tmp2
+tmp4 = limit - 5
+tmp5 = x > tmp4
+tmp6 = limit - 5
+tmp7 = limit > tmp6
+tmp8 = tmp5 || tmp7
+tmp9 = x + limit
+tmp10 = x + 1
+tmp11 = tmp10 / 2
+tmp12 = x * 3
+tmp13 = tmp12 + 1
+tmp14 = x + limit
+{ captured: tmp3, block: tmp8, returned: tmp9, stored: tmp11, settings: tmp13, curried: tmp14, folded: 42 }

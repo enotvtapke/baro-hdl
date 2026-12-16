@@ -1,0 +1,6 @@
+input x
+
+{ out: Adder({
+    doubled = x + x
+    doubled
+}, x) }

@@ -1,0 +1,5 @@
+Error: Unresolved reference 'value'
+At LambdaParameterOutOfScope.trm:5:30
+5 | { out: increment(x), leaked: value }
+                                 ^^^^^
+
