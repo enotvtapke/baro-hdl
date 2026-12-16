@@ -1,0 +1,4 @@
+literal1 = Memory[-5966954785]()
+literal2 = Memory[5966954783]()
+literal3 = Memory[-754864875671791.0]()
+{ a1: literal1, a2: literal2, a3: literal3 }

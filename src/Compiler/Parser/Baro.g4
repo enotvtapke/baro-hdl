@@ -52,11 +52,13 @@ stmt
 // TODO add lambda literals
 expr 
     : STRING                                                            # StringLiteralExpr
-    | DECIMAL                                                           # IntLiteralExpr
+    | neg='-'? DECIMAL                                                  # IntLiteralExpr
+    | neg='-'? FLOAT                                                    # FloatLiteralExpr
     | value=(TRUE | FALSE)                                              # BoolLiteralExpr
     | structLiteral                                                     # StructLiteralExpr
     | IDENT                                                             # ReferenceExpr
     | block                                                             # BlockExpr
+    | op=('-' | '+' | '!') expr                                         # UnaryExpr
     | expr macroCallArgs                                                # CallExpr
     | '(' expr ')'                                                      # ParenExpr
     | expr NEWLINE* '.' IDENT                                           # DotExpr
@@ -80,7 +82,7 @@ sep : NEWLINE+ ;
 
 MACRO: 'macro';
 IMPORT: 'import';
-AS: 'as'; // TODO remove
+AS: 'as';
 CONST: 'const';
 INPUT: 'input';
 PUB: 'pub';
@@ -97,7 +99,7 @@ LINE_COMMENT : '//' ~[\r\n]* -> skip ;
 WS : [ \t]+ -> skip ;
 
 IDENT: [A-Za-z_][a-zA-Z_0-9]* ;
-// TODO add float literals
 DECIMAL: [0-9]+ ;
+FLOAT: DECIMAL[.]DECIMAL ;
 // TODO add escaping
 STRING: '"' (~["])* '"' ;

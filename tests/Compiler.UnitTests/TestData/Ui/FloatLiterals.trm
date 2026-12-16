@@ -1,0 +1,4 @@
+x = 1.5
+y = 67.7
+z = 765756
+{ answer1: x + y, answer2: z - y, answer3: y - z }

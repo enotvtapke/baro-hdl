@@ -54,6 +54,8 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
         {
             (BaroInt l, BaroInt r) => onIntegers(l.Value, r.Value),
             (BaroFloat l, BaroFloat r) => onNumbers(l.Value, r.Value),
+            (BaroFloat l, BaroInt r) => onNumbers(l.Value, r.Value),
+            (BaroInt l, BaroFloat r) => onNumbers(l.Value, r.Value),
             _ when IsSignalWithNumbers(left, right) => Residual(node, left, right),
             _ => UnsupportedOperands(node)
         };
@@ -63,6 +65,8 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
         {
             (BaroInt l, BaroInt r) => new BaroBool(onIntegers(l.Value, r.Value)),
             (BaroFloat l, BaroFloat r) => new BaroBool(onNumbers(l.Value, r.Value)),
+            (BaroFloat l, BaroInt r) => new BaroBool(onNumbers(l.Value, r.Value)),
+            (BaroInt l, BaroFloat r) => new BaroBool(onNumbers(l.Value, r.Value)),
             _ when IsSignalWithNumbers(left, right) => Residual(node, left, right),
             _ => UnsupportedOperands(node)
         };

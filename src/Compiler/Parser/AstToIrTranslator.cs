@@ -160,11 +160,23 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             SourceSection = Section(context)
         };
 
-    public override BaroIntLiteral VisitIntLiteralExpr(BaroParser.IntLiteralExprContext context) =>
-        new(long.Parse(context.DECIMAL().GetText()))
+    public override BaroIntLiteral VisitIntLiteralExpr(BaroParser.IntLiteralExprContext context)
+    {
+        var value = long.Parse(context.DECIMAL().GetText());
+        return new BaroIntLiteral(context.neg is null ? value : -value)
         {
             SourceSection = Section(context)
         };
+    }
+
+    public override BaroFloatLiteral VisitFloatLiteralExpr(BaroParser.FloatLiteralExprContext context)
+    {
+        var value = double.Parse(context.FLOAT().GetText());
+        return new BaroFloatLiteral(context.neg is null ? value : -value)
+        {
+            SourceSection = Section(context)
+        };
+    }
 
     public override BaroBoolLiteral VisitBoolLiteralExpr(BaroParser.BoolLiteralExprContext context) =>
         new(context.value.Type == BaroParser.TRUE)
@@ -248,6 +260,12 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
 
     public override BaroBinaryOp VisitOrExpr(BaroParser.OrExprContext context) =>
         BinOp(context.op, context.l, context.r, context);
+
+    public override IBaroNode VisitUnaryExpr(BaroParser.UnaryExprContext context) =>
+        new BaroUnaryOp(ToUnaryOp(context.op.Text), VisitExpr(context.expr()))
+        {
+            SourceSection = Section(context)
+        };
 
     public override BaroCallArgument VisitMacroCallArg(BaroParser.MacroCallArgContext context) =>
         new(
@@ -341,6 +359,15 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             "&&" => BinaryOp.And,
             "^^" => BinaryOp.Xor,
             "||" => BinaryOp.Or,
+            _ => throw new InvalidOperationException($"Binary operation '{op}' is unknown")
+        };
+    
+    private static UnaryOp ToUnaryOp(string op) =>
+        op switch
+        {
+            "-" => UnaryOp.Minus,
+            "+" => UnaryOp.Plus,
+            "!" => UnaryOp.Not,
             _ => throw new InvalidOperationException($"Binary operation '{op}' is unknown")
         };
 }

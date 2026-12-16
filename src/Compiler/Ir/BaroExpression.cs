@@ -63,6 +63,8 @@ public enum BinaryOp
 public enum UnaryOp
 {
     Not,
+    Minus,
+    Plus
 }
 
 public record BaroBinaryOp(BinaryOp Op, IBaroExpression Left, IBaroExpression Right) : BaroNode, IBaroExpression;
