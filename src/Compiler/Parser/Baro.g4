@@ -48,7 +48,6 @@ stmt
     | expr                    # ExprStmt
     ;
 
-// TODO add integer division
 // TODO add lambda literals
 expr 
     : STRING                                                            # StringLiteralExpr

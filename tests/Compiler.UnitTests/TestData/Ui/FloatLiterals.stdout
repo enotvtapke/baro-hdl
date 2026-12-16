@@ -1,4 +1,5 @@
 literal1 = Memory[69.2]()
 literal2 = Memory[765688.3]()
 literal3 = Memory[-765688.3]()
-{ answer1: literal1, answer2: literal2, answer3: literal3 }
+literal4 = Memory[2]()
+{ answer1: literal1, answer2: literal2, answer3: literal3, answer4: literal4 }

@@ -15,7 +15,7 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
             BinaryOp.Sub => Arithmetic(left, right, node, (l, r) => new BaroInt(l - r), (l, r) => new BaroFloat(l - r)),
             BinaryOp.Mul => Arithmetic(left, right, node, (l, r) => new BaroInt(l * r), (l, r) => new BaroFloat(l * r)),
             BinaryOp.Div => Arithmetic(left, right, node,
-                (l, r) => DivisionByZero(node, r) ?? new BaroFloat((double)l / r),
+                (l, r) => DivisionByZero(node, r) ?? new BaroInt(l / r),
                 (l, r) => DivisionByZero(node, r) ?? new BaroFloat(l / r)
             ),
             BinaryOp.Mod => Arithmetic(left, right, node,
