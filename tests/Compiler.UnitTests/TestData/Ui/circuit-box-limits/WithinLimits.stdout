@@ -7,7 +7,7 @@
     <ItemContainer contained="" />
     <CircuitBox>
       <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
-      <InputNode pos="-512,0">
+      <InputNode pos="-896,0">
         <ConnectionLabelOverride name="signal_in0" value="i0" />
         <ConnectionLabelOverride name="signal_in1" value="i1" />
         <ConnectionLabelOverride name="signal_in2" value="i2" />
@@ -19,7 +19,7 @@
         <ConnectionLabelOverride name="signal_in8" value="i8" />
         <ConnectionLabelOverride name="signal_in9" value="i9" />
       </InputNode>
-      <OutputNode pos="512,0">
+      <OutputNode pos="896,0">
         <ConnectionLabelOverride name="signal_out0" value="o0" />
         <ConnectionLabelOverride name="signal_out1" value="o1" />
         <ConnectionLabelOverride name="signal_out2" value="o2" />

@@ -9,10 +9,12 @@ public sealed record CircuitBoxLayout(
     Vector2 OutputNode
 )
 {
-    private const float ColumnPitch = 512;
+    private const float WidestComponentWidth = 768;
+    private const float ColumnGap = 128;
+    private const float ColumnPitch = WidestComponentWidth + ColumnGap;
     private const float RowGap = 96;
     private const float ColumnHeightLimit = 1536;
-    private const int ColumnsPerBand = 12;
+    private const int ColumnsPerBand = 7;
     private const float NodePadding = 64;
     private const float PinHeight = 32;
 

@@ -7,10 +7,10 @@
     <ItemContainer contained="" />
     <CircuitBox>
       <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
-      <InputNode pos="-512,0">
+      <InputNode pos="-896,0">
         <ConnectionLabelOverride name="signal_in0" value="a" />
       </InputNode>
-      <OutputNode pos="512,0">
+      <OutputNode pos="896,0">
         <ConnectionLabelOverride name="signal_out0" value="a" />
       </OutputNode>
       <Wire id="0" backingitemid="" prefab="wire">

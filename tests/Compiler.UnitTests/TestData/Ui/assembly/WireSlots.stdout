@@ -7,46 +7,46 @@
     <ItemContainer contained="36;37;38;39;40;41;42;43;44;45;46;47;48;49;50;51;52;53;54;55;56;57;58;59;60;61;62;63;64;65;66;67,68" />
     <CircuitBox>
       <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
-      <InputNode pos="-3328,0">
+      <InputNode pos="-3584,0">
         <ConnectionLabelOverride name="signal_in0" value="a" />
       </InputNode>
-      <OutputNode pos="3328,0">
+      <OutputNode pos="3584,0">
         <ConnectionLabelOverride name="signal_out0" value="out" />
       </OutputNode>
-      <Component id="0" position="-2816,384" backingitemid="0,0" usedresource="fpgacircuit" />
-      <Component id="1" position="-2304,384" backingitemid="1,0" usedresource="fpgacircuit" />
-      <Component id="2" position="-1792,384" backingitemid="2,0" usedresource="fpgacircuit" />
-      <Component id="3" position="-1280,384" backingitemid="3,0" usedresource="fpgacircuit" />
-      <Component id="4" position="-768,384" backingitemid="4,0" usedresource="fpgacircuit" />
-      <Component id="5" position="-256,384" backingitemid="5,0" usedresource="fpgacircuit" />
-      <Component id="6" position="256,384" backingitemid="6,0" usedresource="fpgacircuit" />
-      <Component id="7" position="768,384" backingitemid="7,0" usedresource="fpgacircuit" />
-      <Component id="8" position="1280,384" backingitemid="8,0" usedresource="fpgacircuit" />
-      <Component id="9" position="1792,384" backingitemid="9,0" usedresource="fpgacircuit" />
-      <Component id="10" position="2304,384" backingitemid="10,0" usedresource="fpgacircuit" />
-      <Component id="11" position="2816,384" backingitemid="11,0" usedresource="fpgacircuit" />
-      <Component id="12" position="-2816,-64" backingitemid="12,0" usedresource="fpgacircuit" />
-      <Component id="13" position="-2304,-64" backingitemid="13,0" usedresource="fpgacircuit" />
-      <Component id="14" position="-1792,-64" backingitemid="14,0" usedresource="fpgacircuit" />
-      <Component id="15" position="-1280,-64" backingitemid="15,0" usedresource="fpgacircuit" />
-      <Component id="16" position="-768,-64" backingitemid="16,0" usedresource="fpgacircuit" />
-      <Component id="17" position="-2304,160" backingitemid="17,0" usedresource="fpgacircuit" />
-      <Component id="18" position="-1792,160" backingitemid="18,0" usedresource="fpgacircuit" />
-      <Component id="19" position="-1280,160" backingitemid="19,0" usedresource="fpgacircuit" />
-      <Component id="20" position="-768,160" backingitemid="20,0" usedresource="fpgacircuit" />
-      <Component id="21" position="-256,160" backingitemid="21,0" usedresource="fpgacircuit" />
-      <Component id="22" position="256,160" backingitemid="22,0" usedresource="fpgacircuit" />
-      <Component id="23" position="768,160" backingitemid="23,0" usedresource="fpgacircuit" />
-      <Component id="24" position="1280,160" backingitemid="24,0" usedresource="fpgacircuit" />
-      <Component id="25" position="1792,160" backingitemid="25,0" usedresource="fpgacircuit" />
-      <Component id="26" position="2304,160" backingitemid="26,0" usedresource="fpgacircuit" />
-      <Component id="27" position="2816,160" backingitemid="27,0" usedresource="fpgacircuit" />
-      <Component id="28" position="-2816,-288" backingitemid="28,0" usedresource="fpgacircuit" />
-      <Component id="29" position="-2304,-288" backingitemid="29,0" usedresource="fpgacircuit" />
-      <Component id="30" position="-1792,-288" backingitemid="30,0" usedresource="fpgacircuit" />
-      <Component id="31" position="-1280,-288" backingitemid="31,0" usedresource="fpgacircuit" />
-      <Component id="32" position="-768,-288" backingitemid="32,0" usedresource="fpgacircuit" />
-      <Component id="33" position="-256,-64" backingitemid="33,0" usedresource="fpgacircuit" />
+      <Component id="0" position="-2688,608" backingitemid="0,0" usedresource="fpgacircuit" />
+      <Component id="1" position="-1792,608" backingitemid="1,0" usedresource="fpgacircuit" />
+      <Component id="2" position="-896,608" backingitemid="2,0" usedresource="fpgacircuit" />
+      <Component id="3" position="0,608" backingitemid="3,0" usedresource="fpgacircuit" />
+      <Component id="4" position="896,608" backingitemid="4,0" usedresource="fpgacircuit" />
+      <Component id="5" position="1792,608" backingitemid="5,0" usedresource="fpgacircuit" />
+      <Component id="6" position="2688,608" backingitemid="6,0" usedresource="fpgacircuit" />
+      <Component id="7" position="-2688,160" backingitemid="7,0" usedresource="fpgacircuit" />
+      <Component id="8" position="-1792,160" backingitemid="8,0" usedresource="fpgacircuit" />
+      <Component id="9" position="-896,160" backingitemid="9,0" usedresource="fpgacircuit" />
+      <Component id="10" position="0,160" backingitemid="10,0" usedresource="fpgacircuit" />
+      <Component id="11" position="896,160" backingitemid="11,0" usedresource="fpgacircuit" />
+      <Component id="12" position="1792,160" backingitemid="12,0" usedresource="fpgacircuit" />
+      <Component id="13" position="2688,160" backingitemid="13,0" usedresource="fpgacircuit" />
+      <Component id="14" position="-2688,-288" backingitemid="14,0" usedresource="fpgacircuit" />
+      <Component id="15" position="-1792,-288" backingitemid="15,0" usedresource="fpgacircuit" />
+      <Component id="16" position="-896,-288" backingitemid="16,0" usedresource="fpgacircuit" />
+      <Component id="17" position="-1792,384" backingitemid="17,0" usedresource="fpgacircuit" />
+      <Component id="18" position="-896,384" backingitemid="18,0" usedresource="fpgacircuit" />
+      <Component id="19" position="0,384" backingitemid="19,0" usedresource="fpgacircuit" />
+      <Component id="20" position="896,384" backingitemid="20,0" usedresource="fpgacircuit" />
+      <Component id="21" position="1792,384" backingitemid="21,0" usedresource="fpgacircuit" />
+      <Component id="22" position="2688,384" backingitemid="22,0" usedresource="fpgacircuit" />
+      <Component id="23" position="-2688,-64" backingitemid="23,0" usedresource="fpgacircuit" />
+      <Component id="24" position="-1792,-64" backingitemid="24,0" usedresource="fpgacircuit" />
+      <Component id="25" position="-896,-64" backingitemid="25,0" usedresource="fpgacircuit" />
+      <Component id="26" position="0,-64" backingitemid="26,0" usedresource="fpgacircuit" />
+      <Component id="27" position="896,-64" backingitemid="27,0" usedresource="fpgacircuit" />
+      <Component id="28" position="1792,-64" backingitemid="28,0" usedresource="fpgacircuit" />
+      <Component id="29" position="2688,-64" backingitemid="29,0" usedresource="fpgacircuit" />
+      <Component id="30" position="-2688,-512" backingitemid="30,0" usedresource="fpgacircuit" />
+      <Component id="31" position="-1792,-512" backingitemid="31,0" usedresource="fpgacircuit" />
+      <Component id="32" position="-896,-512" backingitemid="32,0" usedresource="fpgacircuit" />
+      <Component id="33" position="0,-288" backingitemid="33,0" usedresource="fpgacircuit" />
       <Wire id="0" backingitemid="0,0" prefab="wire">
         <From name="signal_out" target="0" />
         <To name="signal_in2" target="17" />

@@ -7,14 +7,14 @@
     <ItemContainer contained="4" />
     <CircuitBox>
       <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
-      <InputNode pos="-768,0">
+      <InputNode pos="-1344,0">
         <ConnectionLabelOverride name="signal_in0" value="signal" />
       </InputNode>
-      <OutputNode pos="768,0">
+      <OutputNode pos="1344,0">
         <ConnectionLabelOverride name="signal_out0" value="checked" />
       </OutputNode>
-      <Component id="0" position="-256,80" backingitemid="0,0" usedresource="fpgacircuit" />
-      <Component id="1" position="256,48" backingitemid="1,0" usedresource="fpgacircuit" />
+      <Component id="0" position="-448,80" backingitemid="0,0" usedresource="fpgacircuit" />
+      <Component id="1" position="448,48" backingitemid="1,0" usedresource="fpgacircuit" />
       <Wire id="0" backingitemid="0,0" prefab="wire">
         <From name="signal_out" target="0" />
         <To name="signal_in" target="1" />

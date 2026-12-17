@@ -7,17 +7,17 @@
     <ItemContainer contained="5;6" />
     <CircuitBox>
       <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
-      <InputNode pos="-768,0">
+      <InputNode pos="-1344,0">
         <ConnectionLabelOverride name="signal_in0" value="a" />
         <ConnectionLabelOverride name="signal_in1" value="b" />
       </InputNode>
-      <OutputNode pos="768,0">
+      <OutputNode pos="1344,0">
         <ConnectionLabelOverride name="signal_out0" value="sum" />
         <ConnectionLabelOverride name="signal_out1" value="scaled" />
       </OutputNode>
-      <Component id="0" position="-256,160" backingitemid="0,0" usedresource="fpgacircuit" />
-      <Component id="1" position="-256,-64" backingitemid="1,0" usedresource="fpgacircuit" />
-      <Component id="2" position="256,160" backingitemid="2,0" usedresource="fpgacircuit" />
+      <Component id="0" position="-448,160" backingitemid="0,0" usedresource="fpgacircuit" />
+      <Component id="1" position="-448,-64" backingitemid="1,0" usedresource="fpgacircuit" />
+      <Component id="2" position="448,160" backingitemid="2,0" usedresource="fpgacircuit" />
       <Wire id="0" backingitemid="0,0" prefab="wire">
         <From name="signal_out" target="1" />
         <To name="signal_in1" target="2" />
