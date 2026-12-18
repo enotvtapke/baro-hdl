@@ -16,8 +16,9 @@ public class PipelineTest
     {
         var files = new Dictionary<string, string>(otherFiles ?? []) { [MainPath] = mainSource };
         var diagnostics = new DiagnosticsContainer();
-        var sources = new SourceManager(new InMemoryFileSystem(files));
-        var entry = new SourceFile(new AbsolutePath(MainPath), mainSource);
+        var sources = new SourceManager([], new InMemoryFileSystem(files));
+        var mainFile = new AbsolutePath(MainPath);
+        var entry = new SourceFile(new ModuleLocation(new FolderPackage(mainFile.Parent), mainFile.FileName), mainSource);
         var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), new CompilerLimits());
         return (new Compiler.Pipeline.Pipeline(context), new CompilationUnit(entry), diagnostics);
     }
@@ -33,7 +34,7 @@ public class PipelineTest
     [Fact]
     public void Run_StopsAfterRequestedStage()
     {
-        var (pipeline, program, diagnostics) = Setup("import \"missing.trm\"\ninput a\n{ a }");
+        var (pipeline, program, diagnostics) = Setup("import \"/missing.trm\"\ninput a\n{ a }");
         var ran = new List<Stage>();
 
         var result = pipeline.Run(program, Stage.Parse, (pass, _) => ran.Add(pass.Stage));
@@ -46,7 +47,7 @@ public class PipelineTest
     [Fact]
     public void Run_StopsAtFirstFailingPass()
     {
-        var (pipeline, program, diagnostics) = Setup("import \"missing.trm\"\ninput a\n{ a }");
+        var (pipeline, program, diagnostics) = Setup("import \"/missing.trm\"\ninput a\n{ a }");
         var ran = new List<Stage>();
 
         pipeline.Run(program, afterPass: (pass, _) => ran.Add(pass.Stage));

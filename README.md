@@ -53,7 +53,7 @@ never learns that it was written with macros.
 ## A tour of the language
 
 ```
-import "lib.trm"                                 // brings in `pub macro Average(a, b) = (a + b) / 2`
+import "/lib.trm"                                // brings in `pub macro Average(a, b) = (a + b) / 2`
 
 const MARGIN = 2 * 250                           // folded at compile time
 
@@ -89,7 +89,9 @@ gate = Relay[IsOn = false](signal_in1 = Average(reactor, turbine), set_state = c
   components.
 * Blocks are expressions with their own scope; constants and macros defined in a block can refer to each other in any
   order.
-* `import` makes the `pub` definitions of another file visible.
+* `import` makes the `pub` definitions of another module visible. A module is a `.trm` file and belongs to a package,
+  a folder of modules. `import "/lib.trm"` names a module of the importing file's own package, counted from the
+  package folder; `import "geometry/vector.trm"` names a module of the package `geometry`.
 
 This program compiles to 13 components. The macros `above`, `any`, `debounced` and `Average`, the constant `MARGIN`
 and the closure returned by `above` leave no trace in the circuit.
@@ -169,16 +171,17 @@ Greater#1.signal_out -> overheated
 And#4.signal_out -> normal
 ```
 
-A diagnostic, for a program that uses a signal as a setting and compares a signal with a string:
+A diagnostic, for a program `examples/bad.trm` that uses a signal as a setting and compares a signal with a string.
+A location names the package, which for a compiled file is its folder, and the module inside it:
 
 ```
 Error: Setting 'Delay' must be static, but its value is a signal
-At bad.trm:2:24
+At examples/bad.trm:2:24
 2 | { alarm: Delay[Delay = temperature](temperature > "hot") }
                            ^^^^^^^^^^^
 
 Error: Unsupported operand types
-At bad.trm:2:37
+At examples/bad.trm:2:37
 2 | { alarm: Delay[Delay = temperature](temperature > "hot") }
                                         ^^^^^^^^^^^^^^^^^^^
 ```
@@ -200,6 +203,11 @@ dotnet run --project src/Compiler.Cli -- alarm.trm -o alarm.xml
 | `--ids` | show symbol ids next to names in printed IR |
 | `--recursion-limit <depth>` | maximum nesting depth of macro calls, 128 by default |
 | `--expansion-limit <calls>` | maximum number of macro calls expanded in one compilation, 100000 by default |
+| `--source-roots <folder>...` | folders that contain packages; each subfolder is a package that imports can name |
+
+Packages are looked up by name in the source roots given with `--source-roots`; a name found in more than one of
+them is reported as ambiguous. A compiled file that lies inside one of those packages is a module of it. Any other
+compiled file is a module of a package made of its own folder.
 
 To load the result into the game, open the submarine editor and drag the `.xml` file onto the game window, or copy its
 contents and choose "Paste Assembly" in the menu opened with Shift + right click. Inputs and outputs take the pins of

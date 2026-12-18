@@ -1,0 +1,5 @@
+// check-fail
+import "/auxiliary/scale.trm"
+
+input x
+{ scaled: Scaled(x) }

@@ -5,14 +5,16 @@ namespace Compiler.Support;
 
 public static class Constants
 {
-    private static readonly SourceFile SyntheticSourceFile =
-        new(new AbsolutePath(OperatingSystem.IsWindows() ? @"C:\synthetic" : "/synthetic"), "");
+    private static readonly Package BuiltInPackage = new VirtualPackage("builtin");
     
-    private static readonly SourceFile PreludeSourceFile =
-        SyntheticSourceFile with { Path = SyntheticSourceFile.Path.Combine("prelude") };
-    
+    private static readonly Package SyntheticPackage = new VirtualPackage("builtin");
+
+    private static readonly SourceFile SyntheticSourceFile = new(new ModuleLocation(SyntheticPackage, "synthetic"), "");
+
+    private static readonly SourceFile PreludeSourceFile = new(new ModuleLocation(BuiltInPackage, "prelude"), "");
+
     public static SourceFile InMemorySourceFile(string text) =>
-        new(SyntheticSourceFile.Path.Combine("program.trm"), text);
+        new(new ModuleLocation(new VirtualPackage("program"), "main.trm"), text);
 
     public static readonly SourceSection PreludeSourceSection =
         new(-1, -1, -1, -1, PreludeSourceFile);

@@ -12,12 +12,15 @@ public sealed record Compilation(Circuit? Circuit, DiagnosticsContainer Diagnost
 
 public static class ProgramCompiler
 {
-    public static Compilation Compile(string text, CompilerLimits? limits = null)
+    public static Compilation Compile(
+        string text,
+        IReadOnlyList<AbsolutePath>? sourceRoots = null,
+        CompilerLimits? limits = null
+    )
     {
         var diagnostics = new DiagnosticsContainer();
-        var context = new CompilationContext(
-            diagnostics, new SourceManager(new NoFileSystem()), new SymbolFactory(), limits ?? new CompilerLimits()
-        );
+        var sources = new SourceManager(sourceRoots ?? [], new FileSystem());
+        var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), limits ?? new CompilerLimits());
         var program = new Pipeline.Pipeline(context).Run(new CompilationUnit(Constants.InMemorySourceFile(text)));
         var circuit = diagnostics.HasErrors
             ? null

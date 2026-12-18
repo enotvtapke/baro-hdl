@@ -12,45 +12,50 @@ public class BaroImportsResolver(
     SymbolFactory symbolFactory
 )
 {
-    public IReadOnlyDictionary<AbsolutePath, BaroModule?> Resolve(BaroModule module)
+    public IReadOnlyDictionary<ModuleLocation, BaroModule?> Resolve(BaroModule module)
     {
-        var resolvedModules = new Dictionary<AbsolutePath, BaroModule?>();
-        ResolveInternal(BuiltIns.Prelude, new Stack<AbsolutePath>(), resolvedModules);
-        ResolveInternal(module, new Stack<AbsolutePath>(), resolvedModules);
+        var resolvedModules = new Dictionary<ModuleLocation, BaroModule?>();
+        ResolveInternal(BuiltIns.Prelude, new Stack<ModuleLocation>(), resolvedModules);
+        ResolveInternal(module, new Stack<ModuleLocation>(), resolvedModules);
         return resolvedModules;
     }
 
     private void ResolveInternal(
         BaroModule module,
-        Stack<AbsolutePath> resolvingModules,
-        Dictionary<AbsolutePath, BaroModule?> resolvedModules
+        Stack<ModuleLocation> resolvingModules,
+        Dictionary<ModuleLocation, BaroModule?> resolvedModules
     )
     {
-        var importerPath = module.SourceSection.SourceFile.Path;
+        var importerLocation = module.SourceSection.SourceFile.Location;
 
-        resolvingModules.Push(importerPath);
+        resolvingModules.Push(importerLocation);
         var imports = new List<BaroImport>(module.Imports.Count);
         foreach (var import in module.Imports)
         {
-            var targetPath = sourceManager.ResolveImport(importerPath, import.Path);
-            imports.Add(import with { ResolvedPath = targetPath });
-            if (resolvedModules.ContainsKey(targetPath)) continue;
-
-            if (resolvingModules.Contains(targetPath))
+            if (!sourceManager.ResolveImport(importerLocation, import.Path).TryGetValue(out var targetLocation, out var error))
             {
-                var importsChain = resolvingModules.Reverse().SkipWhile(p => p != targetPath);
+                diagnostics.Error(import, $"Cannot resolve import '{import.Path}': {error.Message}");
+                continue;
+            }
+
+            imports.Add(import with { ResolvedLocation = targetLocation });
+            if (resolvedModules.ContainsKey(targetLocation)) continue;
+
+            if (resolvingModules.Contains(targetLocation))
+            {
+                var importsChain = resolvingModules.Reverse().SkipWhile(p => p != targetLocation);
                 diagnostics.Error(
                     import,
-                    $"Circular import detected:\n{string.Join(" -> ", importsChain)} -> {targetPath}"
+                    $"Circular import detected:\n{string.Join(" -> ", importsChain)} -> {targetLocation}"
                 );
                 continue;
             }
 
-            sourceManager.Load(targetPath).Either(
+            sourceManager.Load(targetLocation).Either(
                 e =>
                 {
-                    diagnostics.Error(import, $"Cannot read module {targetPath}: {e.Message}");
-                    resolvedModules.Add(targetPath, null);
+                    diagnostics.Error(import, $"Cannot resolve import '{import.Path}': {e.Message}");
+                    resolvedModules.Add(targetLocation, null);
                 },
                 source =>
                 {
@@ -60,7 +65,7 @@ public class BaroImportsResolver(
                     }
                     else
                     {
-                        resolvedModules.Add(targetPath, null);
+                        resolvedModules.Add(targetLocation, null);
                     }
                 }
             );
@@ -97,7 +102,7 @@ public class BaroImportsResolver(
         }
 
         resolvedModules.Add(
-            importerPath,
+            importerLocation,
             module with
             {
                 Imports = imports, GlobalDefinitions = definitions, Main = symbolFactory.Bind(module.Main)

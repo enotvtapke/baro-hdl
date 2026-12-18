@@ -50,4 +50,60 @@ public class BaroDriverTest
         Assert.Empty(output.ToString());
         Assert.Empty(error.ToString());
     }
+
+    [Fact]
+    public void ImportsPackageFromSourceRoots()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "Main.trm");
+        var sourceRoot = Path.Combine(Path.GetTempPath(), "packages");
+        var fs = new InMemoryFileSystem(new Dictionary<string, string>
+        {
+            [path] = "import \"geometry/vector.trm\"\ninput a\n{ out: Double(a) }\n",
+            [Path.Combine(sourceRoot, "geometry", "vector.trm")] = "pub macro Double(x) = x + x\n"
+        });
+        var output = new StringWriter();
+        var error = new StringWriter();
+
+        var exitCode = new BaroDriver(output, error, fs)
+            .Run(path, new DriverOptions { Emit = EmitKind.Netlist, SourceRoots = [sourceRoot] });
+
+        Assert.Equal(BaroDriver.Success, exitCode);
+        Assert.Contains("Adder#0", output.ToString());
+        Assert.Empty(error.ToString());
+    }
+
+    [Fact]
+    public void FileInsidePackageFromSourceRoots_IsModuleOfThatPackage()
+    {
+        var sourceRoot = Path.Combine(Path.GetTempPath(), "packages");
+        var path = Path.Combine(sourceRoot, "geometry", "demos", "Main.trm");
+        var fs = new InMemoryFileSystem(new Dictionary<string, string>
+        {
+            [path] = "import \"/vector.trm\"\ninput a\n{ out: Double(a), unknown: Missing(a) }\n",
+            [Path.Combine(sourceRoot, "geometry", "vector.trm")] = "pub macro Double(x) = x + x\n"
+        });
+        var output = new StringWriter();
+        var error = new StringWriter();
+
+        var exitCode = new BaroDriver(output, error, fs).Run(path, new DriverOptions { SourceRoots = [sourceRoot] });
+
+        Assert.Equal(BaroDriver.CompilationFailed, exitCode);
+        Assert.StartsWith("Error: Unresolved reference 'Missing'\nAt geometry/demos/Main.trm:3:", error.ToString());
+    }
+
+    [Fact]
+    public void MissingSourceRoot_IsUsageError()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "Main.trm");
+        var sourceRoot = Path.Combine(Path.GetTempPath(), "no-packages-here");
+        var fs = new InMemoryFileSystem(new Dictionary<string, string> { [path] = "input a\n{ a }\n" });
+        var output = new StringWriter();
+        var error = new StringWriter();
+
+        var exitCode = new BaroDriver(output, error, fs).Run(path, new DriverOptions { SourceRoots = [sourceRoot] });
+
+        Assert.Equal(BaroDriver.UsageError, exitCode);
+        Assert.Empty(output.ToString());
+        Assert.Equal($"Source root {sourceRoot} is not a folder\n", error.ToString());
+    }
 }

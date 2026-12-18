@@ -17,10 +17,10 @@ public sealed class ReifyLiteralsPass(SymbolFactory symbols) : IPass
 
         return program with
         {
-            Modules = new Dictionary<AbsolutePath, BaroModule>
+            Modules = new Dictionary<ModuleLocation, BaroModule>
             {
-                [program.EntryPath] = reifier.VisitBaroModule(program.EntryModule),
-                [program.PreludeModule.SourceSection.SourceFile.Path] = program.PreludeModule
+                [program.EntryLocation] = reifier.VisitBaroModule(program.EntryModule),
+                [program.PreludeModule.SourceSection.SourceFile.Location] = program.PreludeModule
             }
         };
     }

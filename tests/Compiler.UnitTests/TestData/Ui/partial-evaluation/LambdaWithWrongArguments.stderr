@@ -1,20 +1,20 @@
 Error: Too many positional arguments: '<lambda>' takes 1 parameter but 2 were passed
-At LambdaWithWrongArguments.trm:4:33
+At partial-evaluation/LambdaWithWrongArguments.trm:4:33
 4 | { tooMany: ((value) = value)(x, x), missing: ((a, b) = a + b)(x), unknown: ((value) = value)(other = x) }
                                     ^
 
 Error: No value passed for parameter 'b'
-At LambdaWithWrongArguments.trm:4:46
+At partial-evaluation/LambdaWithWrongArguments.trm:4:46
 4 | { tooMany: ((value) = value)(x, x), missing: ((a, b) = a + b)(x), unknown: ((value) = value)(other = x) }
                                                  ^^^^^^^^^^^^^^^^^^^
 
 Error: Unknown parameter 'other': macro '<lambda>' takes 'value'
-At LambdaWithWrongArguments.trm:4:94
+At partial-evaluation/LambdaWithWrongArguments.trm:4:94
 4 | { tooMany: ((value) = value)(x, x), missing: ((a, b) = a + b)(x), unknown: ((value) = value)(other = x) }
                                                                                                  ^^^^^
 
 Error: No value passed for parameter 'value'
-At LambdaWithWrongArguments.trm:4:76
+At partial-evaluation/LambdaWithWrongArguments.trm:4:76
 4 | { tooMany: ((value) = value)(x, x), missing: ((a, b) = a + b)(x), unknown: ((value) = value)(other = x) }
                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -333,9 +333,9 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     
     private SourceSection Span(SourceSection first, SourceSection last)
     {
-        if (first.SourceFile.Path != last.SourceFile.Path)
+        if (first.SourceFile.Location != last.SourceFile.Location)
             throw new BaroCompilationException($"Cannot build source section spanning sections from different files:\n" +
-                                               $"{first.SourceFile.Path} and {last.SourceFile.Path}");
+                                               $"{first.SourceFile.Location} and {last.SourceFile.Location}");
         return first with { EndOffset = last.EndOffset };
     }
     

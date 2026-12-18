@@ -6,19 +6,19 @@ using Compiler.Support;
 namespace Compiler.Lowerings.NameResolution;
 
 public sealed class BaroVariablesResolver(
-    IReadOnlyDictionary<AbsolutePath, BaroModule> modules,
+    IReadOnlyDictionary<ModuleLocation, BaroModule> modules,
     SymbolFactory symbolFactory,
     DiagnosticsContainer diagnostics
 ) : BaroTransformer
 {
-    private readonly Dictionary<AbsolutePath, ModuleScope> _scopes = [];
+    private readonly Dictionary<ModuleLocation, ModuleScope> _scopes = [];
     private readonly Dictionary<string, ImportAliasSymbol> _importAliases = [];
     private readonly ScopeStack _localsScope = new();
     private BaroModule? _module;
 
     private BaroModule Module => _module ?? throw new BaroCompilationException("No module is being resolved");
 
-    private ModuleScope Scope => ScopeOf(Module.SourceSection.SourceFile.Path);
+    private ModuleScope Scope => ScopeOf(Module.SourceSection.SourceFile.Location);
 
     public override BaroModule VisitBaroModule(BaroModule node)
     {
@@ -118,7 +118,7 @@ public sealed class BaroVariablesResolver(
         IBaroExpression target = VisitAndCast(node.Target);
         if (target is BaroReference { Symbol: ImportAliasSymbol symbol })
         {
-            if (ScopeOf(symbol.Path).PublicGlobals.TryGetValue(node.MemberName.Name, out var globalSymbol))
+            if (ScopeOf(symbol.Location).PublicGlobals.TryGetValue(node.MemberName.Name, out var globalSymbol))
             {
                 return new BaroReference(node.MemberName)
                 {
@@ -130,7 +130,7 @@ public sealed class BaroVariablesResolver(
             {
                 return new BaroReference(node.MemberName)
                 {
-                    SourceSection = node.SourceSection, Symbol = modules[symbol.Path].Main.Symbol
+                    SourceSection = node.SourceSection, Symbol = modules[symbol.Location].Main.Symbol
                 };
             }
 
@@ -184,7 +184,7 @@ public sealed class BaroVariablesResolver(
         if (_importAliases.TryGetValue(name, out var moduleSymbol)) return moduleSymbol;
         List<DefinitionSymbol> candidates = [];
         foreach (var import in Module.Imports.Select(i =>
-                     i.ResolvedPath ?? throw new BaroCompilationException($"Import is unresolved: {i}")
+                     i.ResolvedLocation ?? throw new BaroCompilationException($"Import is unresolved: {i}")
                  ))
         {
             if (!ScopeOf(import).PublicGlobals.TryGetValue(name, out var candidate)) continue;
@@ -194,7 +194,7 @@ public sealed class BaroVariablesResolver(
         switch (candidates.Count)
         {
             case 0:
-                if (ScopeOf(Constants.PreludeSourceSection.SourceFile.Path).PublicGlobals
+                if (ScopeOf(Constants.PreludeSourceSection.SourceFile.Location).PublicGlobals
                     .TryGetValue(name, out var builtIn))
                     return builtIn;
                 diagnostics.Error(reference, $"Unresolved reference '{name}'");
@@ -208,11 +208,11 @@ public sealed class BaroVariablesResolver(
         }
     }
     
-    private ModuleScope ScopeOf(AbsolutePath path)
+    private ModuleScope ScopeOf(ModuleLocation location)
     {
-        if (_scopes.TryGetValue(path, out var scope)) return scope;
-        scope = ModuleScope.Of(modules[path]);
-        _scopes[path] = scope;
+        if (_scopes.TryGetValue(location, out var scope)) return scope;
+        scope = ModuleScope.Of(modules[location]);
+        _scopes[location] = scope;
         return scope;
     }
     

@@ -1,4 +1,4 @@
-import "auxiliary/lib.trm" as lib
+import "/auxiliary/lib.trm" as lib
 
 input a#0
 

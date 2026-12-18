@@ -23,6 +23,7 @@ public sealed record DriverOptions
     public EmitKind Emit { get; init; } = EmitKind.Assembly;
     public string? OutputPath { get; init; }
     public CompilerLimits Limits { get; init; } = new();
+    public IReadOnlyList<string> SourceRoots { get; init; } = [];
 }
 
 public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = null, IFileSystem? fileSystem = null)
@@ -40,9 +41,16 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         options ??= new DriverOptions();
 
         var diagnostics = new DiagnosticsContainer(Report);
-        var sources = new SourceManager(_fileSystem);
-        var entryPath = new AbsolutePath(Path.GetFullPath(path));
-        if (!sources.Load(entryPath).TryGetValue(out var entryFile, out var error))
+        var sourceRoots = options.SourceRoots.Select(root => new AbsolutePath(Path.GetFullPath(root))).ToList();
+        if (sourceRoots.FirstOrDefault(root => !_fileSystem.DirectoryExists(root.Path)) is { } missingRoot)
+        {
+            _error.WriteLine($"Source root {missingRoot} is not a folder");
+            return UsageError;
+        }
+
+        var sources = new SourceManager(sourceRoots, _fileSystem);
+        var entry = sources.ToModule(new AbsolutePath(Path.GetFullPath(path)));
+        if (!sources.Load(entry).TryGetValue(out var entryFile, out var error))
         {
             _error.WriteLine($"Cannot read file at path {path}: {error.Message}");
             return UsageError;
@@ -64,7 +72,7 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         void PrintAfterPass(IPass pass, CompilationUnit p)
         {
             _error.WriteLine($"// ==== IR after {pass.Stage} ====");
-            if (p.Modules.TryGetValue(p.EntryPath, out var module))
+            if (p.Modules.TryGetValue(p.EntryLocation, out var module))
                 _error.Write(BaroPrinter.Print(module, options.ShowSymbolIds));
             else
                 _error.WriteLine("// <no IR: pass failed>");
@@ -100,7 +108,7 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
         if (options.Emit == EmitKind.Netlist) return NetlistPrinter.Print(netlist);
 
-        var name = Path.GetFileNameWithoutExtension(program.EntryPath.FileName);
+        var name = Path.GetFileNameWithoutExtension(program.EntryLocation.PathInPackage);
         return Circuit.Place(netlist, diagnostics) is { } circuit
             ? ItemAssemblyWriter.Write(circuit.Netlist, circuit.Layout, name)
             : null;

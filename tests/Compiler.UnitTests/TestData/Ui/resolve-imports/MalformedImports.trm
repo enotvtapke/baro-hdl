@@ -1,0 +1,9 @@
+// compile-flags: --source-roots $DIR/resolve-imports/auxiliary/libs
+// check-fail
+import "lib.trm"
+import "geometry/../../Imports.trm"
+import "geometry/vector.txt"
+import "/auxiliary\lib.trm"
+
+input x
+{ x }

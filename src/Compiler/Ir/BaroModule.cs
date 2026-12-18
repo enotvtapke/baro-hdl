@@ -8,4 +8,4 @@ public record BaroModule(
     BaroMacroDefinition Main
 ) : BaroNode;
 
-public record BaroImport(string Path, BaroIdentifier? Alias = null, AbsolutePath? ResolvedPath = null) : BaroNode;
+public record BaroImport(string Path, BaroIdentifier? Alias = null, ModuleLocation? ResolvedLocation = null) : BaroNode;

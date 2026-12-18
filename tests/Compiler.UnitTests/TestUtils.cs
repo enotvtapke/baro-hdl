@@ -11,7 +11,8 @@ internal static class TestUtils
     internal static BaroModule Parse(string text, string path="/tmp/Fake.trm")
     {
         var diagnostics = new DiagnosticsContainer();
-        var module = Parsing.Parse(new SourceFile(new AbsolutePath(path), text), diagnostics);
+        var file = new AbsolutePath(path);
+        var module = Parsing.Parse(new SourceFile(new ModuleLocation(new FolderPackage(file.Parent), file.FileName), text), diagnostics);
 
         if (module is null)
         {
@@ -45,6 +46,9 @@ internal sealed class InMemoryFileSystem(IReadOnlyDictionary<string, string> fil
 
     public string ReadAllText(string path) =>
         files.TryGetValue(path, out var text) ? text : throw new FileNotFoundException(path);
+
+    public bool DirectoryExists(string path) =>
+        files.Keys.Any(file => file.StartsWith(path + Path.DirectorySeparatorChar, StringComparison.Ordinal));
 
     public void WriteAllText(string path, string text) => Written[path] = text;
 }

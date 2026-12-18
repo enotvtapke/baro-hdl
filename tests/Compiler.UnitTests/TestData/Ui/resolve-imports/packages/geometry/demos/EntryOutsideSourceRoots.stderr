@@ -1,0 +1,5 @@
+Error: Cannot resolve import '/auxiliary/scale.trm': the module demos/auxiliary/scale.trm does not exist
+At demos/EntryOutsideSourceRoots.trm:2:1
+2 | import "/auxiliary/scale.trm"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

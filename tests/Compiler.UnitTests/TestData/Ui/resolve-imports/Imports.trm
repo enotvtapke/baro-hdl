@@ -1,6 +1,6 @@
 // compile-flags: --stop-after=ResolveImports --ids
-import "auxiliary/lib.trm"
-import "auxiliary/lib.trm" as lib
+import "/auxiliary/lib.trm"
+import "/auxiliary/lib.trm" as lib
 
 const LIMIT = 3
 

@@ -102,7 +102,7 @@ public class BaroPrinterTest
     [Fact]
     public void Print_RendersNodesWithoutSurfaceSyntax()
     {
-        var section = new SourceSection(1, 0, 0, 0, new SourceFile(new AbsolutePath("/tmp/Fake.trm"), ""));
+        var section = new SourceSection(1, 0, 0, 0, new SourceFile(new ModuleLocation(new FolderPackage(new AbsolutePath("/tmp")), "Fake.trm"), ""));
         var wire = new BaroReference(new BaroIdentifier("a") { SourceSection = section })
             { SourceSection = section };
 
@@ -120,7 +120,7 @@ public class BaroPrinterTest
     [Fact]
     public void Print_RendersBuiltInDefinition()
     {
-        var section = new SourceSection(1, 0, 0, 0, new SourceFile(new AbsolutePath("/tmp/Fake.trm"), ""));
+        var section = new SourceSection(1, 0, 0, 0, new SourceFile(new ModuleLocation(new FolderPackage(new AbsolutePath("/tmp")), "Fake.trm"), ""));
 
         var withSettings = new BaroBuiltInDefinition(
             BuiltIn.Delay,

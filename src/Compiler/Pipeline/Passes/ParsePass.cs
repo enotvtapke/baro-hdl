@@ -20,6 +20,6 @@ public sealed class ParsePass(DiagnosticsContainer diagnostics) : IPass
             return program;
         }
 
-        return program with { Modules = new Dictionary<AbsolutePath, BaroModule> { [program.EntryPath] = module } };
+        return program with { Modules = new Dictionary<ModuleLocation, BaroModule> { [program.EntryLocation] = module } };
     }
 }
