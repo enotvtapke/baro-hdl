@@ -1,3 +1,5 @@
+using Compiler.Cli;
+
 namespace Compiler.UnitTests;
 
 public class BaroCliTest

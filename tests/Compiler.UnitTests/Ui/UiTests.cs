@@ -1,3 +1,4 @@
+using Compiler.Cli;
 using static Compiler.UnitTests.TestUtils;
 
 namespace Compiler.UnitTests.Ui;

@@ -6,7 +6,7 @@ using Compiler.Pipeline;
 using Compiler.Source;
 using Compiler.Target;
 
-namespace Compiler;
+namespace Compiler.Cli;
 
 public enum EmitKind
 {

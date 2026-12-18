@@ -20,6 +20,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\Compiler\Compiler.csproj"/>
+        <ProjectReference Include="..\..\src\Compiler.Cli\Compiler.Cli.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

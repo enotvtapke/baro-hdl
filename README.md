@@ -188,7 +188,7 @@ At bad.trm:2:37
 The compiler is written in C# and needs the .NET 10 SDK.
 
 ```
-dotnet run --project src/Compiler -- alarm.trm -o alarm.xml
+dotnet run --project src/Compiler.Cli -- alarm.trm -o alarm.xml
 ```
 
 | Option | Effect |
@@ -227,7 +227,8 @@ src/Compiler
     Netlist        netlist model, translation from IR, printer
     Target         circuit box limits, layout, item assembly writer
     Diagnostics    diagnostics and their rendering
-    BaroDriver.cs  runs the pipeline and the backend
+src/Compiler.Cli
+    BaroDriver.cs  runs the pipeline and the backend on files
     BaroCli.cs     command line
 tests/Compiler.UnitTests
 ```
