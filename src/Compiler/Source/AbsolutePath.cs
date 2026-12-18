@@ -1,17 +1,19 @@
 namespace Compiler.Source;
 
+using Paths = Path;
+
 public sealed record AbsolutePath
 {
     private static readonly StringComparer Comparer =
         OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     private static readonly char[] Separators =
-        [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar];
+        [Paths.DirectorySeparatorChar, Paths.AltDirectorySeparatorChar];
 
     public AbsolutePath(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        if (!System.IO.Path.IsPathFullyQualified(path))
+        if (!Paths.IsPathFullyQualified(path))
         {
             throw new ArgumentException($"Path should be absolute, but was '{path}'", nameof(path));
         }
@@ -22,11 +24,11 @@ public sealed record AbsolutePath
     public string Path { get; }
     
     public AbsolutePath Parent =>
-        System.IO.Path.GetDirectoryName(Path) is { Length: > 0 } parent ? new AbsolutePath(parent) : this;
+        Paths.GetDirectoryName(Path) is { Length: > 0 } parent ? new AbsolutePath(parent) : this;
 
-    public string FileName => System.IO.Path.GetFileName(Path); 
+    public string FileName => Paths.GetFileName(Path); 
     
-    public AbsolutePath Combine(string relativePath) => new(System.IO.Path.GetFullPath(relativePath, Path));
+    public AbsolutePath Combine(string relativePath) => new(Paths.GetFullPath(relativePath, Path));
 
     public bool Equals(AbsolutePath? other) => other is not null && Comparer.Equals(Path, other.Path);
 

@@ -1,0 +1,6 @@
+// compile-flags: --emit=netlist --source-roots $DIR/resolve-imports/auxiliary/libs
+import "geometry/vector.trm" as vector
+
+input x
+input y
+{ length: vector.Length(x, y) }

@@ -1,0 +1,6 @@
+// compile-flags: --source-roots $DIR/resolve-imports/auxiliary/libs
+// check-fail
+import "algebra/matrix.trm"
+
+input x
+{ x }

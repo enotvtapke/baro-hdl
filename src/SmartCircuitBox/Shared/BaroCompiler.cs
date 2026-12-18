@@ -55,7 +55,7 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         if (IsAssembling) return;
 
         Source = source;
-        Output = Build(ProgramCompiler.Compile(source), user);
+        Output = Build(ProgramCompiler.Compile(source, ModPackages.SourceRoots), user);
         PublishState();
     }
 

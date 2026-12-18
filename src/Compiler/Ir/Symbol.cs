@@ -67,18 +67,18 @@ public class ImportAliasSymbol : DeclaredSymbol
 {
     public ImportAliasSymbol(BaroImport import)
     {
-        if (import.ResolvedPath is not { } resolvedPath)
+        if (import.ResolvedLocation is not { } resolvedLocation)
             throw new BaroCompilationException($"Cannot generate symbol for unresolved import: {import}");
         if (import.Alias is null)
             throw new BaroCompilationException($"Cannot generate symbol for import without alias: {import}");
 
         Owner = import;
-        Path = resolvedPath;
+        Location = resolvedLocation;
         Name = import.Alias.Name;
     }
 
     public override BaroImport Owner { get; }
-    public AbsolutePath Path { get; }
+    public ModuleLocation Location { get; }
     public override string Name { get; }
 }
 

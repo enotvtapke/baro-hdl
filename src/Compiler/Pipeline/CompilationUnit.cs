@@ -4,15 +4,15 @@ using Compiler.Support;
 
 namespace Compiler.Pipeline;
 
-public sealed record CompilationUnit(SourceFile EntryFile, IReadOnlyDictionary<AbsolutePath, BaroModule> Modules)
+public sealed record CompilationUnit(SourceFile EntryFile, IReadOnlyDictionary<ModuleLocation, BaroModule> Modules)
 {
-    public CompilationUnit(SourceFile entryFile) : this(entryFile, new Dictionary<AbsolutePath, BaroModule>())
+    public CompilationUnit(SourceFile entryFile) : this(entryFile, new Dictionary<ModuleLocation, BaroModule>())
     {
     }
 
-    public AbsolutePath EntryPath => EntryFile.Path;
+    public ModuleLocation EntryLocation => EntryFile.Location;
 
-    public BaroModule EntryModule => Modules[EntryPath];
+    public BaroModule EntryModule => Modules[EntryLocation];
 
-    public BaroModule PreludeModule => Modules[Constants.PreludeSourceSection.SourceFile.Path];
+    public BaroModule PreludeModule => Modules[Constants.PreludeSourceSection.SourceFile.Location];
 }

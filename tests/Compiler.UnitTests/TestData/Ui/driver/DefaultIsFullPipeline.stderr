@@ -1,5 +1,5 @@
 Error: Unresolved reference 'Nope'
-At DefaultIsFullPipeline.trm:3:3
+At driver/DefaultIsFullPipeline.trm:3:3
 3 | { Nope(a) }
       ^^^^
 

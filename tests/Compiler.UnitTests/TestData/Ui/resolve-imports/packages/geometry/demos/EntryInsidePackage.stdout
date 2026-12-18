@@ -1,0 +1,10 @@
+input x
+
+output scaled
+
+Memory#0[Value="2"]
+Multiply#1
+
+x -> Multiply#1.signal_in1
+Memory#0.signal_out -> Multiply#1.signal_in2
+Multiply#1.signal_out -> scaled

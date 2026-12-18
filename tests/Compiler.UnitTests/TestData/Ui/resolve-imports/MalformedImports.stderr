@@ -1,0 +1,20 @@
+Error: Cannot resolve import 'lib.trm': name a package as 'package/module.trm' or a module of the same package as '/module.trm'
+At resolve-imports/MalformedImports.trm:3:1
+3 | import "lib.trm"
+    ^^^^^^^^^^^^^^^^
+
+Error: Cannot resolve import 'geometry/../../Imports.trm': each part between '/' must be a name made of letters, digits, '.', '-' and '_'
+At resolve-imports/MalformedImports.trm:4:1
+4 | import "geometry/../../Imports.trm"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Error: Cannot resolve import 'geometry/vector.txt': a module is a '.trm' file
+At resolve-imports/MalformedImports.trm:5:1
+5 | import "geometry/vector.txt"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Error: Cannot resolve import '/auxiliary\lib.trm': each part between '/' must be a name made of letters, digits, '.', '-' and '_'
+At resolve-imports/MalformedImports.trm:6:1
+6 | import "/auxiliary\lib.trm"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

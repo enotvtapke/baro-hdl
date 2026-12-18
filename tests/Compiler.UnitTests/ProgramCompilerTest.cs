@@ -1,5 +1,6 @@
 using Compiler.Diagnostics;
 using Compiler.Pipeline;
+using Compiler.Source;
 
 namespace Compiler.UnitTests;
 
@@ -24,18 +25,49 @@ public class ProgramCompilerTest
         var compilation = ProgramCompiler.Compile("{ out: missing }\n");
 
         Assert.Null(compilation.Circuit);
-        Assert.Contains("At program.trm:1:", DiagnosticRenderer.RenderAll(compilation.Diagnostics));
+        Assert.Contains("At program/main.trm:1:", DiagnosticRenderer.RenderAll(compilation.Diagnostics));
     }
 
     [Fact]
-    public void Import_IsReportedAsUnreadableModule()
+    public void ImportFromOwnPackage_IsRejectedBecauseTextIsTheOnlyModule()
     {
-        var compilation = ProgramCompiler.Compile("import \"lib.trm\"\ninput a\n{ a }\n");
+        var compilation = ProgramCompiler.Compile("import \"/lib.trm\"\ninput a\n{ a }\n");
 
         Assert.Null(compilation.Circuit);
         var error = Assert.Single(compilation.Diagnostics.Errors);
-        Assert.Contains("Cannot read module", error.Message);
-        Assert.Contains("files are not available here", error.Message);
+        Assert.Equal("Cannot resolve import '/lib.trm': package 'program' has no modules to import", error.Message);
+    }
+
+    [Fact]
+    public void ImportOfPackage_ReadsModuleFromSourceRoot()
+    {
+        var sourceRoot = Directory.CreateTempSubdirectory("baro-packages");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(sourceRoot.FullName, "geometry"));
+            File.WriteAllText(Path.Combine(sourceRoot.FullName, "geometry", "vector.trm"), "pub macro Double(x) = x + x\n");
+
+            var compilation = ProgramCompiler.Compile(
+                "import \"geometry/vector.trm\"\ninput a\n{ out: Double(a) }\n", [new AbsolutePath(sourceRoot.FullName)]
+            );
+
+            Assert.Empty(compilation.Diagnostics.Items);
+            Assert.Single(compilation.Circuit!.Netlist.Components);
+        }
+        finally
+        {
+            sourceRoot.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ImportOfPackage_FailsWithoutSourceRoots()
+    {
+        var compilation = ProgramCompiler.Compile("import \"geometry/vector.trm\"\ninput a\n{ a }\n");
+
+        Assert.Null(compilation.Circuit);
+        var error = Assert.Single(compilation.Diagnostics.Errors);
+        Assert.Equal("Cannot resolve import 'geometry/vector.trm': package 'geometry' is not found", error.Message);
     }
 
     [Fact]
@@ -54,7 +86,7 @@ public class ProgramCompilerTest
     {
         const string program = "macro inc(x) { x + 1 }\ninput a\n{ out: inc(inc(inc(a))) }\n";
 
-        var compilation = ProgramCompiler.Compile(program, new CompilerLimits { ExpansionLimit = 2 });
+        var compilation = ProgramCompiler.Compile(program, limits: new CompilerLimits { ExpansionLimit = 2 });
 
         Assert.Null(compilation.Circuit);
         Assert.Contains(compilation.Diagnostics.Errors, error => error.Message.StartsWith("Expansion limit of 2"));

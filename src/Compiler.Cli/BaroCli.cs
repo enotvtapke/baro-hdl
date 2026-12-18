@@ -52,6 +52,13 @@ public static class BaroCli
         "Maximum number of macro calls expanded in one compilation"
     );
 
+    private static readonly Option<string[]> SourceRoots = new("--source-roots")
+    {
+        Description = "Folders that contain packages, each subfolder is a package that imports can name",
+        HelpName = "folder",
+        AllowMultipleArgumentsPerToken = true
+    };
+
     private static readonly RootCommand Root = CreateRoot();
 
     public static int Main(string[] args) => Run(args, Console.Out, Console.Error);
@@ -75,7 +82,10 @@ public static class BaroCli
 
     private static RootCommand CreateRoot()
     {
-        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter, Emit, Output, RecursionLimit, ExpansionLimit };
+        var root = new RootCommand("Baro HDL compiler")
+        {
+            File, Ids, PrintAfterAll, StopAfter, Emit, Output, RecursionLimit, ExpansionLimit, SourceRoots
+        };
         root.SetAction(parseResult =>
         {
             var options = new DriverOptions
@@ -89,7 +99,8 @@ public static class BaroCli
                 {
                     RecursionLimit = parseResult.GetValue(RecursionLimit),
                     ExpansionLimit = parseResult.GetValue(ExpansionLimit)
-                }
+                },
+                SourceRoots = parseResult.GetValue(SourceRoots) ?? []
             };
             var configuration = parseResult.InvocationConfiguration;
             return new BaroDriver(configuration.Output, configuration.Error)

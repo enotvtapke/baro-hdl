@@ -1,0 +1,3 @@
+import "/shapes/scale.trm"
+
+pub macro Length(x, y) = Scaled(x) + Scaled(y)

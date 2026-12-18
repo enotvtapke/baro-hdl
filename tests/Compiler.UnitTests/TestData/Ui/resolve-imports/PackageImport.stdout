@@ -1,0 +1,18 @@
+input x
+input y
+
+output length
+
+Memory#0[Value="2"]
+Memory#1[Value="2"]
+Multiply#2
+Multiply#3
+Adder#4
+
+x -> Multiply#2.signal_in1
+Memory#0.signal_out -> Multiply#2.signal_in2
+y -> Multiply#3.signal_in1
+Memory#1.signal_out -> Multiply#3.signal_in2
+Multiply#2.signal_out -> Adder#4.signal_in1
+Multiply#3.signal_out -> Adder#4.signal_in2
+Adder#4.signal_out -> length

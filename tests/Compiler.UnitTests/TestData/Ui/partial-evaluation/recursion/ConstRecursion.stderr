@@ -1,6 +1,6 @@
 Error: Circular evaluation detected:
-ConstRecursion.trm:3:11 -> ConstRecursion.trm:7:11 -> ConstRecursion.trm:3:11
-At ConstRecursion.trm:3:11
+recursion/ConstRecursion.trm:3:11 -> recursion/ConstRecursion.trm:7:11 -> recursion/ConstRecursion.trm:3:11
+At recursion/ConstRecursion.trm:3:11
 3 | const a = 1 + b
               ^^^^^
 

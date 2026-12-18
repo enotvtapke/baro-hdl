@@ -28,7 +28,7 @@ public class UiTests
 
         var stdout = new StringWriter();
         var stderr = new StringWriter();
-        var exitCode = BaroCli.Run([path, ..directives.CompileFlags], stdout, stderr);
+        var exitCode = BaroCli.Run([path, ..directives.CompileFlags.Select(InTestData)], stdout, stderr);
 
         Golden.Verify(Normalize(stderr.ToString()), Path.ChangeExtension(path, ".stderr"));
         Golden.Verify(Normalize(stdout.ToString()), Path.ChangeExtension(path, ".stdout"));
@@ -36,6 +36,8 @@ public class UiTests
     }
 
     private static string Normalize(string output) => output.Replace(Root, "$DIR");
+
+    private static string InTestData(string flag) => flag.Replace("$DIR", Root);
 
     private sealed record Directives(IReadOnlyList<string> CompileFlags, bool CheckFail)
     {

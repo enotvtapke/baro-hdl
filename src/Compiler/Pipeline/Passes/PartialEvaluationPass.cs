@@ -32,10 +32,10 @@ public sealed class PartialEvaluationPass(
         
         return program with
         {
-            Modules = new Dictionary<AbsolutePath, BaroModule>
+            Modules = new Dictionary<ModuleLocation, BaroModule>
             {
-                [program.EntryPath] = module,
-                [program.PreludeModule.SourceSection.SourceFile.Path] = program.PreludeModule
+                [program.EntryLocation] = module,
+                [program.PreludeModule.SourceSection.SourceFile.Location] = program.PreludeModule
             }
         };
     }
