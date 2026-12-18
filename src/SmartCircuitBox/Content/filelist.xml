@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="Smart Circuit Box" modversion="1.0.0" corepackage="false" gameversion="1.15.40.0">
+  <PluginInfo file="%ModDir%/PluginInfo.xml" />
+  <Item file="%ModDir%/Items/smartcircuitbox.xml" />
+  <Text file="%ModDir%/Texts/English.xml" />
+</contentpackage>

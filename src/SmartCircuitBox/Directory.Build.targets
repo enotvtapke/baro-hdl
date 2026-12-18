@@ -1,0 +1,21 @@
+<Project>
+
+    <ItemGroup>
+        <Reference Include="@(GameReference)" HintPath="$(BarotraumaDir)/%(Identity).dll" Private="false"/>
+        <Compile Remove="$(MSBuildThisFileDirectory)**/Debugging/**" Condition="'$(Configuration)' != 'Debug'"/>
+    </ItemGroup>
+
+    <Target Name="RequireGame" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(BarotraumaDir)/BarotraumaCore.dll')">
+        <Error Text="Barotrauma was not found at '$(BarotraumaDir)'. Pass -p:BarotraumaDir=&lt;game folder&gt;."/>
+    </Target>
+
+    <Target Name="AssemblePackage" AfterTargets="Build">
+        <ItemGroup>
+            <PluginFile Include="$(OutDir)*.dll;$(OutDir)*.deps.json"/>
+            <ContentFile Include="$(MSBuildThisFileDirectory)Content/**/*"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(PackageDir)bin" SkipUnchangedFiles="true"/>
+        <Copy SourceFiles="@(ContentFile)" DestinationFolder="$(PackageDir)%(RecursiveDir)" SkipUnchangedFiles="true"/>
+    </Target>
+
+</Project>
