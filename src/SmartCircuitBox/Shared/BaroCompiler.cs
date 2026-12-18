@@ -1,6 +1,92 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using Barotrauma.Networking;
+using Compiler;
+using Compiler.Diagnostics;
+using Compiler.Target;
+using SmartCircuitBox.Circuits;
+using SmartCircuitBox.Networking;
 
 namespace SmartCircuitBox;
 
-public sealed partial class BaroCompiler(Item item, ContentXElement element) : ItemComponent(item, element);
+public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
+{
+    public const int MaxSourceLength = 16_000;
+
+    private const int FpgaContainerIndex = 2;
+    private static readonly Identifier Fpga = "fpgacircuit".ToIdentifier();
+
+    private CircuitAssembler? _assembly;
+
+    public BaroCompiler(Item item, ContentXElement element) : base(item, element)
+    {
+        IsActive = true;
+        InitProjSpecific();
+    }
+
+    [Serialize("", IsPropertySaveable.Yes)]
+    public string Source { get; set; } = "";
+
+    [Serialize("", IsPropertySaveable.Yes)]
+    public string Output { get; set; } = "";
+
+    public bool IsStarved { get; private set; }
+
+    public CircuitBox Box => Item.GetComponent<CircuitBox>();
+
+    public int InstalledFpgas => FpgaContainer.Inventory.AllItems.Count(fpga => fpga.Prefab.Identifier == Fpga);
+
+    public int RequiredFpgas => Box.Components.Count(IsCompiled);
+
+    public CompilerState State => new(Item.ID, Source, Output);
+
+    private bool IsAssembling => _assembly is { IsDone: false };
+
+    private ItemContainer FpgaContainer => Item.GetComponents<ItemContainer>().ElementAt(FpgaContainerIndex);
+
+    public static BaroCompiler? Find(ushort itemId) => (Entity.FindEntityByID(itemId) as Item)?.GetComponent<BaroCompiler>();
+
+    public bool IsCompiled(CircuitBoxComponent component) => component.UsedResource == Item.Prefab;
+
+    public override void Update(float deltaTime, Camera cam) => IsStarved = InstalledFpgas < RequiredFpgas;
+
+    public void Submit(string source, Character? user)
+    {
+        if (IsAssembling) return;
+
+        Source = source;
+        Output = Build(ProgramCompiler.Compile(source), user);
+        PublishState();
+    }
+
+    private string Build(Compilation compilation, Character? user)
+    {
+        var diagnostics = DiagnosticRenderer.RenderAll(compilation.Diagnostics);
+        if (compilation.Circuit is not { } circuit) return diagnostics;
+
+        var required = circuit.Netlist.Components.Count;
+        if (required > InstalledFpgas)
+            return $"Error: Circuit needs {required} FPGA circuits, but the box holds {InstalledFpgas}";
+
+        Rebuild(circuit, user);
+        var summary = $"Compiled into {required} components and {circuit.Netlist.Wires.Count} wires";
+        return diagnostics.Length == 0 ? summary : $"{diagnostics}\n\n{summary}";
+    }
+
+    private void Rebuild(Circuit circuit, Character? user)
+    {
+        Box.CreateRefundItemsForUsedResources(Box.Components.Select(component => component.ID).ToList(), user);
+        CircuitWiper.Wipe(Box);
+        _assembly = new CircuitAssembler(Box, circuit, user, compiledMarker: Item.Prefab);
+        PublishReset(_assembly.Ports);
+        _assembly.Assemble(onAssembled: () => PublishCircuit());
+    }
+
+    partial void InitProjSpecific();
+
+    partial void PublishState();
+
+    partial void PublishReset(PortLayout ports);
+
+    partial void PublishCircuit();
+}

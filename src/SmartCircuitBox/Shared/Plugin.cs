@@ -1,4 +1,5 @@
 using Barotrauma.Plugins;
+using SmartCircuitBox.Networking;
 
 namespace SmartCircuitBox;
 
@@ -7,6 +8,8 @@ public sealed partial class Plugin : IBarotraumaPlugin
     public void Init()
     {
         ItemComponentRegistrar.RegisterItemComponent<BaroCompiler>();
+        GameNetwork.RegisterNetworkHeaders<CompilerMessage>();
+        RegisterNetworkHandlers();
     }
 
     public void OnContentLoaded()
@@ -16,4 +19,6 @@ public sealed partial class Plugin : IBarotraumaPlugin
     public void Dispose()
     {
     }
+
+    private partial void RegisterNetworkHandlers();
 }
