@@ -10,6 +10,7 @@ public sealed partial class Plugin : IBarotraumaPlugin
         ItemComponentRegistrar.RegisterItemComponent<BaroCompiler>();
         GameNetwork.RegisterNetworkHeaders<CompilerMessage>();
         RegisterNetworkHandlers();
+        HarmonyProvider.PatchAll();
     }
 
     public void OnContentLoaded()
