@@ -226,7 +226,11 @@ fabricated from the same materials as a circuit box, with two windows:
 Compile replaces the whole circuit with the one built from the program, so changes made by hand in the Circuit window
 last until the next compilation. FPGA circuits stay in the slot and are not consumed: a program compiles only if the
 slot holds one FPGA per component, and a compiled circuit stops passing signals while the slot holds fewer than it
-needs. `import` is not available in the game.
+needs.
+
+A program in a box can import packages that the mods enabled on the server provide: every subfolder of a mod's `Baro`
+folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.trm` is imported as `"geometry/vector.trm"`. The
+program is the only module of its own package, so `"/..."` imports find nothing there.
 
 The mod is a client and server plugin for the game's own plugin system (game version 1.15.40 or newer). The server
 compiles and rebuilds the circuit; in single player the client does. Every player needs the mod, because the game does
