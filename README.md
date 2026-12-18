@@ -228,6 +228,7 @@ src/Compiler
     Netlist        netlist model, translation from IR, printer
     Target         circuit box limits, layout, item assembly writer
     Diagnostics    diagnostics and their rendering
+    ProgramCompiler.cs  compiles program text to a placed circuit, for embedding
 src/Compiler.Cli
     BaroDriver.cs  runs the pipeline and the backend on files
     BaroCli.cs     command line

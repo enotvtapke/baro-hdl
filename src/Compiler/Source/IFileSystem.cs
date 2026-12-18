@@ -13,3 +13,10 @@ public class FileSystem : IFileSystem
 
     public void WriteAllText(string path, string text) => File.WriteAllText(path, text);
 }
+
+public sealed class NoFileSystem : IFileSystem
+{
+    public string ReadAllText(string path) => throw new IOException("files are not available here");
+
+    public void WriteAllText(string path, string text) => throw new IOException("files are not available here");
+}

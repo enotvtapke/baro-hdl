@@ -11,6 +11,9 @@ public static class Constants
     private static readonly SourceFile PreludeSourceFile =
         SyntheticSourceFile with { Path = SyntheticSourceFile.Path.Combine("prelude") };
     
+    public static SourceFile InMemorySourceFile(string text) =>
+        new(SyntheticSourceFile.Path.Combine("program.trm"), text);
+
     public static readonly SourceSection PreludeSourceSection =
         new(-1, -1, -1, -1, PreludeSourceFile);
 
