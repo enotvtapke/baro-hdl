@@ -24,7 +24,7 @@ public sealed class ItemAssemblyWriter
         _wires = netlist.Wires.OrderByDescending(wire => wire.IsInternal).ToList();
         _componentIds = netlist.Components.Select((component, id) => (component, id))
             .ToDictionary(numbered => numbered.component, numbered => numbered.id);
-        _portPins = PortPins(netlist.Inputs, "signal_in").Concat(PortPins(netlist.Outputs, "signal_out"))
+        _portPins = PortPins(netlist.Inputs, CircuitBoxPins.Input).Concat(PortPins(netlist.Outputs, CircuitBoxPins.Output))
             .ToDictionary(port => port.Port, port => port.Pin);
     }
 
@@ -33,8 +33,8 @@ public sealed class ItemAssemblyWriter
 
     private int WireItemCount => _wires.Count(wire => wire.IsInternal);
 
-    private static IEnumerable<(Endpoint Port, string Pin)> PortPins(IEnumerable<Endpoint> ports, string pinPrefix) =>
-        ports.Select((port, index) => (port, $"{pinPrefix}{index}"));
+    private static IEnumerable<(Endpoint Port, string Pin)> PortPins(IEnumerable<Endpoint> ports, Func<int, string> pin) =>
+        ports.Select((port, index) => (port, pin(index)));
 
     private XElement Assembly(string name) =>
         new("ItemAssembly",
