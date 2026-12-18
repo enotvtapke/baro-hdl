@@ -3,15 +3,39 @@ using Microsoft.Xna.Framework;
 
 namespace SmartCircuitBox;
 
+public readonly record struct CornerPlacement(Point Size, Point OffsetFromBottomRight)
+{
+    public static CornerPlacement Of(GUIComponent component, GUIComponent container) =>
+        new(
+            component.Rect.Size,
+            new Point(container.Rect.Right - component.Rect.Right, container.Rect.Bottom - component.Rect.Bottom)
+        );
+
+    public RectTransform In(GUIComponent container) =>
+        new(Size, container.RectTransform, Anchor.BottomRight) { AbsoluteOffset = OffsetFromBottomRight };
+}
+
 public sealed class CompilerWindow
 {
+    private const float Spacing = 0.02f;
+    private const float HeaderHeight = 0.03f;
+    private const float ConsoleHeight = 0.29f;
+    private const float ControlsHeight = 0.07f;
+    private const float BottomGap = 0.014f;
+    private const float ProgramHeight = 1f - ConsoleHeight - ControlsHeight - BottomGap - 2 * Spacing;
+
+    // Proportions Inventory.CreateSlots uses to fit a slot into the area it is given.
+    private const float SlotSize = 60;
+    private const float SlotMargin = 5;
+    private const float StackIndicatorHeight = 15;
+
     private readonly GUIListBox _editorScroll;
     private readonly GUITextBox _editor;
-    private readonly GUIListBox _terminal;
-    private readonly GUITextBlock _fpgas;
+    private readonly GUIListBox _console;
+    private readonly GUITextBlock _requiredFpgas;
 
     private string _syncedSource = "";
-    private (int Installed, int Required) _shownFpgas = (-1, -1);
+    private (int Required, bool Missing) _shownFpgas = (-1, false);
 
     public CompilerWindow(GUIFrame frame, Action<string> compile, Action showCircuit)
     {
@@ -22,67 +46,44 @@ public sealed class CompilerWindow
             }
         )
         {
-            RelativeSpacing = 0.02f,
-            Stretch = true
+            RelativeSpacing = Spacing
         };
+        _editorScroll = new GUIListBox(Section(content, ProgramHeight, "smartcircuitbox.program"));
+        _editor = Editor(_editorScroll);
+        _console = new GUIListBox(Section(content, ConsoleHeight, "smartcircuitbox.console"));
 
-        _editorScroll = new GUIListBox(new RectTransform(new Vector2(1f, 0.6f), content.RectTransform));
-        _editor = new GUITextBox(
-            new RectTransform(Vector2.One, _editorScroll.Content.RectTransform), font: GUIStyle.MonospacedFont,
-            textAlignment: Alignment.TopLeft, wrap: true, style: "GUITextBoxNoBorder"
+        var controls = new GUIFrame(new RectTransform(new Vector2(1f, ControlsHeight), content.RectTransform), style: null);
+        var slotSize = controls.Rect.Height;
+        FpgaSlots = AreaForSlot(controls.RectTransform, slotSize);
+        _requiredFpgas = new GUITextBlock(
+            new RectTransform(new Vector2(0.5f, 1f), controls.RectTransform, Anchor.CenterLeft)
+            {
+                AbsoluteOffset = new Point(slotSize * 5 / 4, 0)
+            },
+            ""
+        );
+        var buttons = new GUILayoutGroup(
+            new RectTransform(new Vector2(0.38f, 1f), controls.RectTransform, Anchor.CenterRight),
+            isHorizontal: true, Anchor.CenterLeft
         )
         {
-            OnEnterPressed = InsertNewline
-        };
-        _editor.OnTextChanged += FitEditorToText;
-
-        _terminal = new GUIListBox(new RectTransform(new Vector2(1f, 0.25f), content.RectTransform));
-
-        var controls = new GUILayoutGroup(
-            new RectTransform(new Vector2(1f, 0.11f), content.RectTransform), isHorizontal: true, Anchor.CenterLeft
-        )
-        {
-            RelativeSpacing = 0.02f,
+            RelativeSpacing = 0.05f,
             Stretch = true
         };
-        FpgaSlots = new GUIFrame(new RectTransform(new Vector2(0.16f, 1f), controls.RectTransform), style: null).RectTransform;
-        _fpgas = new GUITextBlock(new RectTransform(new Vector2(0.44f, 1f), controls.RectTransform), "", wrap: true);
-        Button(controls, "smartcircuitbox.showcircuit", showCircuit);
-        Button(controls, "smartcircuitbox.compile", () => compile(_editor.Text));
+        Button(Half(buttons), "smartcircuitbox.compile", () => compile(_editor.Text));
+        var circuitButton = Button(Half(buttons), "smartcircuitbox.showcircuit", showCircuit);
+
+        content.Recalculate();
+        buttons.Recalculate();
+        CircuitButtonPlacement = CornerPlacement.Of(circuitButton, frame);
     }
 
     public RectTransform FpgaSlots { get; }
 
-    public void Show(string source, string output)
-    {
-        if (_editor.Text == _syncedSource) _editor.Text = source;
-        _syncedSource = source;
+    public CornerPlacement CircuitButtonPlacement { get; }
 
-        _terminal.Content.ClearChildren();
-        _ = new GUITextBlock(
-            new RectTransform(new Vector2(1f, 0f), _terminal.Content.RectTransform, Anchor.TopCenter), output,
-            font: GUIStyle.MonospacedFont, wrap: true
-        )
-        {
-            CanBeFocused = false
-        };
-        _terminal.RecalculateChildren();
-        _terminal.UpdateScrollBarSize();
-    }
-
-    public void ShowFpgas(int installed, int required)
-    {
-        if (_shownFpgas == (installed, required)) return;
-
-        _shownFpgas = (installed, required);
-        _fpgas.Text = TextManager.GetWithVariables(
-            "smartcircuitbox.fpgas", ("[installed]", installed.ToString()), ("[required]", required.ToString())
-        );
-        _fpgas.TextColor = installed < required ? GUIStyle.Red : GUIStyle.TextColorNormal;
-    }
-
-    private static void Button(GUILayoutGroup parent, string label, Action click) =>
-        _ = new GUIButton(new RectTransform(new Vector2(0.18f, 0.8f), parent.RectTransform), TextManager.Get(label))
+    public static GUIButton Button(RectTransform area, string label, Action click) =>
+        new GUIButton(area, TextManager.Get(label))
         {
             OnClicked = (_, _) =>
             {
@@ -90,6 +91,75 @@ public sealed class CompilerWindow
                 return true;
             }
         };
+
+    public void Show(string source, string output)
+    {
+        if (_editor.Text == _syncedSource) _editor.Text = source;
+        _syncedSource = source;
+
+        _console.Content.ClearChildren();
+        _ = new GUITextBlock(
+            new RectTransform(new Vector2(1f, 0f), _console.Content.RectTransform, Anchor.TopCenter), output,
+            font: GUIStyle.MonospacedFont, wrap: true
+        )
+        {
+            CanBeFocused = false
+        };
+        _console.RecalculateChildren();
+        _console.UpdateScrollBarSize();
+    }
+
+    public void ShowRequiredFpgas(int required, bool missing)
+    {
+        if (_shownFpgas == (required, missing)) return;
+
+        _shownFpgas = (required, missing);
+        _requiredFpgas.Text = TextManager.GetWithVariable(
+            "smartcircuitbox.requiredfpgas", "[required]", required.ToString()
+        );
+        _requiredFpgas.TextColor = missing ? GUIStyle.Red : GUIStyle.TextColorNormal;
+    }
+
+    private static RectTransform Section(GUILayoutGroup parent, float height, string header)
+    {
+        var section = new GUILayoutGroup(new RectTransform(new Vector2(1f, height), parent.RectTransform))
+        {
+            Stretch = true
+        };
+        var headerHeight = HeaderHeight / height;
+        _ = new GUITextBlock(
+            new RectTransform(new Vector2(1f, headerHeight), section.RectTransform), TextManager.Get(header),
+            font: GUIStyle.SubHeadingFont
+        );
+        return new RectTransform(new Vector2(1f, 1f - headerHeight), section.RectTransform);
+    }
+
+    private static RectTransform AreaForSlot(RectTransform parent, int slotSize)
+    {
+        var unit = slotSize / SlotSize;
+        var left = (int)(SlotMargin * unit);
+        var top = (int)((SlotMargin + StackIndicatorHeight) * unit);
+        var area = new RectTransform(new Point(slotSize + 2 * left, slotSize + top + (int)(SlotMargin * unit)), parent)
+        {
+            AbsoluteOffset = new Point(-left, -top)
+        };
+        return new GUIFrame(area, style: null).RectTransform;
+    }
+
+    private static RectTransform Half(GUILayoutGroup row) => new(new Vector2(0.5f, 1f), row.RectTransform);
+
+    private GUITextBox Editor(GUIListBox scroll)
+    {
+        var editor = new GUITextBox(
+            new RectTransform(Vector2.One, scroll.Content.RectTransform), font: GUIStyle.MonospacedFont,
+            textAlignment: Alignment.TopLeft, wrap: true, style: "GUITextBoxNoBorder"
+        )
+        {
+            OnEnterPressed = InsertNewline
+        };
+        editor.OnTextChanged += FitEditorToText;
+        return editor;
+    }
 
     private static bool InsertNewline(GUITextBox editor, string text)
     {

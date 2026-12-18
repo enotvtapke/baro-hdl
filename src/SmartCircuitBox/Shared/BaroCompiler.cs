@@ -13,7 +13,6 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 {
     public const int MaxSourceLength = 16_000;
 
-    private const int FpgaContainerIndex = 2;
     private static readonly Identifier Fpga = "fpgacircuit".ToIdentifier();
 
     private CircuitAssembler? _assembly;
@@ -21,6 +20,7 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
     public BaroCompiler(Item item, ContentXElement element) : base(item, element)
     {
         IsActive = true;
+        MoveFpgaContainerBehindCircuitContainers();
         InitProjSpecific();
     }
 
@@ -42,7 +42,7 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     private bool IsAssembling => _assembly is { IsDone: false };
 
-    private ItemContainer FpgaContainer => Item.GetComponents<ItemContainer>().ElementAt(FpgaContainerIndex);
+    private ItemContainer FpgaContainer => Item.GetComponent<ItemContainer>();
 
     public static BaroCompiler? Find(ushort itemId) => (Entity.FindEntityByID(itemId) as Item)?.GetComponent<BaroCompiler>();
 
@@ -81,6 +81,10 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         PublishReset(_assembly.Ports);
         _assembly.Assemble(onAssembled: () => PublishCircuit());
     }
+
+    private void MoveFpgaContainerBehindCircuitContainers() =>
+        Box.containers.Where(container => container != FpgaContainer).Append(FpgaContainer).ToArray()
+            .CopyTo(Box.containers, 0);
 
     partial void InitProjSpecific();
 

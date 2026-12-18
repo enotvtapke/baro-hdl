@@ -42,14 +42,16 @@
       <output name="signal_out0" displayname="connection.signaloutx~[num]=0" displayorderoverride="-1" />
       <output name="signal_out9" displayname="connection.signaloutx~[num]=9" />
     </ConnectionPanel>
+    <!-- double-clicking an item moves it into the first container of the selected item -->
+    <ItemContainer capacity="1" maxstacksize="63" extrastacksize="31" slotsperrow="1" canbeselected="true" hudpriority="1" hideitems="true" uilabel="" allowuioverlap="true">
+      <Containable items="fpgacircuit" />
+      <SlotIcon texture="%ModDir%/UI/fpgaslot.png" sourcerect="0,0,40,40" origin="0.5,0.5" />
+    </ItemContainer>
     <ItemContainer capacity="64" maxstacksize="1" canbeselected="false" allowdraganddrop="false" drawinventory="false" QuickUseMovesItemsInside="false">
       <Containable items="circuitboxcomponent" />
     </ItemContainer>
     <ItemContainer capacity="10" maxstacksize="32" canbeselected="false" allowdraganddrop="false" drawinventory="false" QuickUseMovesItemsInside="false">
       <Containable items="wire" />
-    </ItemContainer>
-    <ItemContainer capacity="2" maxstacksize="32" slotsperrow="2" canbeselected="true" hudpriority="1" hideitems="true" uilabel="" allowuioverlap="true">
-      <Containable items="fpgacircuit" />
     </ItemContainer>
     <CircuitBox selectkey="Select" canbeselected="true" msg="ItemMsgInteractSelect" allowuioverlap="true">
       <Requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
@@ -59,9 +61,9 @@
       <WireConnectorSprite texture="Content/UI/UIAtlasDevices.png" sourcerect="69,3,45,85" origin="0.5,0.27" />
       <ConnectionScrewSprite texture="Content/UI/UIAtlasDevices.png" sourcerect="88,92,45,45" origin="0.5,0.5" />
     </CircuitBox>
-    <BaroCompiler selectkey="Select" canbeselected="true" msg="ItemMsgInteractSelect" hudpriority="1">
+    <BaroCompiler selectkey="Select" canbeselected="true" msg="ItemMsgInteractSelect" hudpriority="1" allowuioverlap="true">
       <Requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
-      <GuiFrame relativesize="0.55,0.8" style="ItemUI" anchor="Center" />
+      <GuiFrame relativesize="0.7,0.8" style="ItemUI" anchor="Center" />
     </BaroCompiler>
   </Item>
 </Items>

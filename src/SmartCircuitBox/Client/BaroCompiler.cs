@@ -1,6 +1,5 @@
 using Barotrauma;
 using Barotrauma.Networking;
-using Microsoft.Xna.Framework;
 using SmartCircuitBox.Circuits;
 using SmartCircuitBox.Networking;
 
@@ -26,7 +25,7 @@ public sealed partial class BaroCompiler
     }
 
     public override void UpdateHUDComponentSpecific(Character character, float deltaTime, Camera cam) =>
-        _window?.ShowFpgas(InstalledFpgas, RequiredFpgas);
+        _window?.ShowRequiredFpgas(RequiredFpgas, IsStarved);
 
     public void Apply(CompilerState state)
     {
@@ -56,7 +55,7 @@ public sealed partial class BaroCompiler
     {
         _window = new CompilerWindow(GuiFrame, Compile, showCircuit: () => ShowCompiler(false));
         FpgaContainer.Inventory.RectTransform = _window.FpgaSlots;
-        AddCompilerButtonToCircuitWindow();
+        AddCompilerButtonToCircuitWindow(_window.CircuitButtonPlacement);
         ShowState();
     }
 
@@ -78,25 +77,13 @@ public sealed partial class BaroCompiler
         else Submit(source, Character.Controlled);
     }
 
-    private void AddCompilerButtonToCircuitWindow() =>
-        _ = new GUIButton(
-            new RectTransform(new Vector2(0.12f, 0.04f), Box.GuiFrame.RectTransform, Anchor.TopLeft)
-            {
-                RelativeOffset = new Vector2(0.03f, 0.008f)
-            },
-            TextManager.Get("smartcircuitbox.showcompiler"), style: "GUIButtonSmall"
-        )
-        {
-            OnClicked = (_, _) =>
-            {
-                ShowCompiler(true);
-                return true;
-            }
-        };
+    private void AddCompilerButtonToCircuitWindow(CornerPlacement placement) =>
+        CompilerWindow.Button(placement.In(Box.GuiFrame), "smartcircuitbox.showcompiler", () => ShowCompiler(true));
 
     private void ShowCompiler(bool open)
     {
         _compilerOpen = open;
         FpgaContainer.CanBeSelected = open;
+        FpgaContainer.DrawInventory = open;
     }
 }

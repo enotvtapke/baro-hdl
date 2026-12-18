@@ -211,7 +211,8 @@ their names from the source.
 `src/SmartCircuitBox` is a Barotrauma mod that puts the compiler into the game. It adds the Smart Circuit Box, an item
 fabricated from the same materials as a circuit box, with two windows:
 
-* **Compiler**: a program editor, a terminal with the compiler output, a Compile button and a slot for FPGA circuits.
+* **Compiler**: a program editor, a terminal with the compiler output, a Compile button and a slot for up to 63 FPGA
+  circuits.
 * **Circuit**: the ordinary circuit box editor.
 
 Compile replaces the whole circuit with the one built from the program, so changes made by hand in the Circuit window
