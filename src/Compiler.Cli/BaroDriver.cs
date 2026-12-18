@@ -100,11 +100,10 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
         if (options.Emit == EmitKind.Netlist) return NetlistPrinter.Print(netlist);
 
-        new CircuitBoxLimits(diagnostics).Check(netlist);
-        if (diagnostics.HasErrors) return null;
-
         var name = Path.GetFileNameWithoutExtension(program.EntryPath.FileName);
-        return ItemAssemblyWriter.Write(netlist, CircuitBoxLayout.Arrange(netlist), name);
+        return Circuit.Place(netlist, diagnostics) is { } circuit
+            ? ItemAssemblyWriter.Write(circuit.Netlist, circuit.Layout, name)
+            : null;
     }
 
     private void Report(Diagnostic diagnostic)
