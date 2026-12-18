@@ -206,6 +206,36 @@ contents and choose "Paste Assembly" in the menu opened with Shift + right click
 the circuit box in the order they are written, starting from `signal_in0` and `signal_out0`, and are labelled with
 their names from the source.
 
+## Smart Circuit Box mod
+
+`src/SmartCircuitBox` is a Barotrauma mod that puts the compiler into the game. It adds the Smart Circuit Box, an item
+fabricated from the same materials as a circuit box, with two windows:
+
+* **Compiler**: a program editor, a terminal with the compiler output, a Compile button and a slot for FPGA circuits.
+* **Circuit**: the ordinary circuit box editor.
+
+Compile replaces the whole circuit with the one built from the program, so changes made by hand in the Circuit window
+last until the next compilation. FPGA circuits stay in the slot and are not consumed: a program compiles only if the
+slot holds one FPGA per component, and a compiled circuit stops passing signals while the slot holds fewer than it
+needs. `import` is not available in the game.
+
+The mod is a client and server plugin for the game's own plugin system (game version 1.15.40 or newer). The server
+compiles and rebuilds the circuit; in single player the client does. Every player needs the mod, because the game does
+not download code mods from servers.
+
+Building the mod needs an installed game. The build reads the game's assemblies from `BarotraumaDir`, which defaults to
+the Steam folder on Linux:
+
+```
+dotnet build -c Release src/SmartCircuitBox/Client -p:Deploy=true
+dotnet build -c Release src/SmartCircuitBox/Server -p:Deploy=true
+```
+
+`-p:Deploy=true` copies the finished package to `LocalMods/SmartCircuitBox` in the game folder, where the game lists it
+under Mods and can publish it to the Workshop; without it the package is assembled in `src/SmartCircuitBox/bin`. Pass
+`-p:BarotraumaDir=<game folder>` if the game is installed elsewhere. Debug builds add `scb_*` console commands for
+exercising a box without the user interface.
+
 ## Tests
 
 ```
@@ -232,5 +262,10 @@ src/Compiler
 src/Compiler.Cli
     BaroDriver.cs  runs the pipeline and the backend on files
     BaroCli.cs     command line
+src/SmartCircuitBox
+    Shared         item component, circuit wiping and assembly, FPGA rules, network messages
+    Client         compiler window and client side of the networking
+    Server         request handling and circuit events for clients
+    Content        item, texts and package files of the mod
 tests/Compiler.UnitTests
 ```
