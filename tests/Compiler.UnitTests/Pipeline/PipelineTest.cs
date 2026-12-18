@@ -1,3 +1,4 @@
+using Compiler.Cli;
 using Compiler.Diagnostics;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Pipeline;

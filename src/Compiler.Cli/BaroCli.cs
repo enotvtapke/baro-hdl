@@ -1,7 +1,7 @@
 using System.CommandLine;
 using Compiler.Pipeline;
 
-namespace Compiler;
+namespace Compiler.Cli;
 
 public static class BaroCli
 {
