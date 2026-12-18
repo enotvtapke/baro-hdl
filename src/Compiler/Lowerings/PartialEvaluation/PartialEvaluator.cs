@@ -1,5 +1,6 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
+using Compiler.Pipeline;
 using Compiler.Source;
 using Compiler.Support;
 using static Compiler.Support.IrBuilders;
@@ -9,7 +10,7 @@ namespace Compiler.Lowerings.PartialEvaluation;
 public class PartialEvaluator(
     DiagnosticsContainer diagnostics,
     ResidualBuilder residualBuilder,
-    int recursionLimit
+    CompilerLimits limits
 ) : BaroVisitor<IValue>
 {
     private readonly record struct MacroCallFrame(BaroCall Call, BaroMacroDefinition Callee);
@@ -22,6 +23,7 @@ public class PartialEvaluator(
     private readonly Stack<BaroLazy> _evaluatingLazy = [];
     private readonly Stack<MacroCallFrame> _macroCalls = [];
     private readonly Dictionary<long, IValue> _globalConstsCache = [];
+    private int _expansions;
 
     public override IValue VisitBaroModule(BaroModule node)
     {
@@ -142,7 +144,8 @@ public class PartialEvaluator(
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName)
             .Select(arg => Visit(arg.Value)).ToList();
-        if (_macroCalls.Count > recursionLimit) throw RecursionLimitException(node, callee.Def);
+        if (_macroCalls.Count > limits.RecursionLimit) throw RecursionLimitException(node, callee.Def);
+        if (_expansions++ > limits.ExpansionLimit) throw ExpansionLimitException(node, callee.Def);
         _macroCalls.Push(new MacroCallFrame(node, callee.Def));
         var result = _env.InScope(callee.Scope, () =>
         {
@@ -179,10 +182,15 @@ public class PartialEvaluator(
         var innermostCalls = (userCalls >= ReportedCallChainLength ? "... -> " : "") + string.Join(" -> ", chain);
         
         return new EvaluationAbortedException(diagnostics.ErrorValue(call,
-            $"Recursion limit of {recursionLimit} reached while expanding macro {callee.Name}. " +
+            $"Recursion limit of {limits.RecursionLimit} reached while expanding macro {callee.Name}. " +
             "Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit\n" +
             $"Innermost calls: {innermostCalls}"));
     }
+
+    private EvaluationAbortedException ExpansionLimitException(BaroCall call, BaroMacroDefinition callee) =>
+        new(diagnostics.ErrorValue(call,
+            $"Expansion limit of {limits.ExpansionLimit} macro calls reached while expanding macro {callee.Name}. " +
+            "If the program is meant to be this large, raise the limit with --expansion-limit"));
 
     private readonly record struct BoundArg(IBaroExpression Value, SourceSection At);
 

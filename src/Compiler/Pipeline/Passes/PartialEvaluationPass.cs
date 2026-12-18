@@ -9,7 +9,7 @@ namespace Compiler.Pipeline.Passes;
 public sealed class PartialEvaluationPass(
     DiagnosticsContainer diagnostics,
     SymbolFactory symbols,
-    int recursionLimit
+    CompilerLimits limits
 ) : IPass
 {
     public Stage Stage => Stage.PartialEvaluation;
@@ -17,7 +17,7 @@ public sealed class PartialEvaluationPass(
     public CompilationUnit Run(CompilationUnit program)
     {
         var residualBuilder = new ResidualBuilder(diagnostics, symbols);
-        var evaluator = new PartialEvaluator(diagnostics, residualBuilder, recursionLimit);
+        var evaluator = new PartialEvaluator(diagnostics, residualBuilder, limits);
 
         var result = evaluator.VisitBaroModule(program.EntryModule);
 

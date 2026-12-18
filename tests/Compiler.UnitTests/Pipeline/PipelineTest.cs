@@ -1,4 +1,3 @@
-using Compiler.Cli;
 using Compiler.Diagnostics;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Pipeline;
@@ -19,7 +18,7 @@ public class PipelineTest
         var diagnostics = new DiagnosticsContainer();
         var sources = new SourceManager(new InMemoryFileSystem(files));
         var entry = new SourceFile(new AbsolutePath(MainPath), mainSource);
-        var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), DriverOptions.DefaultRecursionLimit);
+        var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), new CompilerLimits());
         return (new Compiler.Pipeline.Pipeline(context), new CompilationUnit(entry), diagnostics);
     }
 
