@@ -11,6 +11,7 @@ public sealed partial class Plugin : IBarotraumaPlugin
         GameNetwork.RegisterNetworkHeaders<CompilerMessage>();
         RegisterNetworkHandlers();
         HarmonyProvider.PatchAll();
+        RegisterDebugCommands();
     }
 
     public void OnContentLoaded()
@@ -22,4 +23,6 @@ public sealed partial class Plugin : IBarotraumaPlugin
     }
 
     private partial void RegisterNetworkHandlers();
+
+    partial void RegisterDebugCommands();
 }
