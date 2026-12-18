@@ -22,9 +22,11 @@ public sealed partial class BaroCompiler
                      && ports.Read.Inputs.Position == ports.Sent.Inputs.Position
                      && parts.All(part => part.Read.Components.SequenceEqual(part.Sent.Components)
                                           && part.Read.Wires.SequenceEqual(part.Sent.Wires));
-        return $"Reset event: {ports.Bytes} bytes; {parts.Count} part events, largest {parts.Max(part => part.Bytes)} bytes; " +
-               $"{parts.Sum(part => part.Read.Components.Length)} components and {parts.Sum(part => part.Read.Wires.Length)} wires " +
-               $"read back {(intact ? "intact" : "CHANGED")}";
+        var components = parts.Sum(part => part.Read.Components.Length);
+        var wires = parts.Sum(part => part.Read.Wires.Length);
+        return $"Reset event: {ports.Bytes} bytes; {parts.Count} part events, " +
+               $"largest {parts.Max(part => part.Bytes)} bytes; " +
+               $"{components} components and {wires} wires read back {(intact ? "intact" : "CHANGED")}";
     }
 
     private static (T Sent, T Read, int Bytes) RoundTrip<T>(T payload) where T : INetSerializableStruct
