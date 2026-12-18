@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginInfo notsyncedinmultiplayer="false">
+  <MainAssemblyInfo assemblypath="%ModDir%/bin/SmartCircuitBox.Client.dll" targets="Client" />
+  <MainAssemblyInfo assemblypath="%ModDir%/bin/SmartCircuitBox.Server.dll" targets="Server" />
+</PluginInfo>

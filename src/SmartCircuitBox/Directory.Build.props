@@ -1,0 +1,26 @@
+<Project>
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>SmartCircuitBox</RootNamespace>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+        <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+        <Version>1.0.0</Version>
+        <Authors>BaroHDL</Authors>
+        <GameVersion>1.15.40.0</GameVersion>
+        <BarotraumaDir Condition="'$(BarotraumaDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Barotrauma</BarotraumaDir>
+        <PackageDir Condition="'$(Deploy)' == 'true'">$(BarotraumaDir)/LocalMods/SmartCircuitBox/</PackageDir>
+        <PackageDir Condition="'$(PackageDir)' == ''">$(MSBuildThisFileDirectory)bin/SmartCircuitBox/</PackageDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AssemblyMetadata Include="GameVersion" Value="$(GameVersion)"/>
+        <Compile Include="$(MSBuildThisFileDirectory)Shared/**/*.cs" LinkBase="Shared"/>
+        <ProjectReference Include="$(MSBuildThisFileDirectory)../Compiler/Compiler.csproj"/>
+        <GameReference Include="BarotraumaCore;XNATypes;0Harmony;System.Collections.Immutable"/>
+    </ItemGroup>
+
+</Project>

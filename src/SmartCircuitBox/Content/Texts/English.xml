@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false" translatedname="English">
+  <entityname.smartcircuitbox>Smart Circuit Box</entityname.smartcircuitbox>
+  <entitydescription.smartcircuitbox>A circuit box that builds its circuit from a Baro program. The circuit runs on the FPGA circuits kept inside the box.</entitydescription.smartcircuitbox>
+  <smartcircuitbox.compile>Compile</smartcircuitbox.compile>
+  <smartcircuitbox.showcircuit>Circuit</smartcircuitbox.showcircuit>
+  <smartcircuitbox.showcompiler>Compiler</smartcircuitbox.showcompiler>
+  <smartcircuitbox.fpgas>FPGA circuits: [installed] / [required]</smartcircuitbox.fpgas>
+</infotexts>
