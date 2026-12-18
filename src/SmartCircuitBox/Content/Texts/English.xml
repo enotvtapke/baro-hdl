@@ -5,5 +5,7 @@
   <smartcircuitbox.compile>Compile</smartcircuitbox.compile>
   <smartcircuitbox.showcircuit>Circuit</smartcircuitbox.showcircuit>
   <smartcircuitbox.showcompiler>Compiler</smartcircuitbox.showcompiler>
-  <smartcircuitbox.fpgas>FPGA circuits: [installed] / [required]</smartcircuitbox.fpgas>
+  <smartcircuitbox.program>Program</smartcircuitbox.program>
+  <smartcircuitbox.console>Console</smartcircuitbox.console>
+  <smartcircuitbox.requiredfpgas>Required FPGA Circuits: [required]</smartcircuitbox.requiredfpgas>
 </infotexts>
