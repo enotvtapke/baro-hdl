@@ -17,14 +17,12 @@ public enum EmitKind
 
 public sealed record DriverOptions
 {
-    public const int DefaultRecursionLimit = 128;
-
     public Stage? StopAfter { get; init; }
     public bool ShowSymbolIds { get; init; }
     public bool PrintAfterAll { get; init; }
     public EmitKind Emit { get; init; } = EmitKind.Assembly;
     public string? OutputPath { get; init; }
-    public int RecursionLimit { get; init; } = DefaultRecursionLimit;
+    public CompilerLimits Limits { get; init; } = new();
 }
 
 public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = null, IFileSystem? fileSystem = null)
@@ -51,7 +49,7 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         }
 
         var pipeline = new Pipeline.Pipeline(
-            new CompilationContext(diagnostics, sources, new SymbolFactory(), options.RecursionLimit)
+            new CompilationContext(diagnostics, sources, new SymbolFactory(), options.Limits)
         );
         var program = pipeline.Run(
             new CompilationUnit(entryFile),

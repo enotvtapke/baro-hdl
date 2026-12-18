@@ -42,19 +42,15 @@ public static class BaroCli
         HelpName = "file"
     };
 
-    private static readonly Option<int> RecursionLimit = new("--recursion-limit")
-    {
-        Description = "Maximum nesting depth of macro calls; deeper nesting is reported as recursion",
-        HelpName = "depth",
-        DefaultValueFactory = _ => DriverOptions.DefaultRecursionLimit,
-        CustomParser = result =>
-        {
-            var text = result.Tokens.Count == 1 ? result.Tokens[0].Value : "";
-            if (int.TryParse(text, out var limit) && limit >= 1) return limit;
-            result.AddError($"--recursion-limit must be a positive integer, got '{text}'");
-            return 0;
-        }
-    };
+    private static readonly Option<int> RecursionLimit = PositiveInt(
+        "--recursion-limit", "depth", CompilerLimits.DefaultRecursionLimit,
+        "Maximum nesting depth of macro calls; deeper nesting is reported as recursion"
+    );
+
+    private static readonly Option<int> ExpansionLimit = PositiveInt(
+        "--expansion-limit", "calls", CompilerLimits.DefaultExpansionLimit,
+        "Maximum number of macro calls expanded in one compilation"
+    );
 
     private static readonly RootCommand Root = CreateRoot();
 
@@ -79,7 +75,7 @@ public static class BaroCli
 
     private static RootCommand CreateRoot()
     {
-        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter, Emit, Output, RecursionLimit };
+        var root = new RootCommand("Baro HDL compiler") { File, Ids, PrintAfterAll, StopAfter, Emit, Output, RecursionLimit, ExpansionLimit };
         root.SetAction(parseResult =>
         {
             var options = new DriverOptions
@@ -89,7 +85,11 @@ public static class BaroCli
                 PrintAfterAll = parseResult.GetValue(PrintAfterAll),
                 Emit = parseResult.GetValue(Emit),
                 OutputPath = parseResult.GetValue(Output),
-                RecursionLimit = parseResult.GetValue(RecursionLimit)
+                Limits = new CompilerLimits
+                {
+                    RecursionLimit = parseResult.GetValue(RecursionLimit),
+                    ExpansionLimit = parseResult.GetValue(ExpansionLimit)
+                }
             };
             var configuration = parseResult.InvocationConfiguration;
             return new BaroDriver(configuration.Output, configuration.Error)
@@ -97,4 +97,19 @@ public static class BaroCli
         });
         return root;
     }
+
+    private static Option<int> PositiveInt(string name, string helpName, int defaultValue, string description) =>
+        new(name)
+        {
+            Description = description,
+            HelpName = helpName,
+            DefaultValueFactory = _ => defaultValue,
+            CustomParser = result =>
+            {
+                var text = result.Tokens.Count == 1 ? result.Tokens[0].Value : "";
+                if (int.TryParse(text, out var limit) && limit >= 1) return limit;
+                result.AddError($"{name} must be a positive integer, got '{text}'");
+                return 0;
+            }
+        };
 }

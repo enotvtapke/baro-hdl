@@ -8,5 +8,5 @@ public sealed record CompilationContext(
     DiagnosticsContainer Diagnostics,
     SourceManager Sources,
     SymbolFactory Symbols,
-    int RecursionLimit
+    CompilerLimits Limits
 );

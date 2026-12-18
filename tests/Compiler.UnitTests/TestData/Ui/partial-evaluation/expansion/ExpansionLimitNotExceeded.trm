@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=PartialEvaluation --expansion-limit=7
+macro leaf(x) { x + 1 }
+macro pair(x) { leaf(x) + leaf(x) }
+macro quad(x) { pair(x) + pair(x) }
+
+quad(1)

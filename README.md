@@ -199,6 +199,7 @@ dotnet run --project src/Compiler.Cli -- alarm.trm -o alarm.xml
 | `--print-after-all` | print the IR after every stage |
 | `--ids` | show symbol ids next to names in printed IR |
 | `--recursion-limit <depth>` | maximum nesting depth of macro calls, 128 by default |
+| `--expansion-limit <calls>` | maximum number of macro calls expanded in one compilation, 100000 by default |
 
 To load the result into the game, open the submarine editor and drag the `.xml` file onto the game window, or copy its
 contents and choose "Paste Assembly" in the menu opened with Shift + right click. Inputs and outputs take the pins of
