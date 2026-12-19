@@ -12,7 +12,7 @@ public sealed class ParsePass(DiagnosticsContainer diagnostics) : IPass
 
     public CompilationUnit Run(CompilationUnit program)
     {
-        var module = Parsing.Parse(program.EntryFile, diagnostics);
+        var module = Parsing.Parse(program.Entry, diagnostics);
         if (module is null)
         {
             if (!diagnostics.HasErrors)

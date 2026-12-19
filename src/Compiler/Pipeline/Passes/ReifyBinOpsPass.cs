@@ -17,7 +17,7 @@ public sealed class ReifyBinOpsPass : IPass
             Modules = new Dictionary<ModuleLocation, BaroModule>
             {
                 [program.EntryLocation] = reifier.VisitBaroModule(program.EntryModule),
-                [program.PreludeModule.SourceSection.SourceFile.Location] = program.PreludeModule
+                [program.PreludeModule.SourceSection.SourceModule.Location] = program.PreludeModule
             }
         };
     }

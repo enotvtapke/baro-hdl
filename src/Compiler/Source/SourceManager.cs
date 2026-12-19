@@ -34,24 +34,24 @@ public class SourceManager(IReadOnlyList<AbsolutePath> sourceRoots, IFileSystem 
             : new Fail<ModuleLocation>(error);
     }
 
-    public Result<SourceFile> Load(ModuleLocation location)
+    public Result<SourceModule> Load(ModuleLocation location)
     {
         if (location.Package is not FolderPackage package) 
             throw new BaroCompilationException($"Cannot load module {location} in not a folder package");
 
         try
         {
-            return new Success<SourceFile>(
-                new SourceFile(location, fs.ReadAllText(package.Folder.Combine(location.PathInPackage).Path))
+            return new Success<SourceModule>(
+                new SourceModule(location, fs.ReadAllText(package.Folder.Combine(location.PathInPackage).Path))
             );
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            return new Fail<SourceFile>(new BaroCompilationException($"the module {location} does not exist"));
+            return new Fail<SourceModule>(new BaroCompilationException($"the module {location} does not exist"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new Fail<SourceFile>(ex);
+            return new Fail<SourceModule>(ex);
         }
     }
 

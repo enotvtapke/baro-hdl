@@ -4,7 +4,7 @@ using Compiler.Source;
 
 namespace Compiler.Parser;
 
-public sealed class DiagnosticsErrorListener(DiagnosticsContainer diagnostics, SourceFile sourceFile)
+public sealed class DiagnosticsErrorListener(DiagnosticsContainer diagnostics, SourceModule sourceModule)
     : IAntlrErrorListener<int>, IAntlrErrorListener<IToken>
 {
     public int ErrorCount { get; private set; }
@@ -29,6 +29,6 @@ public sealed class DiagnosticsErrorListener(DiagnosticsContainer diagnostics, S
     private void Report(int line, int column, int startOffset, int endOffset, string msg)
     {
         ErrorCount++;
-        diagnostics.Error(new SourceSection(line, column, startOffset, endOffset, sourceFile), msg);
+        diagnostics.Error(new SourceSection(line, column, startOffset, endOffset, sourceModule), msg);
     }
 }

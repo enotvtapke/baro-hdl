@@ -27,7 +27,7 @@ public sealed record CompilationOptions
 
 public sealed class Compilation
 {
-    private Compilation(SourceFile entry, SourceManager sources, CompilationOptions options)
+    private Compilation(SourceModule entry, SourceManager sources, CompilationOptions options)
     {
         Diagnostics = new DiagnosticsContainer(options.OnDiagnostic);
         var context = new CompilationContext(Diagnostics, sources, new SymbolFactory(), options.Limits);
@@ -52,7 +52,7 @@ public sealed class Compilation
     {
         options ??= new CompilationOptions();
         return new Compilation(
-            Constants.InMemorySourceFile(text), new SourceManager(options.SourceRoots, new FileSystem()), options
+            Constants.InMemorySourceModule(text), new SourceManager(options.SourceRoots, new FileSystem()), options
         );
     }
 

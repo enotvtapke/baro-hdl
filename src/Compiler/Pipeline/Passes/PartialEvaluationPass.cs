@@ -35,7 +35,7 @@ public sealed class PartialEvaluationPass(
             Modules = new Dictionary<ModuleLocation, BaroModule>
             {
                 [program.EntryLocation] = module,
-                [program.PreludeModule.SourceSection.SourceFile.Location] = program.PreludeModule
+                [program.PreludeModule.SourceSection.SourceModule.Location] = program.PreludeModule
             }
         };
     }
