@@ -13,7 +13,7 @@ public static class DiagnosticRenderer
                       """;
         if (span.IsSynthetic) return header;
 
-        var line = span.SourceFile.Text.Split('\n')[span.StartLine - 1].TrimEnd('\r');
+        var line = span.SourceModule.Text.Split('\n')[span.StartLine - 1].TrimEnd('\r');
         var gutter = $"{span.StartLine} | ";
         var pad = new string(' ', gutter.Length + span.StartCol);
         var spanLength = span.EndOffset - span.StartOffset + 1;

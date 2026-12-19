@@ -26,7 +26,7 @@ public class BaroImportsResolver(
         Dictionary<ModuleLocation, BaroModule?> resolvedModules
     )
     {
-        var importerLocation = module.SourceSection.SourceFile.Location;
+        var importerLocation = module.SourceSection.SourceModule.Location;
 
         resolvingModules.Push(importerLocation);
         var imports = new List<BaroImport>(module.Imports.Count);

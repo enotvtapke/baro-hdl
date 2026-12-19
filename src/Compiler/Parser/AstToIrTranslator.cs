@@ -9,7 +9,7 @@ using static Compiler.Ir.BaroStructLiteral;
 
 namespace Compiler.Parser;
 
-public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, SourceFile sourceFile)
+public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, SourceModule sourceModule)
     : BaroBaseVisitor<IBaroNode>
 {
     private enum Phase
@@ -328,14 +328,14 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             StartCol: start.Column,
             StartOffset: start.StartIndex,
             EndOffset: stop.StopIndex,
-            SourceFile: sourceFile
+            SourceModule: sourceModule
         );
     
     private SourceSection Span(SourceSection first, SourceSection last)
     {
-        if (first.SourceFile.Location != last.SourceFile.Location)
+        if (first.SourceModule.Location != last.SourceModule.Location)
             throw new BaroCompilationException($"Cannot build source section spanning sections from different files:\n" +
-                                               $"{first.SourceFile.Location} and {last.SourceFile.Location}");
+                                               $"{first.SourceModule.Location} and {last.SourceModule.Location}");
         return first with { EndOffset = last.EndOffset };
     }
     
@@ -345,7 +345,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             StartCol: token.Column,
             StartOffset: token.StartIndex,
             EndOffset: token.StartIndex - 1,   // zero-width
-            SourceFile: sourceFile
+            SourceModule: sourceModule
         );
 
     private BaroIdentifier Ident(ITerminalNode node) =>

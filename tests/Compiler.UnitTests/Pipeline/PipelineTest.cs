@@ -18,7 +18,7 @@ public class PipelineTest
         var diagnostics = new DiagnosticsContainer();
         var sources = new SourceManager([], new InMemoryFileSystem(files));
         var mainFile = new AbsolutePath(MainPath);
-        var entry = new SourceFile(new ModuleLocation(new FolderPackage(mainFile.Parent), mainFile.FileName), mainSource);
+        var entry = new SourceModule(new ModuleLocation(new FolderPackage(mainFile.Parent), mainFile.FileName), mainSource);
         var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), new CompilerLimits());
         return (new Compiler.Pipeline.Pipeline(context), new CompilationUnit(entry), diagnostics);
     }

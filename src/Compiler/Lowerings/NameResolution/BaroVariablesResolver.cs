@@ -18,7 +18,7 @@ public sealed class BaroVariablesResolver(
 
     private BaroModule Module => _module ?? throw new BaroCompilationException("No module is being resolved");
 
-    private ModuleScope Scope => ScopeOf(Module.SourceSection.SourceFile.Location);
+    private ModuleScope Scope => ScopeOf(Module.SourceSection.SourceModule.Location);
 
     public override BaroModule VisitBaroModule(BaroModule node)
     {
@@ -194,7 +194,7 @@ public sealed class BaroVariablesResolver(
         switch (candidates.Count)
         {
             case 0:
-                if (ScopeOf(Constants.PreludeSourceSection.SourceFile.Location).PublicGlobals
+                if (ScopeOf(Constants.PreludeSourceSection.SourceModule.Location).PublicGlobals
                     .TryGetValue(name, out var builtIn))
                     return builtIn;
                 diagnostics.Error(reference, $"Unresolved reference '{name}'");

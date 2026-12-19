@@ -12,7 +12,7 @@ internal static class TestUtils
     {
         var diagnostics = new DiagnosticsContainer();
         var file = new AbsolutePath(path);
-        var module = Parsing.Parse(new SourceFile(new ModuleLocation(new FolderPackage(file.Parent), file.FileName), text), diagnostics);
+        var module = Parsing.Parse(new SourceModule(new ModuleLocation(new FolderPackage(file.Parent), file.FileName), text), diagnostics);
 
         if (module is null)
         {

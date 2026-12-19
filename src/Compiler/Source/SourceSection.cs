@@ -6,14 +6,14 @@ public record SourceSection(
     int StartCol,
     int StartOffset,
     int EndOffset,
-    SourceFile SourceFile
+    SourceModule SourceModule
 )
 {
     public bool IsSynthetic => StartLine < 1;
     
     public override string ToString() => IsSynthetic
-        ? $"<{SourceFile.Location}>"
-        : $"{SourceFile.Location}:{StartLine}:{StartCol + 1}";
+        ? $"<{SourceModule.Location}>"
+        : $"{SourceModule.Location}:{StartLine}:{StartCol + 1}";
 }
 
-public record SourceFile(ModuleLocation Location, string Text);
+public record SourceModule(ModuleLocation Location, string Text);
