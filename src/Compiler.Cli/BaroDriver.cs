@@ -1,6 +1,5 @@
 using Compiler.Diagnostics;
 using Compiler.Lowerings;
-using Compiler.Lowerings.NameResolution;
 using Compiler.Netlist;
 using Compiler.Pipeline;
 using Compiler.Source;
@@ -40,7 +39,6 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
     {
         options ??= new DriverOptions();
 
-        var diagnostics = new DiagnosticsContainer(Report);
         var sourceRoots = options.SourceRoots.Select(root => new AbsolutePath(Path.GetFullPath(root))).ToList();
         if (sourceRoots.FirstOrDefault(root => !_fileSystem.DirectoryExists(root.Path)) is { } missingRoot)
         {
@@ -48,36 +46,42 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
             return UsageError;
         }
 
-        var sources = new SourceManager(sourceRoots, _fileSystem);
-        var entry = sources.ToModule(new AbsolutePath(Path.GetFullPath(path)));
-        if (!sources.Load(entry).TryGetValue(out var entryFile, out var error))
+        var compiled = Compilation.OfFile(
+            new AbsolutePath(Path.GetFullPath(path)), CompilationOptionsOf(options, sourceRoots), _fileSystem
+        );
+        if (!compiled.TryGetValue(out var compilation, out var error))
         {
             _error.WriteLine($"Cannot read file at path {path}: {error.Message}");
             return UsageError;
         }
 
-        var pipeline = new Pipeline.Pipeline(
-            new CompilationContext(diagnostics, sources, new SymbolFactory(), options.Limits)
-        );
-        var program = pipeline.Run(
-            new CompilationUnit(entryFile),
-            options.StopAfter,
-            options.PrintAfterAll ? PrintAfterPass : null
-        );
+        return Emit(compilation, options) is { } emitted ? Write(emitted, options.OutputPath) : CompilationFailed;
+    }
 
-        if (diagnostics.HasErrors || Emit(program, options, diagnostics) is not { } emitted) return CompilationFailed;
-
-        return Write(emitted, options.OutputPath);
-
-        void PrintAfterPass(IPass pass, CompilationUnit p)
+    private CompilationOptions CompilationOptionsOf(DriverOptions options, IReadOnlyList<AbsolutePath> sourceRoots) =>
+        new()
         {
-            _error.WriteLine($"// ==== IR after {pass.Stage} ====");
-            if (p.Modules.TryGetValue(p.EntryLocation, out var module))
-                _error.Write(BaroPrinter.Print(module, options.ShowSymbolIds));
-            else
-                _error.WriteLine("// <no IR: pass failed>");
-            _error.WriteLine();
-        }
+            SourceRoots = sourceRoots,
+            Limits = options.Limits,
+            Goal = options.Emit switch
+            {
+                EmitKind.Ir => CompilationGoal.Ir,
+                EmitKind.Netlist => CompilationGoal.Netlist,
+                _ => CompilationGoal.Circuit
+            },
+            StopAfter = options.StopAfter,
+            OnDiagnostic = Report,
+            AfterPass = options.PrintAfterAll ? (pass, program) => PrintAfterPass(pass, program, options) : null
+        };
+
+    private void PrintAfterPass(IPass pass, CompilationUnit program, DriverOptions options)
+    {
+        _error.WriteLine($"// ==== IR after {pass.Stage} ====");
+        if (program.Modules.TryGetValue(program.EntryLocation, out var module))
+            _error.Write(BaroPrinter.Print(module, options.ShowSymbolIds));
+        else
+            _error.WriteLine("// <no IR: pass failed>");
+        _error.WriteLine();
     }
 
     private int Write(string emitted, string? outputPath)
@@ -100,18 +104,15 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         }
     }
 
-    private static string? Emit(CompilationUnit program, DriverOptions options, DiagnosticsContainer diagnostics)
+    private static string? Emit(Compilation compilation, DriverOptions options)
     {
-        if (options.StopAfter is not null || options.Emit == EmitKind.Ir)
-            return BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds);
+        if (compilation.Diagnostics.HasErrors) return null;
+        if (compilation.Netlist is not { } netlist)
+            return BaroPrinter.Print(compilation.Program.EntryModule, options.ShowSymbolIds);
+        if (compilation.Circuit is not { } circuit) return NetlistPrinter.Print(netlist);
 
-        var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
-        if (options.Emit == EmitKind.Netlist) return NetlistPrinter.Print(netlist);
-
-        var name = Path.GetFileNameWithoutExtension(program.EntryLocation.PathInPackage);
-        return Circuit.Place(netlist, diagnostics) is { } circuit
-            ? ItemAssemblyWriter.Write(circuit.Netlist, circuit.Layout, name)
-            : null;
+        var name = Path.GetFileNameWithoutExtension(compilation.Program.EntryLocation.PathInPackage);
+        return ItemAssemblyWriter.Write(circuit.Netlist, circuit.Layout, name);
     }
 
     private void Report(Diagnostic diagnostic)
