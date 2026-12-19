@@ -49,13 +49,14 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         var compiled = Compilation.OfFile(
             new AbsolutePath(Path.GetFullPath(path)), CompilationOptionsOf(options, sourceRoots), _fileSystem
         );
-        if (!compiled.TryGetValue(out var compilation, out var error))
+        if (!compiled.TryGetValue(out var result, out var error))
         {
             _error.WriteLine($"Cannot read file at path {path}: {error.Message}");
             return UsageError;
         }
 
-        return Emit(compilation, options) is { } emitted ? Write(emitted, options.OutputPath) : CompilationFailed;
+        var name = Path.GetFileNameWithoutExtension(path);
+        return Emit(result, name, options) is { } emitted ? Write(emitted, options.OutputPath) : CompilationFailed;
     }
 
     private CompilationOptions CompilationOptionsOf(DriverOptions options, IReadOnlyList<AbsolutePath> sourceRoots) =>
@@ -104,16 +105,14 @@ public sealed class BaroDriver(TextWriter? output = null, TextWriter? error = nu
         }
     }
 
-    private static string? Emit(Compilation compilation, DriverOptions options)
-    {
-        if (compilation.Diagnostics.HasErrors) return null;
-        if (compilation.Netlist is not { } netlist)
-            return BaroPrinter.Print(compilation.Program.EntryModule, options.ShowSymbolIds);
-        if (compilation.Circuit is not { } circuit) return NetlistPrinter.Print(netlist);
-
-        var name = Path.GetFileNameWithoutExtension(compilation.Program.EntryLocation.PathInPackage);
-        return ItemAssemblyWriter.Write(circuit.Netlist, circuit.Layout, name);
-    }
+    private static string? Emit(ICompilationResult result, string name, DriverOptions options) =>
+        result switch
+        {
+            IrResult { Program: var program } => BaroPrinter.Print(program.EntryModule, options.ShowSymbolIds),
+            NetlistResult { Netlist: var netlist } => NetlistPrinter.Print(netlist),
+            CircuitResult { Circuit: var circuit } => ItemAssemblyWriter.Write(circuit.Netlist, circuit.Layout, name),
+            _ => null
+        };
 
     private void Report(Diagnostic diagnostic)
     {

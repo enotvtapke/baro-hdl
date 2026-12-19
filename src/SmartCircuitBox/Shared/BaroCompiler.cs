@@ -60,10 +60,10 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         PublishState();
     }
 
-    private string Build(Compilation compilation, Character? user)
+    private string Build(ICompilationResult result, Character? user)
     {
-        var diagnostics = DiagnosticRenderer.RenderAll(compilation.Diagnostics);
-        if (compilation.Circuit is not { } circuit) return diagnostics;
+        var diagnostics = DiagnosticRenderer.RenderAll(result.Diagnostics);
+        if (result is not CircuitResult { Circuit: var circuit }) return diagnostics;
 
         var required = circuit.Netlist.Components.Count;
         if (required > InstalledFpgas)
