@@ -7,12 +7,12 @@ namespace Compiler.UnitTests;
 public class CompilationTest
 {
     [Fact]
-    public void ValidProgram_BecomesPlacedCircuit()
+    public void ValidProgram_GivesCircuit()
     {
-        var compilation = Compilation.OfText("input a\ninput b\n{ sum: a + b }\n");
+        var result = Compilation.OfText("input a\ninput b\n{ sum: a + b }\n");
 
-        Assert.Empty(compilation.Diagnostics.Items);
-        var circuit = Assert.IsType<Target.Circuit>(compilation.Circuit);
+        Assert.Empty(result.Diagnostics.Items);
+        var circuit = Assert.IsType<CircuitResult>(result).Circuit;
         var adder = Assert.Single(circuit.Netlist.Components);
         Assert.Contains(adder, circuit.Layout.Components.Keys);
         Assert.Equal(["a", "b"], circuit.Netlist.Inputs.Select(input => input.Name));
@@ -22,19 +22,19 @@ public class CompilationTest
     [Fact]
     public void InvalidProgram_HasDiagnosticsAtInMemoryFile()
     {
-        var compilation = Compilation.OfText("{ out: missing }\n");
+        var result = Compilation.OfText("{ out: missing }\n");
 
-        Assert.Null(compilation.Circuit);
-        Assert.Contains("At program/main.trm:1:", DiagnosticRenderer.RenderAll(compilation.Diagnostics));
+        Assert.IsType<FailResult>(result);
+        Assert.Contains("At program/main.trm:1:", DiagnosticRenderer.RenderAll(result.Diagnostics));
     }
 
     [Fact]
     public void ImportFromOwnPackage_IsRejectedBecauseTextIsTheOnlyModule()
     {
-        var compilation = Compilation.OfText("import \"/lib.trm\"\ninput a\n{ a }\n");
+        var result = Compilation.OfText("import \"/lib.trm\"\ninput a\n{ a }\n");
 
-        Assert.Null(compilation.Circuit);
-        var error = Assert.Single(compilation.Diagnostics.Errors);
+        Assert.IsType<FailResult>(result);
+        var error = Assert.Single(result.Diagnostics.Errors);
         Assert.Equal("Cannot resolve import '/lib.trm': package 'program' has no modules to import", error.Message);
     }
 
@@ -47,13 +47,13 @@ public class CompilationTest
             Directory.CreateDirectory(Path.Combine(sourceRoot.FullName, "geometry"));
             File.WriteAllText(Path.Combine(sourceRoot.FullName, "geometry", "vector.trm"), "pub macro Double(x) = x + x\n");
 
-            var compilation = Compilation.OfText(
+            var result = Compilation.OfText(
                 "import \"geometry/vector.trm\"\ninput a\n{ out: Double(a) }\n",
                 new CompilationOptions { SourceRoots = [new AbsolutePath(sourceRoot.FullName)] }
             );
 
-            Assert.Empty(compilation.Diagnostics.Items);
-            Assert.Single(compilation.Circuit!.Netlist.Components);
+            Assert.Empty(result.Diagnostics.Items);
+            Assert.Single(Assert.IsType<CircuitResult>(result).Circuit.Netlist.Components);
         }
         finally
         {
@@ -64,10 +64,10 @@ public class CompilationTest
     [Fact]
     public void ImportOfPackage_FailsWithoutSourceRoots()
     {
-        var compilation = Compilation.OfText("import \"geometry/vector.trm\"\ninput a\n{ a }\n");
+        var result = Compilation.OfText("import \"geometry/vector.trm\"\ninput a\n{ a }\n");
 
-        Assert.Null(compilation.Circuit);
-        var error = Assert.Single(compilation.Diagnostics.Errors);
+        Assert.IsType<FailResult>(result);
+        var error = Assert.Single(result.Diagnostics.Errors);
         Assert.Equal("Cannot resolve import 'geometry/vector.trm': package 'geometry' is not found", error.Message);
     }
 
@@ -76,10 +76,10 @@ public class CompilationTest
     {
         var inputs = string.Concat(Enumerable.Range(0, 11).Select(index => $"input i{index}\n"));
 
-        var compilation = Compilation.OfText($"{inputs}{{ out: i0 }}\n");
+        var result = Compilation.OfText($"{inputs}{{ out: i0 }}\n");
 
-        Assert.Null(compilation.Circuit);
-        Assert.Contains(compilation.Diagnostics.Errors, error => error.Message.Contains("input pins"));
+        Assert.IsType<FailResult>(result);
+        Assert.Contains(result.Diagnostics.Errors, error => error.Message.Contains("input pins"));
     }
 
     [Fact]
@@ -87,46 +87,42 @@ public class CompilationTest
     {
         const string program = "macro inc(x) { x + 1 }\ninput a\n{ out: inc(inc(inc(a))) }\n";
 
-        var compilation = Compilation.OfText(
+        var result = Compilation.OfText(
             program, new CompilationOptions { Limits = new CompilerLimits { ExpansionLimit = 2 } }
         );
 
-        Assert.Null(compilation.Circuit);
-        Assert.Contains(compilation.Diagnostics.Errors, error => error.Message.StartsWith("Expansion limit of 2"));
+        Assert.IsType<FailResult>(result);
+        Assert.Contains(result.Diagnostics.Errors, error => error.Message.StartsWith("Expansion limit of 2"));
     }
 
     [Fact]
-    public void NetlistGoal_DoesNotPlaceCircuitOrCheckItsLimits()
+    public void NetlistGoal_GivesNetlistWithoutCheckingCircuitLimits()
     {
         var inputs = string.Concat(Enumerable.Range(0, 11).Select(index => $"input i{index}\n"));
 
-        var compilation = Compilation.OfText(
+        var result = Compilation.OfText(
             $"{inputs}{{ out: i0 }}\n", new CompilationOptions { Goal = CompilationGoal.Netlist }
         );
 
-        Assert.Empty(compilation.Diagnostics.Items);
-        Assert.Equal(11, compilation.Netlist!.Inputs.Count);
-        Assert.Null(compilation.Circuit);
+        Assert.Empty(result.Diagnostics.Items);
+        Assert.Equal(11, Assert.IsType<NetlistResult>(result).Netlist.Inputs.Count);
     }
 
     [Fact]
-    public void StopAfter_LeavesProgramAsOfThatStage()
+    public void StopAfter_GivesIrAsOfThatStage()
     {
-        var compilation = Compilation.OfText(
+        var result = Compilation.OfText(
             "macro inc(x) { x + 1 }\ninput a\n{ out: inc(a) }\n", new CompilationOptions { StopAfter = Stage.Parse }
         );
 
-        Assert.Empty(compilation.Diagnostics.Items);
-        Assert.Single(compilation.Program.EntryModule.GlobalDefinitions);
-        Assert.Null(compilation.Netlist);
-        Assert.Null(compilation.Circuit);
+        Assert.Empty(result.Diagnostics.Items);
+        Assert.Single(Assert.IsType<IrResult>(result).Program.EntryModule.GlobalDefinitions);
     }
 
     [Fact]
     public void OfFile_FailsWhenFileCannotBeRead()
     {
         var file = new AbsolutePath(Path.Combine(Path.GetTempPath(), "Missing.trm"));
-
         var noFiles = new InMemoryFileSystem(new Dictionary<string, string>());
 
         var compiled = Compilation.OfFile(file, new CompilationOptions(), noFiles);
@@ -140,9 +136,9 @@ public class CompilationTest
     {
         var reported = new List<Diagnostic>();
 
-        var compilation = Compilation.OfText("{ out: missing }\n", new CompilationOptions { OnDiagnostic = reported.Add });
+        var result = Compilation.OfText("{ out: missing }\n", new CompilationOptions { OnDiagnostic = reported.Add });
 
-        Assert.Equal(compilation.Diagnostics.Items, reported);
+        Assert.Equal(result.Diagnostics.Items, reported);
         Assert.NotEmpty(reported);
     }
 }

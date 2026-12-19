@@ -25,42 +25,49 @@ public sealed record CompilationOptions
     public Action<IPass, CompilationUnit>? AfterPass { get; init; }
 }
 
-public sealed class Compilation
+public interface ICompilationResult
 {
-    private Compilation(SourceModule entry, SourceManager sources, CompilationOptions options)
-    {
-        Diagnostics = new DiagnosticsContainer(options.OnDiagnostic);
-        var context = new CompilationContext(Diagnostics, sources, new SymbolFactory(), options.Limits);
-        Program = new Pipeline.Pipeline(context).Run(new CompilationUnit(entry), options.StopAfter, options.AfterPass);
+    DiagnosticsContainer Diagnostics { get; }
+}
 
-        var lowered = !Diagnostics.HasErrors && options.StopAfter is null;
-        if (lowered && options.Goal != CompilationGoal.Ir)
-            Netlist = new IrToNetlistTranslator().Translate(Program.EntryModule);
-        if (Netlist is not null && options.Goal == CompilationGoal.Circuit)
-            Circuit = Circuit.Place(Netlist, Diagnostics);
-    }
+public sealed record FailResult(DiagnosticsContainer Diagnostics) : ICompilationResult;
 
-    public DiagnosticsContainer Diagnostics { get; }
+public sealed record IrResult(CompilationUnit Program, DiagnosticsContainer Diagnostics) : ICompilationResult;
 
-    public CompilationUnit Program { get; }
+public sealed record NetlistResult(Netlist.Netlist Netlist, DiagnosticsContainer Diagnostics) : ICompilationResult;
 
-    public Netlist.Netlist? Netlist { get; }
+public sealed record CircuitResult(Circuit Circuit, DiagnosticsContainer Diagnostics) : ICompilationResult;
 
-    public Circuit? Circuit { get; }
-
-    public static Compilation OfText(string text, CompilationOptions? options = null)
+public static class Compilation
+{
+    public static ICompilationResult OfText(string text, CompilationOptions? options = null)
     {
         options ??= new CompilationOptions();
-        return new Compilation(
-            Constants.InMemorySourceModule(text), new SourceManager(options.SourceRoots, new FileSystem()), options
-        );
+        var sources = new SourceManager(options.SourceRoots, new FileSystem());
+        return Compile(Constants.InMemorySourceModule(text), sources, options);
     }
 
-    public static Result<Compilation> OfFile(AbsolutePath file, CompilationOptions options, IFileSystem fileSystem)
+    public static Result<ICompilationResult> OfFile(AbsolutePath file, CompilationOptions options, IFileSystem fileSystem)
     {
         var sources = new SourceManager(options.SourceRoots, fileSystem);
         return sources.Load(sources.ToModule(file)).TryGetValue(out var entry, out var error)
-            ? new Success<Compilation>(new Compilation(entry, sources, options))
-            : new Fail<Compilation>(error);
+            ? new Success<ICompilationResult>(Compile(entry, sources, options))
+            : new Fail<ICompilationResult>(error);
+    }
+
+    private static ICompilationResult Compile(SourceModule entry, SourceManager sources, CompilationOptions options)
+    {
+        var diagnostics = new DiagnosticsContainer(options.OnDiagnostic);
+        var context = new CompilationContext(diagnostics, sources, new SymbolFactory(), options.Limits);
+        var program = new Pipeline.Pipeline(context).Run(new CompilationUnit(entry), options.StopAfter, options.AfterPass);
+        if (diagnostics.HasErrors) return new FailResult(diagnostics);
+        if (options.StopAfter is not null || options.Goal == CompilationGoal.Ir) return new IrResult(program, diagnostics);
+
+        var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
+        if (options.Goal == CompilationGoal.Netlist) return new NetlistResult(netlist, diagnostics);
+
+        return Circuit.Place(netlist, diagnostics) is { } circuit
+            ? new CircuitResult(circuit, diagnostics)
+            : new FailResult(diagnostics);
     }
 }
