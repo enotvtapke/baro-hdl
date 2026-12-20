@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false" translatedname="English">
+  <entityname.programmablecircuitbox>Programmable Circuit Box</entityname.programmablecircuitbox>
+  <entitydescription.programmablecircuitbox>A circuit box that builds its circuit from a Baro program. The circuit runs on the FPGA circuits kept inside the box.</entitydescription.programmablecircuitbox>
+  <programmablecircuitbox.compile>Compile</programmablecircuitbox.compile>
+  <programmablecircuitbox.showcircuit>Circuit</programmablecircuitbox.showcircuit>
+  <programmablecircuitbox.showcompiler>Compiler</programmablecircuitbox.showcompiler>
+  <programmablecircuitbox.program>Program</programmablecircuitbox.program>
+  <programmablecircuitbox.console>Console</programmablecircuitbox.console>
+  <programmablecircuitbox.requiredfpgas>Required FPGA Circuits: [required]</programmablecircuitbox.requiredfpgas>
+</infotexts>
