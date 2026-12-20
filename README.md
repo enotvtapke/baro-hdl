@@ -236,6 +236,11 @@ A program in a box can import packages that the mods enabled on the server provi
 folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.baro` is imported as `"geometry/vector.baro"`. The
 program is the only module of its own package, so `"/..."` imports find nothing there.
 
+A submarine built with programmable boxes can be published without requiring the mod. The console command
+`converttovanilla`, run in the submarine editor, saves a copy of the saved submarine named `<name> Vanilla` in which
+every Programmable Circuit Box is an ordinary circuit box holding the same circuit. The copy keeps no program text, so
+the original stays the one to edit.
+
 The mod is a client and server plugin for the game's own plugin system (game version 1.15.40 or newer). The server
 compiles and rebuilds the circuit; in single player the client does. Every player needs the mod, because the game does
 not download code mods from servers.

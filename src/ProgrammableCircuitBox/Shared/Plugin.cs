@@ -1,4 +1,5 @@
 using Barotrauma.Plugins;
+using ProgrammableCircuitBox.Conversion;
 using ProgrammableCircuitBox.Networking;
 
 namespace ProgrammableCircuitBox;
@@ -11,6 +12,7 @@ public sealed partial class Plugin : IBarotraumaPlugin
         GameNetwork.RegisterNetworkHeaders<CompilerMessage>();
         RegisterNetworkHandlers();
         HarmonyProvider.PatchAll();
+        VanillaExport.Register();
         RegisterDebugCommands();
     }
 

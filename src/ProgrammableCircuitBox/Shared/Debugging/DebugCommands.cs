@@ -7,8 +7,6 @@ namespace ProgrammableCircuitBox;
 
 public sealed partial class Plugin
 {
-    private static readonly IDebugConsole GameConsole = PluginServiceProvider.GetService<IDebugConsole>();
-
     private static BaroCompiler? Box =>
         Item.ItemList.Select(item => item.GetComponent<BaroCompiler>()).LastOrDefault(compiler => compiler is not null);
 

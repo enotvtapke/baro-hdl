@@ -11,4 +11,6 @@ public static class Services
     public static readonly IGameNetwork GameNetwork = PluginServiceProvider.GetService<IGameNetwork>();
 
     public static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();
+
+    public static readonly IDebugConsole GameConsole = PluginServiceProvider.GetService<IDebugConsole>();
 }
