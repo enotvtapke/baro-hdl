@@ -6,20 +6,25 @@ of components and wires, placed and ready to load into the circuit editor of the
 [Barotrauma](https://barotraumagame.com/).
 
 ```
-macro between(value, low, high) = value >= low && value <= high
+const REACTOR_MAX_POWER = 4000
+const OVERVOLTAGE = 1.0
+const FISSION_PER_TURBINE = 75
 
-input temperature
-input limit
+input reactor_load
+input reactor_fuel
+
+turbine = Multiply[ClampMax = 100](reactor_load, OVERVOLTAGE * 100.0 / REACTOR_MAX_POWER)
 
 {
-    overheated: temperature > limit,
-    normal: between(temperature, 1000, limit)
+    set_turbineoutput: turbine,
+    set_fissionrate: turbine * FISSION_PER_TURBINE / reactor_fuel
 }
 ```
 
-![The circuit generated from the program above, opened in the game](docs/alarm-circuit.png)
+![The circuit generated from the program above, opened in the game](docs/simple-reactor-circuit.png)
 
-*The circuit box the compiler produced from this program, opened in the game. Nothing in it was placed or wired by hand.*
+*The circuit box the compiler produced from this program, a controller that makes a nuclear reactor follow its load,
+opened in the game. Nothing in it was placed or wired by hand.*
 
 ## Why a compiler
 
@@ -115,8 +120,22 @@ component instantiations, which is translated to a netlist and handed to the bac
 | Layout | columns by longest path from the inputs, constants next to their consumers |
 | Emission | an item assembly in the game's XML save format |
 
-The first program of this page after partial evaluation (`--stop-after=PartialEvaluation`). The macro `between` is gone
-and every operation on a signal has a name:
+The stages are shown below on a program with a macro and three comparisons:
+
+```
+macro between(value, low, high) = value >= low && value <= high
+
+input temperature
+input limit
+
+{
+    overheated: temperature > limit,
+    normal: between(temperature, 1000, limit)
+}
+```
+
+After partial evaluation (`--stop-after=PartialEvaluation`). The macro `between` is gone and every operation on a signal
+has a name:
 
 ```
 input temperature
