@@ -268,6 +268,8 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
         op switch
         {
             UnaryOp.Not => "!",
+            UnaryOp.Minus => "-",
+            UnaryOp.Plus => "+",
             _ => throw new InvalidOperationException($"Unary operation '{op}' is unknown")
         };
 }

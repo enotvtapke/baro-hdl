@@ -1,0 +1,15 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+macro identity(x) = x
+
+{
+    not_number: !1,
+    not_text: !"text",
+    not_macro: !identity,
+    negated_text: -"text",
+    negated_bool: -true,
+    negated_struct: -{ x: 1 },
+    plus_text: +"text",
+    plus_bool: +true,
+    reported_once: -(1 / 0)
+}

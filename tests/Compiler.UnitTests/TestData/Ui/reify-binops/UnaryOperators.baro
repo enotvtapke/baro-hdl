@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=ReifyBinOps
+input a
+input b
+{ not: !a, minus: -a, plus: +a, nested: !(a && !b), negated_sum: -(a + b) }

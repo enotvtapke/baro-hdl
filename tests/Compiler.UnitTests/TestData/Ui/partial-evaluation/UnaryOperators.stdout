@@ -1,0 +1,14 @@
+input a
+input b
+
+tmp1 = !a
+tmp2 = !a
+tmp3 = !tmp2
+tmp4 = !a
+tmp5 = tmp4 && b
+tmp6 = -a
+tmp7 = a + b
+tmp8 = -tmp7
+tmp9 = -b
+tmp10 = a * tmp9
+{ negated_int: -5, negated_float: -2.5, negated_twice: 5, negated_sum: -6, plus_int: 5, plus_float: 2.5, not_bool: false, not_twice: true, not_comparison: false, not_signal: tmp1, not_signal_twice: tmp3, not_in_logic: tmp5, negated_signal: tmp6, negated_expression: tmp8, negated_operand: tmp10, plus_signal: a }

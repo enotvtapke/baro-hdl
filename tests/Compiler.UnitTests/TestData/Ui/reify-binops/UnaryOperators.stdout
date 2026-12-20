@@ -1,0 +1,11 @@
+input a
+input b
+
+tmp1 = Not(a)
+tmp2 = Subtract(0, a)
+tmp3 = Not(b)
+tmp4 = And(a, tmp3)
+tmp5 = Not(tmp4)
+tmp6 = Adder(a, b)
+tmp7 = Subtract(0, tmp6)
+{ not: tmp1, minus: tmp2, plus: a, nested: tmp5, negated_sum: tmp7 }

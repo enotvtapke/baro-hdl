@@ -1,0 +1,26 @@
+// compile-flags: --stop-after=PartialEvaluation
+const LIMIT = 5
+const RATIO = 2.5
+const ENABLED = true
+
+input a
+input b
+
+{
+    negated_int: -LIMIT,
+    negated_float: -RATIO,
+    negated_twice: -(-LIMIT),
+    negated_sum: -(LIMIT + 1),
+    plus_int: +LIMIT,
+    plus_float: +RATIO,
+    not_bool: !ENABLED,
+    not_twice: !!ENABLED,
+    not_comparison: !(LIMIT > 1),
+    not_signal: !a,
+    not_signal_twice: !!a,
+    not_in_logic: !a && b,
+    negated_signal: -a,
+    negated_expression: -(a + b),
+    negated_operand: a * -b,
+    plus_signal: +a
+}

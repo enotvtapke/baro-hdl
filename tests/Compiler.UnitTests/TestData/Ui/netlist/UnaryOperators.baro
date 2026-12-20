@@ -1,0 +1,4 @@
+// compile-flags: --emit=netlist
+input a
+input b
+{ inverted: !a, negated: -b }

@@ -60,10 +60,10 @@ expr
     | lambdaLiteral                                                     # LambdaLiteralExpr
     | IDENT                                                             # ReferenceExpr
     | block                                                             # BlockExpr
-    | op=('-' | '+' | '!') expr                                         # UnaryExpr
     | expr macroCallArgs                                                # CallExpr
     | '(' expr ')'                                                      # ParenExpr
     | expr NEWLINE* '.' IDENT                                           # DotExpr
+    | op=('-' | '+' | '!') expr                                         # UnaryExpr
     | l=expr op=('*' | '/' | '%')            NEWLINE* r=expr            # MulDivModExpr
     | l=expr op=('+' | '-')                  NEWLINE* r=expr            # AddSubExpr
     | l=expr op=('==' | '!=' | '<=' | '<' | '>=' | '>') NEWLINE* r=expr # CompExpr

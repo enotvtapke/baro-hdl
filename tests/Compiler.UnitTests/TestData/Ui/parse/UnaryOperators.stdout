@@ -1,0 +1,9 @@
+macro identity(x) {
+    x
+}
+
+input a
+input b
+
+state = { on: a }
+{ call: !identity(a), field: !state.on, parenthesized: (!identity)(a), logic: !a && b, equality: !a == b, repeated: !!a, product: -a * b, sum: -(a + b), difference: a - -b, plus: +a + b, literal: --1 }

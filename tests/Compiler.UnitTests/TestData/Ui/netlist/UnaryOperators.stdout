@@ -1,0 +1,15 @@
+input a
+input b
+
+output inverted
+output negated
+
+Memory#0[Value="0"]
+Not#1
+Subtract#2
+
+a -> Not#1.signal_in
+Memory#0.signal_out -> Subtract#2.signal_in1
+b -> Subtract#2.signal_in2
+Not#1.signal_out -> inverted
+Subtract#2.signal_out -> negated

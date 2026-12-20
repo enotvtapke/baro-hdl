@@ -1,0 +1,45 @@
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:6:17
+6 |     not_number: !1,
+                    ^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:7:15
+7 |     not_text: !"text",
+                  ^^^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:8:16
+8 |     not_macro: !identity,
+                   ^^^^^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:9:19
+9 |     negated_text: -"text",
+                      ^^^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:10:19
+10 |     negated_bool: -true,
+                       ^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:11:21
+11 |     negated_struct: -{ x: 1 },
+                         ^^^^^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:12:16
+12 |     plus_text: +"text",
+                    ^^^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/UnaryOperatorOnWrongType.baro:13:16
+13 |     plus_bool: +true,
+                    ^^^^^
+
+Error: Division by zero
+At partial-evaluation/UnaryOperatorOnWrongType.baro:14:22
+14 |     reported_once: -(1 / 0)
+                          ^^^^^
+

@@ -18,6 +18,7 @@ public class PartialEvaluator(
     private const int ReportedCallChainLength = 5;
 
     private readonly BinOpEvaluator _binOpEvaluator = new(diagnostics, residualBuilder);
+    private readonly UnaryOpEvaluator _unaryOpEvaluator = new(diagnostics, residualBuilder);
     private readonly CallHelper _callHelper = new(diagnostics);
     private readonly EvaluationEnvironment _env = new();
     private readonly Stack<BaroLazy> _evaluatingLazy = [];
@@ -339,7 +340,8 @@ public class PartialEvaluator(
 
     public override IValue VisitBaroUnaryOp(BaroUnaryOp node)
     {
-        throw new NotImplementedException();
+        var value = _unaryOpEvaluator.VisitBaroUnaryOp(Visit(node.Operand), node);
+        return value is BaroDynamic dynamic ? new BaroDynamic(residualBuilder.DefineTmpVar(dynamic.Residual)) : value;
     }
 
     public override IValue VisitBaroIdentifier(BaroIdentifier node)

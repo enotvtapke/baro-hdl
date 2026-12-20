@@ -31,6 +31,18 @@ public class BinOpReifier(BaroModule prelude) : BaroTransformer
         };
     }
 
+    public override BaroNode VisitBaroUnaryOp(BaroUnaryOp node)
+    {
+        var (operand, at) = (node.Operand, node.SourceSection);
+        return node.Op switch
+        {
+            UnaryOp.Not => Call(BuiltIn.Not, at, operand),
+            UnaryOp.Minus => Call(BuiltIn.Subtract, at, new BaroIntLiteral(0) { SourceSection = at }, operand),
+            UnaryOp.Plus => (BaroNode)operand,
+            _ => throw new BaroCompilationException($"Unknown unary operation '{node.Op}' to reify")
+        };
+    }
+
     private BaroCall Negated(BuiltIn comparison, SourceSection at, params IBaroExpression[] arguments)
     {
         var definition = Definition(comparison);
