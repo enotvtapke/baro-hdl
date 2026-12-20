@@ -24,8 +24,11 @@ public sealed partial class BaroCompiler
         return base.Select(character);
     }
 
-    public override void UpdateHUDComponentSpecific(Character character, float deltaTime, Camera cam) =>
+    public override void UpdateHUDComponentSpecific(Character character, float deltaTime, Camera cam)
+    {
         _window?.ShowRequiredFpgas(RequiredFpgas, IsStarved);
+        _window?.ShowLocked(CompilationLocked);
+    }
 
     public void Apply(CompilerState state)
     {

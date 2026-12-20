@@ -30,6 +30,10 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
     [Serialize("", IsPropertySaveable.Yes)]
     public string Output { get; set; } = "";
 
+    [Editable, Serialize(false, IsPropertySaveable.Yes,
+        description: "A compilation-locked box keeps its program and circuit as they are and runs without FPGA circuits.")]
+    public bool CompilationLocked { get; set; }
+
     public bool IsStarved { get; private set; }
 
     public CircuitBox Box => Item.GetComponent<CircuitBox>();
@@ -48,11 +52,15 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     public bool IsCompiled(CircuitBoxComponent component) => component.UsedResource == Item.Prefab;
 
-    public override void Update(float deltaTime, Camera cam) => IsStarved = InstalledFpgas < RequiredFpgas;
+    public override void Update(float deltaTime, Camera cam)
+    {
+        FpgaContainer.Locked = CompilationLocked;
+        IsStarved = !CompilationLocked && InstalledFpgas < RequiredFpgas;
+    }
 
     public void Submit(string source, Character? user)
     {
-        if (IsAssembling) return;
+        if (IsAssembling || CompilationLocked) return;
 
         Source = source;
         var options = new CompilationOptions { SourceRoots = ModPackages.SourceRoots };

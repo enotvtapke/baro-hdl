@@ -11,7 +11,7 @@ public sealed partial class BaroCompiler
     private const int WiresPerEvent = 12;
 
     public bool CanBeProgrammedBy(Client client) =>
-        !Box.IsLocked() && Item.CanClientAccess(client) && Box.HasRequiredItems(client.Character, addMessage: false);
+        Item.CanClientAccess(client) && Box.HasRequiredItems(client.Character, addMessage: false);
 
     public void ServerEventWrite(IWriteMessage msg, Client c, NetEntityEvent.IData? extraData = null)
     {

@@ -29,10 +29,14 @@ public sealed class CompilerWindow
     private const float SlotMargin = 5;
     private const float StackIndicatorHeight = 15;
 
+    private static Color LockedTextColor => (Color)GUIStyle.TextColorNormal * 0.8f;
+
     private readonly GUIListBox _editorScroll;
     private readonly GUITextBox _editor;
     private readonly GUIListBox _console;
     private readonly GUITextBlock _requiredFpgas;
+    private readonly GUIButton _compileButton;
+    private readonly GUIFrame _lockedNotice;
 
     private string _syncedSource = "";
     private (int Required, bool Missing) _shownFpgas = (-1, false);
@@ -70,8 +74,10 @@ public sealed class CompilerWindow
             RelativeSpacing = 0.05f,
             Stretch = true
         };
-        Button(Half(buttons), "programmablecircuitbox.compile", () => compile(_editor.Text));
+        _compileButton = Button(Half(buttons), "programmablecircuitbox.compile", () => compile(_editor.Text));
         var circuitButton = Button(Half(buttons), "programmablecircuitbox.showcircuit", showCircuit);
+
+        _lockedNotice = LockedNotice(frame);
 
         content.Recalculate();
         buttons.Recalculate();
@@ -120,6 +126,37 @@ public sealed class CompilerWindow
         _requiredFpgas.TextColor = missing ? GUIStyle.Red : GUIStyle.TextColorNormal;
     }
 
+    public void ShowLocked(bool locked)
+    {
+        _editor.Readonly = locked;
+        _editor.TextColor = locked ? LockedTextColor : GUIStyle.TextColorNormal;
+        _compileButton.Enabled = !locked;
+        _lockedNotice.Visible = locked;
+    }
+
+    private static GUIFrame LockedNotice(GUIFrame window)
+    {
+        var text = TextManager.Get("CircuitBoxLocked")
+            .Fallback(TextManager.Get("ConnectionLocked"), useDefaultLanguageIfFound: false);
+        var size = GUIStyle.LargeFont.MeasureString(text).ToPoint() + new Point(2 * GUI.IntScale(8));
+        var notice = new GUIFrame(
+            new RectTransform(size, window.RectTransform, Anchor.TopCenter) { RelativeOffset = new Vector2(0f, 0.1f) },
+            style: null, color: Color.Black
+        )
+        {
+            CanBeFocused = false,
+            Visible = false
+        };
+        _ = new GUITextBlock(
+            new RectTransform(Vector2.One, notice.RectTransform), text, textColor: Color.Red,
+            font: GUIStyle.LargeFont, textAlignment: Alignment.Center
+        )
+        {
+            CanBeFocused = false
+        };
+        return notice;
+    }
+
     private static RectTransform Section(GUILayoutGroup parent, float height, string header)
     {
         var section = new GUILayoutGroup(new RectTransform(new Vector2(1f, height), parent.RectTransform))
@@ -163,6 +200,8 @@ public sealed class CompilerWindow
 
     private static bool InsertNewline(GUITextBox editor, string text)
     {
+        if (editor.Readonly) return true;
+
         var caret = editor.CaretIndex;
         editor.Text = $"{text[..caret]}\n{text[caret..]}";
         editor.CaretIndex = caret + 1;

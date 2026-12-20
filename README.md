@@ -228,6 +228,10 @@ last until the next compilation. FPGA circuits stay in the slot and are not cons
 slot holds one FPGA per component, and a compiled circuit stops passing signals while the slot holds fewer than it
 needs.
 
+A box has two locks, both set in the submarine editor. Every box is locked by default, as a vanilla circuit box can
+be: its circuit can only be viewed, and compiling is the way to change it. A compilation-locked box cannot be compiled
+either, and its circuit runs without FPGA circuits.
+
 A program in a box can import packages that the mods enabled on the server provide: every subfolder of a mod's `Baro`
 folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.baro` is imported as `"geometry/vector.baro"`. The
 program is the only module of its own package, so `"/..."` imports find nothing there.

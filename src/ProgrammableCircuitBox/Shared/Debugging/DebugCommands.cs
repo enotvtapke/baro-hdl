@@ -19,6 +19,7 @@ public sealed partial class Plugin
         Register("pcb_compile", "pcb_compile <file>: compile a Baro program into the box", OnBox(Compile));
         Register("pcb_signal", "pcb_signal <pin>=<value>...: send signals into pins of the box", OnBox(SendSignals));
         Register("pcb_dump", "pcb_dump <file>: write the state of the box to a file", OnBox(Dump));
+        Register("pcb_set", "pcb_set <property> <value>: set a property of the box or of its compiler", OnBox(Set));
         RegisterPlatformDebugCommands();
     }
 
@@ -60,6 +61,14 @@ public sealed partial class Plugin
             );
     }
 
+    private static void Set(BaroCompiler box, string[] args)
+    {
+        var name = args[0].ToIdentifier();
+        ISerializableEntity owner = box.SerializableProperties.ContainsKey(name) ? box : box.Box;
+        owner.SerializableProperties[name].TrySetValue(owner, args[1]);
+        GameConsole.NewMessage($"{args[0]} is {owner.SerializableProperties[name].GetValue(owner)}");
+    }
+
     private static void Dump(BaroCompiler box, string[] args)
     {
         var contained = box.Box.Components.Select(component => component.Item)
@@ -68,6 +77,8 @@ public sealed partial class Plugin
             new XAttribute("installedfpgas", box.InstalledFpgas),
             new XAttribute("requiredfpgas", box.RequiredFpgas),
             new XAttribute("starved", box.IsStarved),
+            new XAttribute("compilationlocked", box.CompilationLocked),
+            new XAttribute("editingblocked", box.Box.IsLocked()),
             new XAttribute("boxes", Item.ItemList.Count(item => item.Prefab == box.Item.Prefab)),
             box.Item.Connections.Where(connection => connection.IsOutput).Select(connection =>
                 new XElement("Output",
