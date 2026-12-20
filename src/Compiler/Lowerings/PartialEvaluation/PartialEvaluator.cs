@@ -341,7 +341,9 @@ public class PartialEvaluator(
     public override IValue VisitBaroUnaryOp(BaroUnaryOp node)
     {
         var value = _unaryOpEvaluator.VisitBaroUnaryOp(Visit(node.Operand), node);
-        return value is BaroDynamic dynamic ? new BaroDynamic(residualBuilder.DefineTmpVar(dynamic.Residual)) : value;
+        return value is BaroDynamic { Residual: BaroUnaryOp residual }
+            ? new BaroDynamic(residualBuilder.DefineTmpVar(residual))
+            : value;
     }
 
     public override IValue VisitBaroIdentifier(BaroIdentifier node)

@@ -1,0 +1,43 @@
+// compile-flags: --stop-after=PartialEvaluation
+{
+    holds: {
+        int_greater: 3 > 2,
+        int_greater_or_equal: 3 >= 2,
+        int_greater_or_equal_same: 2 >= 2,
+        int_less: 2 < 3,
+        int_less_or_equal: 2 <= 3,
+        int_less_or_equal_same: 2 <= 2,
+        float_greater: 2.5 > 1.5,
+        float_greater_or_equal: 2.5 >= 1.5,
+        float_greater_or_equal_same: 2.5 >= 2.5,
+        float_less: 1.5 < 2.5,
+        float_less_or_equal: 1.5 <= 2.5,
+        float_less_or_equal_same: 2.5 <= 2.5,
+        mixed_greater: 2.5 > 2,
+        mixed_greater_or_equal: 3 >= 2.5,
+        mixed_greater_or_equal_same: 2 >= 2.0,
+        mixed_less: 2 < 2.5,
+        mixed_less_or_equal: 2.5 <= 3,
+        mixed_less_or_equal_same: 2.0 <= 2
+    },
+    fails: {
+        int_greater: 2 > 3,
+        int_greater_same: 2 > 2,
+        int_greater_or_equal: 2 >= 3,
+        int_less: 3 < 2,
+        int_less_same: 2 < 2,
+        int_less_or_equal: 3 <= 2,
+        float_greater: 1.5 > 2.5,
+        float_greater_same: 2.5 > 2.5,
+        float_greater_or_equal: 1.5 >= 2.5,
+        float_less: 2.5 < 1.5,
+        float_less_same: 2.5 < 2.5,
+        float_less_or_equal: 2.5 <= 1.5,
+        mixed_greater: 2 > 2.5,
+        mixed_greater_same: 2.0 > 2,
+        mixed_greater_or_equal: 2 >= 2.5,
+        mixed_less: 2.5 < 2,
+        mixed_less_same: 2 < 2.0,
+        mixed_less_or_equal: 3 <= 2.5
+    }
+}

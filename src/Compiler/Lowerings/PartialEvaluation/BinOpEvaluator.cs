@@ -28,9 +28,9 @@ public class BinOpEvaluator(DiagnosticsContainer diagnostics, ResidualBuilder re
             BinaryOp.Equal => Equality(left, right, node, expected: true),
             BinaryOp.NotEqual => Equality(left, right, node, expected: false),
             BinaryOp.Greater => Comparison(left, right, node, (l, r) => l > r, (l, r) => l > r),
-            BinaryOp.GreaterEqual => Comparison(left, right, node, (l, r) => l > r, (l, r) => l >= r),
-            BinaryOp.Less => Comparison(left, right, node, (l, r) => l < r, (l, r) => l > r),
-            BinaryOp.LessEqual => Comparison(left, right, node, (l, r) => l <= r, (l, r) => l > r),
+            BinaryOp.GreaterEqual => Comparison(left, right, node, (l, r) => l >= r, (l, r) => l >= r),
+            BinaryOp.Less => Comparison(left, right, node, (l, r) => l < r, (l, r) => l < r),
+            BinaryOp.LessEqual => Comparison(left, right, node, (l, r) => l <= r, (l, r) => l <= r),
             _ => throw new ArgumentOutOfRangeException(nameof(node), node.Op, "Unknown binary operation")
         };
     }
