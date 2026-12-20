@@ -14,8 +14,12 @@
             <PluginFile Include="$(OutDir)*.dll;$(OutDir)*.deps.json"/>
             <ContentFile Include="$(MSBuildThisFileDirectory)Content/**/*"/>
         </ItemGroup>
+        <XmlPeek Condition="Exists('$(PackageDir)filelist.xml')" XmlInputPath="$(PackageDir)filelist.xml" Query="/contentpackage/@modversion">
+            <Output TaskParameter="Result" PropertyName="DeployedModVersion"/>
+        </XmlPeek>
         <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(PackageDir)bin" SkipUnchangedFiles="true"/>
         <Copy SourceFiles="@(ContentFile)" DestinationFolder="$(PackageDir)%(RecursiveDir)" SkipUnchangedFiles="true"/>
+        <XmlPoke Condition="'$(DeployedModVersion)' != ''" XmlInputPath="$(PackageDir)filelist.xml" Query="/contentpackage/@modversion" Value="$(DeployedModVersion)"/>
     </Target>
 
 </Project>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Programmable Circuit Box" modversion="1.0.0" corepackage="false" gameversion="1.15.40.0">
+<contentpackage name="Programmable Circuit Box" modversion="1.0.0" corepackage="false" steamworkshopid="3859754860" gameversion="1.15.40.0">
   <PluginInfo file="%ModDir%/PluginInfo.xml" />
   <Item file="%ModDir%/Items/programmablecircuitbox.xml" />
   <Text file="%ModDir%/Texts/English.xml" />

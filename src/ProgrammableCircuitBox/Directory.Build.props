@@ -12,7 +12,7 @@
         <Authors>enotvtapke</Authors>
         <GameVersion>1.15.40.0</GameVersion>
         <BarotraumaDir Condition="'$(BarotraumaDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Barotrauma</BarotraumaDir>
-        <PackageDir Condition="'$(Deploy)' == 'true'">$(BarotraumaDir)/LocalMods/ProgrammableCircuitBox/</PackageDir>
+        <PackageDir Condition="'$(Deploy)' == 'true'">$(BarotraumaDir)/LocalMods/Programmable Circuit Box/</PackageDir>
         <PackageDir Condition="'$(PackageDir)' == ''">$(MSBuildThisFileDirectory)bin/ProgrammableCircuitBox/</PackageDir>
     </PropertyGroup>
 
