@@ -236,6 +236,23 @@ A program in a box can import packages that the mods enabled on the server provi
 folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.baro` is imported as `"geometry/vector.baro"`. The
 program is the only module of its own package, so `"/..."` imports find nothing there.
 
+The mod itself provides the package `std`, the standard library, from
+[src/ProgrammableCircuitBox/Content/Baro/std](src/ProgrammableCircuitBox/Content/Baro/std). The command line compiler
+finds it with `--source-roots src/ProgrammableCircuitBox/Content/Baro`.
+
+```
+import "std/reactor.baro"
+
+input reactor_load
+input reactor_fuel
+
+SimpleReactor[max_power = 4000](reactor_load, reactor_fuel)
+```
+
+| Module | Macro | What it builds |
+|---|---|---|
+| `std/reactor.baro` | `SimpleReactor[max_power, overvoltage = 1.0](load, fuel)` | turbine output and fission rate that match the load; outputs `set_turbineoutput` and `set_fissionrate` |
+
 A submarine built with programmable boxes can be published without requiring the mod. The console command
 `converttovanilla`, run in the submarine editor, saves a copy of the saved submarine named `<name> Vanilla` in which
 every Programmable Circuit Box is an ordinary circuit box holding the same circuit. The copy keeps no program text, so

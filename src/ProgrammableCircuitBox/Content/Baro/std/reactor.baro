@@ -1,0 +1,9 @@
+const FISSION_PER_TURBINE = 75
+
+pub macro SimpleReactor[max_power, overvoltage = 1.0](load, fuel) {
+    turbine = Multiply[ClampMax = 100](load, overvoltage * 100.0 / max_power)
+    {
+        set_turbineoutput: turbine,
+        set_fissionrate: turbine * FISSION_PER_TURBINE / fuel
+    }
+}
