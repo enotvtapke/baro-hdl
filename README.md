@@ -35,6 +35,10 @@ dragging components and wires around an editor. Nothing can be named, parameteri
 Baro replaces the editor with a language. Abstractions exist only in the source: the game receives a finished circuit and
 never learns that it was written with macros.
 
+A circuit is also hard to pass on. Players usually share one as a screenshot, and whoever wants it rebuilds it
+component by component and wire by wire. A Baro program is text: it can be posted, copied, compared and improved like
+any other source code.
+
 ## What is interesting about it
 
 * **Partial evaluation is the heart of the compiler.** A value is either *static* (a number, string, boolean, struct or
@@ -75,7 +79,7 @@ input reactor
 input turbine
 input limit
 
-critical = any(above(limit), reactor, turbine)
+critical = any((value) = value > limit, reactor, turbine)    // a lambda: a macro without a name
 gate = Relay[IsOn = false](signal_in1 = Average(reactor, turbine), set_state = critical)
 
 {
@@ -90,16 +94,103 @@ gate = Relay[IsOn = false](signal_in1 = Average(reactor, turbine), set_state = c
   properties are settings, their input pins are parameters, and a component with several outputs is used through
   `.pin`.
 * Arguments can be positional or named, and parameters can have defaults.
+* A lambda is a macro written where it is used: `(value) = value > limit`, or `(value) { ... }` with a block as its
+  body.
 * Arithmetic, comparison and logic operators work on static values and on signals alike; on signals they become
   components.
 * Blocks are expressions with their own scope; constants and macros defined in a block can refer to each other in any
   order.
-* `import` makes the `pub` definitions of another module visible. A module is a `.baro` file and belongs to a package,
-  a folder of modules. `import "/lib.baro"` names a module of the importing file's own package, counted from the
-  package folder; `import "geometry/vector.baro"` names a module of the package `geometry`.
+* `import` makes the `pub` definitions of another module visible. Modules are grouped into packages, described in
+  [Packages and the standard library](#packages-and-the-standard-library).
 
-This program compiles to 13 components. The macros `above`, `any`, `debounced` and `Average`, the constant `MARGIN`
-and the closure returned by `above` leave no trace in the circuit.
+This program compiles to 13 components. The macros `above`, `any`, `debounced` and `Average`, the lambda, the constant
+`MARGIN` and the closure returned by `above` leave no trace in the circuit.
+
+## Packages and the standard library
+
+A module is a `.baro` file. A package is a folder of modules and is named after the folder. A source root is a folder
+of packages:
+
+```
+libs/                  a source root
+    control/           the package `control`
+        range.baro
+        alarms/
+            band.baro
+```
+
+`range.baro` offers a constant and a macro:
+
+```
+pub const DEFAULT_MARGIN = 100
+
+pub macro Between(value, low, high) = value >= low && value <= high
+```
+
+`alarms/band.baro` builds on it:
+
+```
+import "/range.baro"
+
+macro bounds(target, margin) = { low: target - margin, high: target + margin }
+
+pub macro Near[margin = DEFAULT_MARGIN](value, target) {
+    band = bounds(target, margin)
+    Between(value, band.low, band.high)
+}
+```
+
+A program outside the package, compiled with `--source-roots libs`, uses it:
+
+```
+import "control/alarms/band.baro"
+
+input depth
+
+{ on_course: Near[margin = 50](depth, 2000) }
+```
+
+* **Import paths.** `"control/alarms/band.baro"` begins with the name of a package and continues with the path of a
+  module inside it. `"/range.baro"` begins with a slash and names a module of the importing module's own package,
+  counted from the package folder. A path cannot be relative to the importing file or contain `..`.
+* **Visibility.** An import brings in the `pub` constants and macros of the imported module and nothing else. `bounds`
+  is private to `band.baro`. `Between` is not visible in the program either, because imports are not passed on: the
+  program would have to import `range.baro` itself.
+* **Aliases.** `import "control/alarms/band.baro" as band` also names the module, so that its members can be written
+  as `band.Near`. When two imported modules define the same public name, the bare name is ambiguous and the alias
+  says which one is meant.
+* **Name lookup.** A name is looked up among the local definitions, then the definitions of the module, then its
+  imports, then the built-in macros. A module's own definition therefore hides an imported one, and an imported one
+  hides a built-in.
+* **Errors.** A module that does not exist, an unknown package, a package found in more than one source root and a
+  circular import are reported at the `import` that caused them.
+
+Packages are looked up by name in the source roots, which the command line compiler takes from `--source-roots`. A
+compiled file that lies inside a package of a source root is a module of that package. Any other compiled file is a
+module of a package made of its own folder, so its `"/..."` imports are counted from that folder.
+
+### Standard library
+
+The standard library is the package `std`. It is written in Baro and is not built into the compiler: it is found
+through a source root like any other package. In this repository that source root is
+[src/ProgrammableCircuitBox/Content/Baro](src/ProgrammableCircuitBox/Content/Baro).
+
+```
+import "std/reactor.baro"
+
+input reactor_load
+input reactor_fuel
+
+SimpleReactor[max_power = 4000](reactor_load, reactor_fuel)
+```
+
+```
+dotnet run --project src/Compiler.Cli -- reactor.baro --source-roots src/ProgrammableCircuitBox/Content/Baro
+```
+
+| Module | Macro | What it builds |
+|---|---|---|
+| `std/reactor.baro` | `SimpleReactor[max_power, overvoltage = 1.0](load, fuel)` | turbine output and fission rate that match the load; outputs `set_turbineoutput` and `set_fissionrate` |
 
 ## How the compiler works
 
@@ -224,10 +315,6 @@ dotnet run --project src/Compiler.Cli -- alarm.baro -o alarm.xml
 | `--expansion-limit <calls>` | maximum number of macro calls expanded in one compilation, 100000 by default |
 | `--source-roots <folder>...` | folders that contain packages; each subfolder is a package that imports can name |
 
-Packages are looked up by name in the source roots given with `--source-roots`; a name found in more than one of
-them is reported as ambiguous. A compiled file that lies inside one of those packages is a module of it. Any other
-compiled file is a module of a package made of its own folder.
-
 To load the result into the game, open the submarine editor and drag the `.xml` file onto the game window, or copy its
 contents and choose "Paste Assembly" in the menu opened with Shift + right click. Inputs and outputs take the pins of
 the circuit box in the order they are written, starting from `signal_in0` and `signal_out0`, and are labelled with
@@ -251,26 +338,10 @@ A box has two locks, both set in the submarine editor. Every box is locked by de
 be: its circuit can only be viewed, and compiling is the way to change it. A compilation-locked box cannot be compiled
 either, and its circuit runs without FPGA circuits.
 
-A program in a box can import packages that the mods enabled on the server provide: every subfolder of a mod's `Baro`
-folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.baro` is imported as `"geometry/vector.baro"`. The
-program is the only module of its own package, so `"/..."` imports find nothing there.
-
-The mod itself provides the package `std`, the standard library, from
-[src/ProgrammableCircuitBox/Content/Baro/std](src/ProgrammableCircuitBox/Content/Baro/std). The command line compiler
-finds it with `--source-roots src/ProgrammableCircuitBox/Content/Baro`.
-
-```
-import "std/reactor.baro"
-
-input reactor_load
-input reactor_fuel
-
-SimpleReactor[max_power = 4000](reactor_load, reactor_fuel)
-```
-
-| Module | Macro | What it builds |
-|---|---|---|
-| `std/reactor.baro` | `SimpleReactor[max_power, overvoltage = 1.0](load, fuel)` | turbine output and fission rate that match the load; outputs `set_turbineoutput` and `set_fissionrate` |
+A program in a box can import packages that the mods enabled on the server provide: the `Baro` folder of every
+enabled mod is a source root, so `LocalMods/MyLibrary/Baro/geometry/vector.baro` is imported as
+`"geometry/vector.baro"`. The mod's own `Baro` folder holds the [standard library](#standard-library), so `std` can be
+imported in every box. The program is the only module of its own package, so `"/..."` imports find nothing there.
 
 A submarine built with programmable boxes can be published without requiring the mod. The console command
 `converttovanilla`, run in the submarine editor, saves a copy of the saved submarine named `<name> Vanilla` in which
