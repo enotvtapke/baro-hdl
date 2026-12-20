@@ -1,5 +1,5 @@
 // compile-flags: --emit=netlist --source-roots $DIR/resolve-imports/auxiliary/libs
-import "geometry/vector.trm" as vector
+import "geometry/vector.baro" as vector
 
 input x
 input y

@@ -1,5 +1,5 @@
-Error: Cannot resolve import '/auxiliary/scale.trm': the module demos/auxiliary/scale.trm does not exist
-At demos/EntryOutsideSourceRoots.trm:2:1
-2 | import "/auxiliary/scale.trm"
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error: Cannot resolve import '/auxiliary/scale.baro': the module demos/auxiliary/scale.baro does not exist
+At demos/EntryOutsideSourceRoots.baro:2:1
+2 | import "/auxiliary/scale.baro"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

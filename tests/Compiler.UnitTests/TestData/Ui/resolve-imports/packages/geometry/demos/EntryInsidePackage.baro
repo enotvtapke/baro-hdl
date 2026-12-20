@@ -1,5 +1,5 @@
 // compile-flags: --emit=netlist --source-roots $DIR/resolve-imports/packages
-import "/auxiliary/scale.trm"
+import "/auxiliary/scale.baro"
 
 input x
 { scaled: Scaled(x) }

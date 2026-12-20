@@ -1,5 +1,5 @@
 Error: Expansion limit of 6 macro calls reached while expanding macro 'leaf'. If the program is meant to be this large, raise the limit with --expansion-limit
-At expansion/ExpansionLimitExceeded.trm:4:27
+At expansion/ExpansionLimitExceeded.baro:4:27
 4 | macro pair(x) { leaf(x) + leaf(x) }
                               ^^^^^^^
 

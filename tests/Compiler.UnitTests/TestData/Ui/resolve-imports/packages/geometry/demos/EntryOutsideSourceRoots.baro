@@ -1,5 +1,5 @@
 // check-fail
-import "/auxiliary/scale.trm"
+import "/auxiliary/scale.baro"
 
 input x
 { scaled: Scaled(x) }

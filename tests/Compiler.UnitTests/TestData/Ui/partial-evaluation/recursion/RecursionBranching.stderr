@@ -1,6 +1,6 @@
 Error: Recursion limit of 128 reached while expanding macro 'f'. Macros cannot be recursive; if this nesting is intended, raise the limit with --recursion-limit
-Innermost calls: ... -> 'f' at recursion/RecursionBranching.trm:4:5 -> 'f' at recursion/RecursionBranching.trm:4:5 -> 'f' at recursion/RecursionBranching.trm:4:5 -> 'f' at recursion/RecursionBranching.trm:4:5 -> 'f' at recursion/RecursionBranching.trm:4:5
-At recursion/RecursionBranching.trm:4:5
+Innermost calls: ... -> 'f' at recursion/RecursionBranching.baro:4:5 -> 'f' at recursion/RecursionBranching.baro:4:5 -> 'f' at recursion/RecursionBranching.baro:4:5 -> 'f' at recursion/RecursionBranching.baro:4:5 -> 'f' at recursion/RecursionBranching.baro:4:5
+At recursion/RecursionBranching.baro:4:5
 4 |     f() + f()
         ^^^
 

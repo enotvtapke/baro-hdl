@@ -1,6 +1,6 @@
 Error: Circular evaluation detected:
-recursion/GlobalConstCycleReferencedTwice.trm:3:11 -> recursion/GlobalConstCycleReferencedTwice.trm:4:11 -> recursion/GlobalConstCycleReferencedTwice.trm:3:11
-At recursion/GlobalConstCycleReferencedTwice.trm:3:11
+recursion/GlobalConstCycleReferencedTwice.baro:3:11 -> recursion/GlobalConstCycleReferencedTwice.baro:4:11 -> recursion/GlobalConstCycleReferencedTwice.baro:3:11
+At recursion/GlobalConstCycleReferencedTwice.baro:3:11
 3 | const a = b
               ^
 

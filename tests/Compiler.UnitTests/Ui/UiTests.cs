@@ -11,7 +11,7 @@ public class UiTests
     {
         var data = new TheoryData<string>();
         var cases = Directory
-            .EnumerateFiles(Root, "*.trm", SearchOption.AllDirectories)
+            .EnumerateFiles(Root, "*.baro", SearchOption.AllDirectories)
             .Where(f => !Path.GetRelativePath(Root, f).Split(Path.DirectorySeparatorChar).Contains("auxiliary"))
             .Select(f => Path.GetRelativePath(Root, f).Replace(Path.DirectorySeparatorChar, '/'))
             .Order(StringComparer.Ordinal);

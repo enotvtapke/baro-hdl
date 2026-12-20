@@ -7,7 +7,7 @@ namespace Compiler.UnitTests.Pipeline;
 
 public class PipelineTest
 {
-    private static readonly string MainPath = Path.Combine(Path.GetTempPath(), "Main.trm");
+    private static readonly string MainPath = Path.Combine(Path.GetTempPath(), "Main.baro");
 
     private static (Compiler.Pipeline.Pipeline Pipeline, CompilationUnit Program, DiagnosticsContainer Diagnostics) Setup(
         string mainSource,
@@ -34,7 +34,7 @@ public class PipelineTest
     [Fact]
     public void Run_StopsAfterRequestedStage()
     {
-        var (pipeline, program, diagnostics) = Setup("import \"/missing.trm\"\ninput a\n{ a }");
+        var (pipeline, program, diagnostics) = Setup("import \"/missing.baro\"\ninput a\n{ a }");
         var ran = new List<Stage>();
 
         var result = pipeline.Run(program, Stage.Parse, (pass, _) => ran.Add(pass.Stage));
@@ -47,7 +47,7 @@ public class PipelineTest
     [Fact]
     public void Run_StopsAtFirstFailingPass()
     {
-        var (pipeline, program, diagnostics) = Setup("import \"/missing.trm\"\ninput a\n{ a }");
+        var (pipeline, program, diagnostics) = Setup("import \"/missing.baro\"\ninput a\n{ a }");
         var ran = new List<Stage>();
 
         pipeline.Run(program, afterPass: (pass, _) => ran.Add(pass.Stage));

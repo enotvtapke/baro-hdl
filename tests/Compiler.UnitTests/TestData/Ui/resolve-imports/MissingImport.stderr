@@ -1,5 +1,5 @@
-Error: Cannot resolve import '/auxiliary/no_such_module.trm': the module resolve-imports/auxiliary/no_such_module.trm does not exist
-At resolve-imports/MissingImport.trm:3:1
-3 | import "/auxiliary/no_such_module.trm"
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error: Cannot resolve import '/auxiliary/no_such_module.baro': the module resolve-imports/auxiliary/no_such_module.baro does not exist
+At resolve-imports/MissingImport.baro:3:1
+3 | import "/auxiliary/no_such_module.baro"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -15,7 +15,7 @@ public class BaroCliTest
         var output = new StringWriter();
         var error = new StringWriter();
 
-        var exitCode = BaroCli.Run(["Main.trm", $"{option}={limit}"], output, error);
+        var exitCode = BaroCli.Run(["Main.baro", $"{option}={limit}"], output, error);
 
         Assert.Equal(BaroDriver.UsageError, exitCode);
         Assert.Empty(output.ToString());

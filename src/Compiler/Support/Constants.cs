@@ -14,7 +14,7 @@ public static class Constants
     private static readonly SourceModule PreludeSourceModule = new(new ModuleLocation(BuiltInPackage, "prelude"), "");
 
     public static SourceModule InMemorySourceModule(string text) =>
-        new(new ModuleLocation(new VirtualPackage("program"), "main.trm"), text);
+        new(new ModuleLocation(new VirtualPackage("program"), "main.baro"), text);
 
     public static readonly SourceSection PreludeSourceSection =
         new(-1, -1, -1, -1, PreludeSourceModule);

@@ -1,5 +1,5 @@
 Error: Circuit has 66 components, but a circuit box holds at most 64
-At circuit-box-limits/TooManyComponents.trm:2:16
+At circuit-box-limits/TooManyComponents.baro:2:16
 2 | macro inc(x) = x + 1
                    ^^^^^
 

@@ -1,6 +1,6 @@
 // compile-flags: --stop-after=ResolveImports
 // check-fail
-import "/auxiliary/cycle_a.trm"
+import "/auxiliary/cycle_a.baro"
 
 input a
 { A(a) }

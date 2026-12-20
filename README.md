@@ -53,7 +53,7 @@ never learns that it was written with macros.
 ## A tour of the language
 
 ```
-import "/lib.trm"                                // brings in `pub macro Average(a, b) = (a + b) / 2`
+import "/lib.baro"                                // brings in `pub macro Average(a, b) = (a + b) / 2`
 
 const MARGIN = 2 * 250                           // folded at compile time
 
@@ -89,9 +89,9 @@ gate = Relay[IsOn = false](signal_in1 = Average(reactor, turbine), set_state = c
   components.
 * Blocks are expressions with their own scope; constants and macros defined in a block can refer to each other in any
   order.
-* `import` makes the `pub` definitions of another module visible. A module is a `.trm` file and belongs to a package,
-  a folder of modules. `import "/lib.trm"` names a module of the importing file's own package, counted from the
-  package folder; `import "geometry/vector.trm"` names a module of the package `geometry`.
+* `import` makes the `pub` definitions of another module visible. A module is a `.baro` file and belongs to a package,
+  a folder of modules. `import "/lib.baro"` names a module of the importing file's own package, counted from the
+  package folder; `import "geometry/vector.baro"` names a module of the package `geometry`.
 
 This program compiles to 13 components. The macros `above`, `any`, `debounced` and `Average`, the constant `MARGIN`
 and the closure returned by `above` leave no trace in the circuit.
@@ -171,17 +171,17 @@ Greater#1.signal_out -> overheated
 And#4.signal_out -> normal
 ```
 
-A diagnostic, for a program `examples/bad.trm` that uses a signal as a setting and compares a signal with a string.
+A diagnostic, for a program `examples/bad.baro` that uses a signal as a setting and compares a signal with a string.
 A location names the package, which for a compiled file is its folder, and the module inside it:
 
 ```
 Error: Setting 'Delay' must be static, but its value is a signal
-At examples/bad.trm:2:24
+At examples/bad.baro:2:24
 2 | { alarm: Delay[Delay = temperature](temperature > "hot") }
                            ^^^^^^^^^^^
 
 Error: Unsupported operand types
-At examples/bad.trm:2:37
+At examples/bad.baro:2:37
 2 | { alarm: Delay[Delay = temperature](temperature > "hot") }
                                         ^^^^^^^^^^^^^^^^^^^
 ```
@@ -191,7 +191,7 @@ At examples/bad.trm:2:37
 The compiler is written in C# and needs the .NET 10 SDK.
 
 ```
-dotnet run --project src/Compiler.Cli -- alarm.trm -o alarm.xml
+dotnet run --project src/Compiler.Cli -- alarm.baro -o alarm.xml
 ```
 
 | Option | Effect |
@@ -229,7 +229,7 @@ slot holds one FPGA per component, and a compiled circuit stops passing signals 
 needs.
 
 A program in a box can import packages that the mods enabled on the server provide: every subfolder of a mod's `Baro`
-folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.trm` is imported as `"geometry/vector.trm"`. The
+folder is a package, so `LocalMods/MyLibrary/Baro/geometry/vector.baro` is imported as `"geometry/vector.baro"`. The
 program is the only module of its own package, so `"/..."` imports find nothing there.
 
 The mod is a client and server plugin for the game's own plugin system (game version 1.15.40 or newer). The server
@@ -255,7 +255,7 @@ exercising a box without the user interface.
 dotnet test
 ```
 
-Most tests are golden tests: a `.trm` source file under `tests/Compiler.UnitTests/TestData/Ui` next to the expected
+Most tests are golden tests: a `.baro` source file under `tests/Compiler.UnitTests/TestData/Ui` next to the expected
 standard output or standard error. A leading comment selects compiler flags (`// compile-flags: --stop-after=Parse`) or
 marks a program that must be rejected (`// check-fail`). Running the tests with `BARO_BLESS=1` rewrites the expected
 files from the actual output.

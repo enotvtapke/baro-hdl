@@ -1,7 +1,7 @@
 Error: Ambiguous reference 'Twice' could point to:
-  resolve-variables/auxiliary/lib.trm:1:1
-  resolve-variables/auxiliary/other_lib.trm:1:1
-At resolve-variables/AmbiguousImport.trm:7:3
+  resolve-variables/auxiliary/lib.baro:1:1
+  resolve-variables/auxiliary/other_lib.baro:1:1
+At resolve-variables/AmbiguousImport.baro:7:3
 7 | { Twice(a) }
       ^^^^^
 

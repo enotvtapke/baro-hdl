@@ -1,9 +1,9 @@
 // compile-flags: --source-roots $DIR/resolve-imports/auxiliary/libs
 // check-fail
-import "lib.trm"
-import "geometry/../../Imports.trm"
+import "lib.baro"
+import "geometry/../../Imports.baro"
 import "geometry/vector.txt"
-import "/auxiliary\lib.trm"
+import "/auxiliary\lib.baro"
 
 input x
 { x }

@@ -1,0 +1,3 @@
+import "/auxiliary/cycle_b.baro"
+
+pub macro A(x) = x

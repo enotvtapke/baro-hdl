@@ -1,5 +1,5 @@
 Error: extraneous input '<EOF>' expecting {',', ')'}
-At parse/SyntaxError.trm:5:1
+At parse/SyntaxError.baro:5:1
 5 | 
     ^
 

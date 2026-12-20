@@ -1,3 +1,0 @@
-import "/auxiliary/cycle_b.trm"
-
-pub macro A(x) = x

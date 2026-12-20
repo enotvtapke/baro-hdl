@@ -1,5 +1,5 @@
 // compile-flags: --stop-after=Parse
-import "auxiliary/does_not_exist.trm"   as    missing
+import "auxiliary/does_not_exist.baro"   as    missing
 
 const THRESHOLD =   "85"
 

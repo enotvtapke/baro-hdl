@@ -1,5 +1,5 @@
 Error: Unsupported operand types
-At partial-evaluation/LocalConstEvaluatedOnceThroughClosure.trm:4:15
+At partial-evaluation/LocalConstEvaluatedOnceThroughClosure.baro:4:15
 4 |     const c = 1 + "s"
                   ^^^^^^^
 

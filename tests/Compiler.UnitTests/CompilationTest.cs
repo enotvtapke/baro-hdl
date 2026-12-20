@@ -25,17 +25,17 @@ public class CompilationTest
         var result = Compilation.OfText("{ out: missing }\n");
 
         Assert.IsType<FailResult>(result);
-        Assert.Contains("At program/main.trm:1:", DiagnosticRenderer.RenderAll(result.Diagnostics));
+        Assert.Contains("At program/main.baro:1:", DiagnosticRenderer.RenderAll(result.Diagnostics));
     }
 
     [Fact]
     public void ImportFromOwnPackage_IsRejectedBecauseTextIsTheOnlyModule()
     {
-        var result = Compilation.OfText("import \"/lib.trm\"\ninput a\n{ a }\n");
+        var result = Compilation.OfText("import \"/lib.baro\"\ninput a\n{ a }\n");
 
         Assert.IsType<FailResult>(result);
         var error = Assert.Single(result.Diagnostics.Errors);
-        Assert.Equal("Cannot resolve import '/lib.trm': package 'program' has no modules to import", error.Message);
+        Assert.Equal("Cannot resolve import '/lib.baro': package 'program' has no modules to import", error.Message);
     }
 
     [Fact]
@@ -45,10 +45,10 @@ public class CompilationTest
         try
         {
             Directory.CreateDirectory(Path.Combine(sourceRoot.FullName, "geometry"));
-            File.WriteAllText(Path.Combine(sourceRoot.FullName, "geometry", "vector.trm"), "pub macro Double(x) = x + x\n");
+            File.WriteAllText(Path.Combine(sourceRoot.FullName, "geometry", "vector.baro"), "pub macro Double(x) = x + x\n");
 
             var result = Compilation.OfText(
-                "import \"geometry/vector.trm\"\ninput a\n{ out: Double(a) }\n",
+                "import \"geometry/vector.baro\"\ninput a\n{ out: Double(a) }\n",
                 new CompilationOptions { SourceRoots = [new AbsolutePath(sourceRoot.FullName)] }
             );
 
@@ -64,11 +64,11 @@ public class CompilationTest
     [Fact]
     public void ImportOfPackage_FailsWithoutSourceRoots()
     {
-        var result = Compilation.OfText("import \"geometry/vector.trm\"\ninput a\n{ a }\n");
+        var result = Compilation.OfText("import \"geometry/vector.baro\"\ninput a\n{ a }\n");
 
         Assert.IsType<FailResult>(result);
         var error = Assert.Single(result.Diagnostics.Errors);
-        Assert.Equal("Cannot resolve import 'geometry/vector.trm': package 'geometry' is not found", error.Message);
+        Assert.Equal("Cannot resolve import 'geometry/vector.baro': package 'geometry' is not found", error.Message);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class CompilationTest
     [Fact]
     public void OfFile_FailsWhenFileCannotBeRead()
     {
-        var file = new AbsolutePath(Path.Combine(Path.GetTempPath(), "Missing.trm"));
+        var file = new AbsolutePath(Path.Combine(Path.GetTempPath(), "Missing.baro"));
         var noFiles = new InMemoryFileSystem(new Dictionary<string, string>());
 
         var compiled = Compilation.OfFile(file, new CompilationOptions(), noFiles);

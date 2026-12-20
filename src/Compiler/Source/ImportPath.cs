@@ -5,13 +5,13 @@ namespace Compiler.Source;
 // This record should definitely be deleted
 public sealed record ImportPath(string? PackageName, string PathInPackage)
 {
-    private const string ModuleExtension = ".trm";
+    private const string ModuleExtension = ".baro";
 
     public static Result<ImportPath> Parse(string spelled)
     {
         var segments = spelled.Split('/');
         if (segments.Length < 2)
-            return Invalid("name a package as 'package/module.trm' or a module of the same package as '/module.trm'");
+            return Invalid("name a package as 'package/module.baro' or a module of the same package as '/module.baro'");
         if (segments.Skip(1).Any(segment => !IsName(segment)) || (segments[0] != "" && !IsName(segments[0])))
             return Invalid("each part between '/' must be a name made of letters, digits, '.', '-' and '_'");
         if (!spelled.EndsWith(ModuleExtension, StringComparison.Ordinal))

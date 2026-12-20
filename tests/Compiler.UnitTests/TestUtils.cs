@@ -8,7 +8,7 @@ namespace Compiler.UnitTests;
 
 internal static class TestUtils
 {
-    internal static BaroModule Parse(string text, string path="/tmp/Fake.trm")
+    internal static BaroModule Parse(string text, string path="/tmp/Fake.baro")
     {
         var diagnostics = new DiagnosticsContainer();
         var file = new AbsolutePath(path);

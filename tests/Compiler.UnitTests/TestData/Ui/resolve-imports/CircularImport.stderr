@@ -1,6 +1,6 @@
 Error: Circular import detected:
-resolve-imports/auxiliary/cycle_a.trm -> resolve-imports/auxiliary/cycle_b.trm -> resolve-imports/auxiliary/cycle_a.trm
-At resolve-imports/auxiliary/cycle_b.trm:1:1
-1 | import "/auxiliary/cycle_a.trm"
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+resolve-imports/auxiliary/cycle_a.baro -> resolve-imports/auxiliary/cycle_b.baro -> resolve-imports/auxiliary/cycle_a.baro
+At resolve-imports/auxiliary/cycle_b.baro:1:1
+1 | import "/auxiliary/cycle_a.baro"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

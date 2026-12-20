@@ -1,5 +1,5 @@
 Error: Unsupported operand types
-At partial-evaluation/EqualityOperatorOnDifferentTypes.trm:4:11
+At partial-evaluation/EqualityOperatorOnDifferentTypes.baro:4:11
 4 | { static: 1 == "1", signal: a != {} }
               ^^^^^^^^
 
