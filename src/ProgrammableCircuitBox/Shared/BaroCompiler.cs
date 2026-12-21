@@ -46,6 +46,9 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     private bool IsAssembling => _assembly is { IsDone: false };
 
+    private List<ushort> HandPlacedComponents =>
+        Box.Components.Where(component => !IsCompiled(component)).Select(component => component.ID).ToList();
+
     private ItemContainer FpgaContainer => Item.GetComponent<ItemContainer>();
 
     public static BaroCompiler? Find(ushort itemId) => (Entity.FindEntityByID(itemId) as Item)?.GetComponent<BaroCompiler>();
@@ -84,7 +87,7 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     private void Rebuild(Circuit circuit, Character? user)
     {
-        Box.CreateRefundItemsForUsedResources(Box.Components.Select(component => component.ID).ToList(), user);
+        Box.CreateRefundItemsForUsedResources(HandPlacedComponents, user);
         CircuitWiper.Wipe(Box);
         _assembly = new CircuitAssembler(Box, circuit, user, compiledMarker: Item.Prefab);
         PublishReset(_assembly.Ports);
