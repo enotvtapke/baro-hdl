@@ -58,6 +58,7 @@ expr
     | value=(TRUE | FALSE)                                              # BoolLiteralExpr
     | structLiteral                                                     # StructLiteralExpr
     | lambdaLiteral                                                     # LambdaLiteralExpr
+    | NOT_CONNECTED                                                     # NotConnectedExpr
     | IDENT                                                             # ReferenceExpr
     | block                                                             # BlockExpr
     | expr macroCallArgs                                                # CallExpr
@@ -104,6 +105,7 @@ NEWLINE : ( [ \t]* ('\r'? '\n') )+ { if (_depth > 0) Skip(); } ;
 LINE_COMMENT : '//' ~[\r\n]* -> skip ;
 WS : [ \t]+ -> skip ;
 
+NOT_CONNECTED: '_';
 IDENT: [A-Za-z_][a-zA-Z_0-9]* ;
 DECIMAL: [0-9]+ ;
 FLOAT: DECIMAL[.]DECIMAL ;

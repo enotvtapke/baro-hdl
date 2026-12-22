@@ -1,0 +1,4 @@
+// compile-flags: --emit=netlist
+// check-fail
+input x
+{ out: Atan[UseRadians = _](_, x, x) }

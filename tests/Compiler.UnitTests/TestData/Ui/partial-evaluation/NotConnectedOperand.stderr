@@ -1,0 +1,15 @@
+Error: Unsupported operand types
+At partial-evaluation/NotConnectedOperand.baro:4:8
+4 | { sum: _ + x, negated: !_, member: _.signal_out }
+           ^^^^^
+
+Error: Unsupported operand type
+At partial-evaluation/NotConnectedOperand.baro:4:24
+4 | { sum: _ + x, negated: !_, member: _.signal_out }
+                           ^^
+
+Error: Target does not have members
+At partial-evaluation/NotConnectedOperand.baro:4:36
+4 | { sum: _ + x, negated: !_, member: _.signal_out }
+                                       ^^^^^^^^^^^^
+

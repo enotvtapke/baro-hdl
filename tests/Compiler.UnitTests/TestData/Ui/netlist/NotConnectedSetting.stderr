@@ -1,0 +1,5 @@
+Error: Setting 'UseRadians' must have a value, but it is not connected
+At netlist/NotConnectedSetting.baro:4:26
+4 | { out: Atan[UseRadians = _](_, x, x) }
+                             ^
+

@@ -1,0 +1,13 @@
+// compile-flags: --emit=netlist
+macro angle(a = _, b, c) = Atan(a, b, c)
+input x
+input y
+withLambda = (v) = Atan(v, x, y)
+{
+    positional: Atan(_, x, y),
+    named: Atan(signal_in = _, signal_in_x = x, signal_in_y = y),
+    defaulted: angle(b = x, c = y),
+    throughMacro: angle(_, x, y),
+    throughLambda: withLambda(_),
+    optionalAlpha: Color(x, y, x, _)
+}

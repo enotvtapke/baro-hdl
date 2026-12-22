@@ -1,0 +1,36 @@
+input x
+input y
+
+output positional
+output named
+output defaulted
+output throughMacro
+output throughLambda
+output optionalAlpha
+
+Atan#0[UseRadians="False"]
+Atan#1[UseRadians="False"]
+Atan#2[UseRadians="False"]
+Atan#3[UseRadians="False"]
+Atan#4[UseRadians="False"]
+Color#5[UseHSV="False"]
+
+x -> Atan#0.signal_in_x
+y -> Atan#0.signal_in_y
+x -> Atan#1.signal_in_x
+y -> Atan#1.signal_in_y
+x -> Atan#2.signal_in_x
+y -> Atan#2.signal_in_y
+x -> Atan#3.signal_in_x
+y -> Atan#3.signal_in_y
+x -> Atan#4.signal_in_x
+y -> Atan#4.signal_in_y
+x -> Color#5.signal_r
+y -> Color#5.signal_g
+x -> Color#5.signal_b
+Atan#0.signal_out -> positional
+Atan#1.signal_out -> named
+Atan#2.signal_out -> defaulted
+Atan#3.signal_out -> throughMacro
+Atan#4.signal_out -> throughLambda
+Color#5.signal_out -> optionalAlpha

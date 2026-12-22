@@ -1,0 +1,5 @@
+Error: extraneous input '=' expecting {<EOF>, NEWLINE}
+At parse/NotConnectedAssignment.baro:4:3
+4 | _ = x
+      ^
+

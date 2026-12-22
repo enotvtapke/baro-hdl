@@ -227,7 +227,10 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
             return new BaroStructLiteralField(Name: Ident(fieldContext.IDENT()), Value: VisitExpr(fieldContext.expr()));
         }
     }
-    
+
+    public override BaroNotConnectedLiteral VisitNotConnectedExpr(BaroParser.NotConnectedExprContext context) => 
+        new() { SourceSection = Section(context) };
+
     public override BaroReference VisitReferenceExpr(BaroParser.ReferenceExprContext context) =>
         new(Ident(context.IDENT()))
         {

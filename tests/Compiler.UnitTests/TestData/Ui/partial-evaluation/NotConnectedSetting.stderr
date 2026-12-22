@@ -1,0 +1,10 @@
+Error: Setting 'UseRadians' must have a value, but it is not connected
+At partial-evaluation/NotConnectedSetting.baro:5:29
+5 | { direct: Atan[UseRadians = _](_, x, x), defaulted: angle(x, x) }
+                                ^
+
+Error: Setting 'UseRadians' must have a value, but it is not connected
+At partial-evaluation/NotConnectedSetting.baro:3:52
+3 | macro angle[radians = _](y, x) = Atan[UseRadians = radians](_, x, y)
+                                                       ^^^^^^^
+

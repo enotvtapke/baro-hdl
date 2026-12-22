@@ -1,0 +1,8 @@
+macro angle(a = _, b, c) {
+    Atan(a, b, c)
+}
+
+input _x
+input y_
+
+{ p: Atan(_, _x, y_), q: Atan(signal_in = _, signal_in_x = _x, signal_in_y = y_), r: angle(_, _x, y_) }

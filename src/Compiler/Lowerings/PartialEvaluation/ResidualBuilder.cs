@@ -27,6 +27,7 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
     internal IBaroExpression MaterializeStatic(IValue value, SourceSection at, string subject = "Value")
     {
         if (value is BaroDynamic) diagnostics.Error(at, $"{subject} must be static, but its value is a signal");
+        if (value is BaroNotConnected) diagnostics.Error(at, $"{subject} must have a value, but it is not connected");
         return Materialize(value, at);
     }
 

@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+macro angle[radians = _](y, x) = Atan[UseRadians = radians](_, x, y)
+input x
+{ direct: Atan[UseRadians = _](_, x, x), defaulted: angle(x, x) }

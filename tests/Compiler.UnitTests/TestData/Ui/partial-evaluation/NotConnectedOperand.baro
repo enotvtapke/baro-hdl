@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input x
+{ sum: _ + x, negated: !_, member: _.signal_out }
