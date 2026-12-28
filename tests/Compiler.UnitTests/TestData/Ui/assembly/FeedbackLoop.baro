@@ -1,0 +1,5 @@
+input set
+input reset
+held = set || kept
+kept = held && !reset
+{ held }

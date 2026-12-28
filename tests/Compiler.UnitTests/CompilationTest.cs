@@ -1,4 +1,5 @@
 using Compiler.Diagnostics;
+using Compiler.Lowerings.NameResolution;
 using Compiler.Pipeline;
 using Compiler.Source;
 
@@ -17,6 +18,28 @@ public class CompilationTest
         Assert.Contains(adder, circuit.Layout.Components.Keys);
         Assert.Equal(["a", "b"], circuit.Netlist.Inputs.Select(input => input.Name));
         Assert.Equal(["sum"], circuit.Netlist.Outputs.Select(output => output.Name));
+    }
+
+    [Fact]
+    public void FeedbackLoop_IsPlacedInColumnsAlongItsForwardWires()
+    {
+        var result = Compilation.OfText("input set\ninput reset\nheld = set || kept\nkept = held && !reset\n{ held }\n");
+
+        Assert.Empty(result.Diagnostics.Items);
+        var circuit = Assert.IsType<CircuitResult>(result).Circuit;
+        Assert.Equal([BuiltIn.Not, BuiltIn.And, BuiltIn.Or], circuit.Netlist.Components.Select(component => component.Kind));
+        var columns = circuit.Netlist.Components.Select(component => circuit.Layout.Components[component].X).ToList();
+        Assert.Equal(columns.Distinct().Order(), columns);
+    }
+
+    [Fact]
+    public void ComponentFeedingItself_GivesCircuit()
+    {
+        var result = Compilation.OfText("counter = Memory[Value = 0](counter + 1)\n{ counter }\n");
+
+        Assert.Empty(result.Diagnostics.Items);
+        var circuit = Assert.IsType<CircuitResult>(result).Circuit;
+        Assert.Equal(circuit.Netlist.Components.Count, circuit.Layout.Components.Count);
     }
 
     [Fact]

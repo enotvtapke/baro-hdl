@@ -73,13 +73,18 @@ public sealed record CircuitBoxLayout(
 
     private static Dictionary<Component, int> Depths(Netlist.Netlist netlist)
     {
-        var drivers = netlist.InternalWires.ToLookup(wire => wire.To.Owner, wire => wire.From.Owner);
-        var consumers = netlist.InternalWires.ToLookup(wire => wire.From.Owner, wire => wire.To.Owner);
+        var order = netlist.Components.Select((component, index) => (component, index))
+            .ToDictionary(numbered => numbered.component, numbered => numbered.index);
+        var forwardWires = netlist.InternalWires.Where(wire => !IsFeedback(wire)).ToList();
+        var drivers = forwardWires.ToLookup(wire => wire.To.Owner, wire => wire.From.Owner);
+        var consumers = forwardWires.ToLookup(wire => wire.From.Owner, wire => wire.To.Owner);
         var depths = new Dictionary<Component, int>();
         foreach (var component in netlist.Components) Depth(component);
         foreach (var source in netlist.Components.Where(component => !drivers[component].Any()))
             depths[source] = consumers[source].Select(Depth).DefaultIfEmpty(1).Min() - 1;
         return depths;
+
+        bool IsFeedback((Pin From, Pin To) wire) => order[wire.From.Owner] >= order[wire.To.Owner];
 
         int Depth(Component component) =>
             depths.TryGetValue(component, out var known)

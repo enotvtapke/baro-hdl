@@ -1,0 +1,58 @@
+<ItemAssembly name="FeedbackLoop" description="" hideinmenus="false">
+  <Item name="" identifier="circuitbox" ID="1" rect="0,0,32,32">
+    <Holdable Attached="True">
+      <requireditem items="wrench,deattachtool" type="Equipped" excludeditems="multitool" />
+    </Holdable>
+    <ItemContainer contained="2,3,4" />
+    <ItemContainer contained="5;6;7" />
+    <CircuitBox>
+      <requireditem items="idcard" type="Picked" msg="itemmsgunauthorizedaccess" ignoreineditor="true" />
+      <InputNode pos="-1792,0">
+        <ConnectionLabelOverride name="signal_in0" value="set" />
+        <ConnectionLabelOverride name="signal_in1" value="reset" />
+      </InputNode>
+      <OutputNode pos="1792,0">
+        <ConnectionLabelOverride name="signal_out0" value="held" />
+      </OutputNode>
+      <Component id="0" position="-896,96" backingitemid="0,0" usedresource="fpgacircuit" />
+      <Component id="1" position="0,48" backingitemid="1,0" usedresource="fpgacircuit" />
+      <Component id="2" position="896,48" backingitemid="2,0" usedresource="fpgacircuit" />
+      <Wire id="0" backingitemid="0,0" prefab="wire">
+        <From name="signal_out" target="2" />
+        <To name="signal_in1" target="1" />
+      </Wire>
+      <Wire id="1" backingitemid="0,1" prefab="wire">
+        <From name="signal_out" target="0" />
+        <To name="signal_in2" target="1" />
+      </Wire>
+      <Wire id="2" backingitemid="0,2" prefab="wire">
+        <From name="signal_out" target="1" />
+        <To name="signal_in2" target="2" />
+      </Wire>
+      <Wire id="3" backingitemid="" prefab="wire">
+        <From name="signal_in1" target="" />
+        <To name="signal_in" target="0" />
+      </Wire>
+      <Wire id="4" backingitemid="" prefab="wire">
+        <From name="signal_in0" target="" />
+        <To name="signal_in1" target="2" />
+      </Wire>
+      <Wire id="5" backingitemid="" prefab="wire">
+        <From name="signal_out" target="2" />
+        <To name="signal_out0" target="" />
+      </Wire>
+    </CircuitBox>
+  </Item>
+  <Item name="" identifier="notcomponent" ID="2" hideinassemblypreview="true" />
+  <Item name="" identifier="andcomponent" ID="3" hideinassemblypreview="true" />
+  <Item name="" identifier="orcomponent" ID="4" hideinassemblypreview="true" />
+  <Item name="" identifier="wire" ID="5" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="6" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+  <Item name="" identifier="wire" ID="7" hideinassemblypreview="true">
+    <Wire DropOnConnect="False" />
+  </Item>
+</ItemAssembly>
