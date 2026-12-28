@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+s = { p: a + 1, q: s.p }
+{ out: s.q }

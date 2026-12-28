@@ -70,7 +70,7 @@ public class PartialEvaluator(
 
     public override IValue VisitBaroConstDefinition(BaroConstDefinition node)
     {
-        _env.Define(node.Symbol!, new BaroLazy(node.Value, _env.CurrentScope));
+        _env.Define(node.Symbol!, new BaroConstLazy(node.Value, _env.CurrentScope));
         return Unit;
     }
 
@@ -82,22 +82,27 @@ public class PartialEvaluator(
     public override IValue VisitBaroBlock(BaroBlock node)
     {
         _env.EnterScope();
-        foreach (var nodeStatement in node.Statements.Where(n => n is BaroConstDefinition or BaroMacroDefinition))
+        foreach (var nodeStatement in node.Statements.Where(ShouldHoist))
         {
             Visit(nodeStatement);
         }
-        foreach (var nodeStatement in node.Statements.Where(n => n is not (BaroConstDefinition or BaroMacroDefinition)))
+        foreach (var nodeStatement in node.Statements)
         {
-            Visit(nodeStatement);
+            if (nodeStatement is BaroDefineVarStatement { Symbol: { } signal })
+                LookupAndForce(signal);
+            else if (!ShouldHoist(nodeStatement))
+                Visit(nodeStatement);
         }
         var r = Visit(node.Expression);
         _env.ExitScope();
         return r;
+        
+        bool ShouldHoist(IBaroStatement n) => n is BaroConstDefinition or BaroMacroDefinition or BaroDefineVarStatement;
     }
 
     public override IValue VisitBaroDefineVarStatement(BaroDefineVarStatement node)
     {
-        _env.Define(node.Symbol!, Visit(node.Value));
+        _env.Define(node.Symbol!, new BaroVarLazy(node.Value, _env.CurrentScope));
         return Unit;
     }
 
@@ -297,17 +302,16 @@ public class PartialEvaluator(
         throw new NotImplementedException();
     }
 
-    public override IValue VisitBaroReference(BaroReference node)
+    public override IValue VisitBaroReference(BaroReference node) => 
+        LookupAndForce(node.Symbol!) ?? ResolveGlobal(node);
+
+    private IValue? LookupAndForce(Symbol symbol)
     {
-        var lookup = _env.Lookup(node.Symbol!);
-        if (lookup is not null)
-        {
-            if (lookup is not BaroLazy { DefiningScope: { } lazyScope } lazy) return lookup;
-            var forced = Force(lazy);
-            lazyScope.Define(node.Symbol!, forced);
-            return forced;
-        }
-        return ResolveGlobal(node);
+        var value = _env.Lookup(symbol);
+        if (value is not BaroLazy { DefiningScope: { } lazyScope } lazy) return value;
+        var forced = Force(lazy);
+        lazyScope.Define(symbol, forced);
+        return forced;
     }
 
     private IValue ResolveGlobal(BaroReference node)
@@ -319,7 +323,7 @@ public class PartialEvaluator(
                 {
                     return cached is BaroLazy l ? Force(l) : cached;
                 }
-                var baroLazy = new BaroLazy(constSymbol.Owner.Value, null);
+                var baroLazy = new BaroConstLazy(constSymbol.Owner.Value, null);
                 _globalConstsCache[constSymbol.Id] = baroLazy;
                 var r = Force(baroLazy);
                 return _globalConstsCache[constSymbol.Id] = r;
@@ -352,20 +356,56 @@ public class PartialEvaluator(
     }
     
     private static BaroStruct Unit => new([]);
+    
+    private readonly Dictionary<BaroVarLazy, VarSymbol> _pending = new(ReferenceEqualityComparer.Instance);
 
     private IValue Force(BaroLazy lazy)
     {
         if (_evaluatingLazy.Any(l => ReferenceEquals(l, lazy)))
         {
-            var importsChain = _evaluatingLazy.Reverse().SkipWhile(p => p != lazy).Select(x => x.Thunk.SourceSection);
-            return diagnostics.ErrorValue(
-                lazy.Thunk,
-                $"Circular evaluation detected:\n{string.Join(" -> ", importsChain)} -> {lazy.Thunk.SourceSection}"
-            );
+            var cycle = _evaluatingLazy.Reverse().SkipWhile(p => p != lazy).ToList();
+            if (lazy is not BaroVarLazy varLazy || cycle.Any(l => l is BaroConstLazy))
+            {
+                var importsChain = cycle.Select(x => x.Thunk.SourceSection);
+                return diagnostics.ErrorValue(
+                    lazy.Thunk,
+                    $"Circular evaluation detected:\n{string.Join(" -> ", importsChain)} -> {lazy.Thunk.SourceSection}"
+                );
+            }
+            var tmpVar = residualBuilder.CreateTmpVar(lazy.Thunk.SourceSection);
+            _pending.Add(varLazy, (VarSymbol) tmpVar.Symbol!);
+            return new BaroDynamic(tmpVar);
         }
         _evaluatingLazy.Push(lazy);
-        var r = _env.InScope(lazy.DefiningScope, () => Visit(lazy.Thunk));
+        var forced = _env.InScope(lazy.DefiningScope, () => Visit(lazy.Thunk));
         _evaluatingLazy.Pop();
-        return r;
+        if (lazy is BaroVarLazy evaluated && _pending.Remove(evaluated, out var symbol))
+            DefineVarForFeedbackLoop(symbol, forced, lazy.Thunk.SourceSection);
+        return forced;
+    }
+    
+    private void DefineVarForFeedbackLoop(VarSymbol symbol, IValue value, SourceSection at)
+    {
+        var driver = value switch
+        {
+            BaroDynamic { Residual: var residual } when IsDrivenBy(residual, symbol) =>
+                diagnostics.ErrorValue(at, "Signal depends only on itself, so nothing drives it"),
+            BaroDynamic or BaroInt or BaroFloat or BaroString or BaroBool or BaroError => value,
+            BaroStruct => NotAWire(),
+            BaroClosure or BaroBuiltin => NotAWire(),
+            BaroNotConnected => NotAWire(),
+            _ => throw new BaroCompilationException("Unknown value in feedback loop check")
+        };
+        residualBuilder.DefineVar(symbol, residualBuilder.Materialize(driver, at));
+        return;
+
+        BaroError NotAWire() => diagnostics.ErrorValue(at, "Signal that depends on itself must be a single wire");
+        bool IsDrivenBy(IBaroExpression signal, VarSymbol wire) =>
+            signal switch
+            {
+                BaroReference { Symbol: var s } => ReferenceEquals(s, wire),
+                BaroMemberAccess { Target: var target } => IsDrivenBy(target, wire),
+                _ => false
+            };
     }
 }

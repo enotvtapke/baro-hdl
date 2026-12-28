@@ -1,0 +1,9 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+macro g(a) {
+    const k = x
+    x = k + a
+    x
+}
+input a
+{ out: g(a) }

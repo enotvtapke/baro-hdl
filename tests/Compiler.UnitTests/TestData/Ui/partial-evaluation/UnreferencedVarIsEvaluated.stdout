@@ -1,0 +1,6 @@
+input a
+
+tmp1 = Adder[-999999.0, 999999.0, 0.0](a, a)
+tmp2 = a * 2
+tmp3 = tmp2 + 1
+{ a: a }

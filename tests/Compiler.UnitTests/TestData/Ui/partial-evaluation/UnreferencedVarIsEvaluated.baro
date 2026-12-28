@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=PartialEvaluation
+input a
+unused = Adder(a, a)
+last = first + 1
+first = a * 2
+{ a }

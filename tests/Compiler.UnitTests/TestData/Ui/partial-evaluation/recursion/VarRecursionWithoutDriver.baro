@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+p = q
+q = p.signal_out
+{ p }

@@ -23,6 +23,26 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
         _statements.Add(varDef);
         return new BaroReference(varDef.Name) { SourceSection = at, Symbol = varDef.Symbol };
     }
+    
+    internal BaroReference CreateTmpVar(SourceSection at)
+    {
+        var name = new BaroIdentifier($"tmp{++_tmpCounter}") { SourceSection = at };
+        var varDef = symbols.Bind(new BaroDefineVarStatement(
+            name,
+            new BaroNotConnectedLiteral { SourceSection = Constants.SyntheticSourceSection }
+        ) { SourceSection = Constants.SyntheticSourceSection });
+        return new BaroReference(varDef.Name) { SourceSection = at, Symbol = varDef.Symbol };
+    }
+
+    internal BaroReference DefineVar(VarSymbol symbol, IBaroExpression value)
+    {
+        var at = value.SourceSection;
+        var name = new BaroIdentifier(symbol.Name) { SourceSection = value.SourceSection };
+        var varDef = new BaroDefineVarStatement(name, value) { SourceSection = at, Symbol = symbol };
+        symbol.Update(varDef);
+        _statements.Add(varDef);
+        return new BaroReference(varDef.Name) { SourceSection = at, Symbol = varDef.Symbol };
+    }
 
     internal IBaroExpression MaterializeStatic(IValue value, SourceSection at, string subject = "Value")
     {

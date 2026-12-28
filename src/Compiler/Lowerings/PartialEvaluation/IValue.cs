@@ -14,7 +14,9 @@ record BaroNotConnected : IValue;
 record BaroStruct(Dictionary<string, IValue> Value) : IValue;
 record BaroClosure(BaroMacroDefinition Def, EvaluationEnvironment.Scope? Scope) : IValue;
 record BaroBuiltin(BaroBuiltInDefinition Def) : IValue;
-record BaroLazy(IBaroExpression Thunk, EvaluationEnvironment.Scope? DefiningScope) : IValue;
+abstract record BaroLazy(IBaroExpression Thunk, EvaluationEnvironment.Scope? DefiningScope) : IValue;
+sealed record BaroConstLazy(IBaroExpression Thunk, EvaluationEnvironment.Scope? DefiningScope) : BaroLazy(Thunk, DefiningScope);
+sealed record BaroVarLazy(IBaroExpression Thunk, EvaluationEnvironment.Scope? DefiningScope) : BaroLazy(Thunk, DefiningScope);
 record BaroDynamic(IBaroExpression Residual) : IValue;
 record BaroError : IValue
 {

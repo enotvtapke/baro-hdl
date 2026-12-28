@@ -41,6 +41,7 @@ public record BaroWireMerge(List<IBaroExpression> Wires) : BaroNode, IBaroExpres
 
 public record BaroReference(BaroIdentifier Name) : BaroNode, IBaroExpression
 {
+    // TODO I am tired of checking for not null after name resolution. Can it be fixed?
     public Symbol? Symbol { get; init; }
 }
 

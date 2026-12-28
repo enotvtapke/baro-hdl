@@ -1,0 +1,5 @@
+Error: Signal that depends on itself must be a single wire
+At recursion/VarRecursionMacroValue.baro:4:5
+4 | f = {
+        ^
+

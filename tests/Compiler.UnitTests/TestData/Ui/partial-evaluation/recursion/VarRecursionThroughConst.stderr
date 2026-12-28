@@ -1,0 +1,6 @@
+Error: Circular evaluation detected:
+recursion/VarRecursionThroughConst.baro:5:9 -> recursion/VarRecursionThroughConst.baro:4:15 -> recursion/VarRecursionThroughConst.baro:5:9
+At recursion/VarRecursionThroughConst.baro:5:9
+5 |     x = k + a
+            ^^^^^
+

@@ -1,0 +1,8 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+f = {
+    Adder(f, a)
+    (v) = v + 1
+}
+{ out: f(a) }

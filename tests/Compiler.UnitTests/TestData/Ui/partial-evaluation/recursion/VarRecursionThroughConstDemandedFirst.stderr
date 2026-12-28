@@ -1,0 +1,6 @@
+Error: Circular evaluation detected:
+recursion/VarRecursionThroughConstDemandedFirst.baro:4:15 -> recursion/VarRecursionThroughConstDemandedFirst.baro:6:9 -> recursion/VarRecursionThroughConstDemandedFirst.baro:4:15
+At recursion/VarRecursionThroughConstDemandedFirst.baro:4:15
+4 |     const k = x
+                  ^
+
