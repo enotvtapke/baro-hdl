@@ -6,6 +6,7 @@ public enum Stage
     ResolveImports,
     ResolveVariables,
     PartialEvaluation,
+    MergeAliases,
     ReifyBinOps,
     ReifyLiterals,
     CheckOutputSelection

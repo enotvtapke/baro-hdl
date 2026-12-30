@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=MergeAliases
+input a
+counter = Adder(counter, a)
+{ counter }

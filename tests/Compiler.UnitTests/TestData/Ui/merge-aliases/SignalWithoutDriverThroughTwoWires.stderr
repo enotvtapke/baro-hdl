@@ -1,0 +1,5 @@
+Error: Signal depends only on itself, so nothing drives it
+At merge-aliases/SignalWithoutDriverThroughTwoWires.baro:9:5
+9 | b = {
+        ^
+

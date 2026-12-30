@@ -388,8 +388,6 @@ public class PartialEvaluator(
     {
         var driver = value switch
         {
-            BaroDynamic { Residual: var residual } when IsDrivenBy(residual, symbol) =>
-                diagnostics.ErrorValue(at, "Signal depends only on itself, so nothing drives it"),
             BaroDynamic or BaroInt or BaroFloat or BaroString or BaroBool or BaroError => value,
             BaroStruct => NotAWire(),
             BaroClosure or BaroBuiltin => NotAWire(),
@@ -400,12 +398,5 @@ public class PartialEvaluator(
         return;
 
         BaroError NotAWire() => diagnostics.ErrorValue(at, "Signal that depends on itself must be a single wire");
-        bool IsDrivenBy(IBaroExpression signal, VarSymbol wire) =>
-            signal switch
-            {
-                BaroReference { Symbol: var s } => ReferenceEquals(s, wire),
-                BaroMemberAccess { Target: var target } => IsDrivenBy(target, wire),
-                _ => false
-            };
     }
 }

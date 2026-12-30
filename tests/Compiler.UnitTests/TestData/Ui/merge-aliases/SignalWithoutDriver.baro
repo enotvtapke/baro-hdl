@@ -1,4 +1,4 @@
-// compile-flags: --stop-after=PartialEvaluation
+// compile-flags: --stop-after=MergeAliases
 // check-fail
 input a
 p = q

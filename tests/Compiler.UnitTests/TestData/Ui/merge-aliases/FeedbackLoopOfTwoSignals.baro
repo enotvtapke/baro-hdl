@@ -1,0 +1,6 @@
+// compile-flags: --stop-after=MergeAliases
+input set
+input reset
+held = set || kept
+kept = held && !reset
+{ held }

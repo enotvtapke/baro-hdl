@@ -1,0 +1,5 @@
+Error: Signal depends only on itself, so nothing drives it
+At merge-aliases/UnusedSignalWithoutDriver.baro:4:5
+4 | x = x
+        ^
+

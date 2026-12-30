@@ -1,0 +1,8 @@
+input set
+input reset
+
+tmp2 = !reset
+tmp3 = tmp1 && tmp2
+tmp4 = set || tmp3
+tmp1 = tmp4
+{ held: tmp4 }

@@ -1,0 +1,11 @@
+// compile-flags: --stop-after=MergeAliases
+input a
+fixed = {
+    Adder(fixed, a)
+    5
+}
+echoed = {
+    Adder(echoed, a)
+    a
+}
+{ fixed, echoed }

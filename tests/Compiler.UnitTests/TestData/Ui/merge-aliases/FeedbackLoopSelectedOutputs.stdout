@@ -1,0 +1,5 @@
+input a
+
+tmp2 = Relay[true, 1000.0](_, tmp2.signal_out1, _, _, _, _, _, a)
+tmp4 = Relay[true, 1000.0](_, tmp4.signal_out2, a, _, _, _, _, _)
+{ state: tmp2.state_out, passed: tmp4.signal_out2 }

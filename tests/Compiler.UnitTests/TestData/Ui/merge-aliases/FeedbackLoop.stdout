@@ -1,0 +1,4 @@
+input a
+
+tmp2 = Adder[-999999.0, 999999.0, 0.0](tmp2, a)
+{ counter: tmp2 }

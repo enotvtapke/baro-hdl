@@ -1,0 +1,15 @@
+// compile-flags: --stop-after=MergeAliases
+// check-fail
+input i
+a = {
+    Adder(a, i)
+    Adder(b, i)
+    y
+}
+b = {
+    Adder(b, i)
+    Adder(y, i)
+    a
+}
+y = b
+{ a }

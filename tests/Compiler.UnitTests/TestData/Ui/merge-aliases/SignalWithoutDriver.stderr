@@ -1,5 +1,5 @@
 Error: Signal depends only on itself, so nothing drives it
-At recursion/VarRecursionWithoutDriver.baro:4:5
+At merge-aliases/SignalWithoutDriver.baro:4:5
 4 | p = q
         ^
 

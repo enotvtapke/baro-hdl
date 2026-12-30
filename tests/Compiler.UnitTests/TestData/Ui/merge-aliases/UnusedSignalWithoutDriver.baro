@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=MergeAliases
+// check-fail
+input a
+x = x
+{ a }

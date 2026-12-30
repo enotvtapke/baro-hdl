@@ -1,0 +1,12 @@
+input s1
+input r1
+input s2
+input r2
+
+tmp2 = !r1
+tmp3 = tmp4 && tmp2
+tmp4 = s1 || tmp3
+tmp6 = !r2
+tmp7 = tmp8 && tmp6
+tmp8 = s2 || tmp7
+{ a: tmp4, b: tmp8 }

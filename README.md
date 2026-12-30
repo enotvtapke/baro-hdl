@@ -203,6 +203,7 @@ component instantiations, which is translated to a netlist and handed to the bac
 | ResolveImports | loads imported modules, reports missing and circular imports |
 | ResolveVariables | binds every name to a symbol; lexical scopes, shadowing, visibility across modules |
 | PartialEvaluation | evaluates static values, expands macros, emits the residual program in A-normal form |
+| MergeAliases | a variable that only names another signal is replaced by that signal, which closes feedback loops |
 | ReifyBinOps | operators on signals become component instantiations |
 | ReifyLiterals | literals used as signals become memory components |
 | CheckOutputSelection | a component with several outputs must have one selected |
