@@ -1,0 +1,10 @@
+Error: Unknown escape '\d' in a string. Write '\\' for a backslash, or use a raw string: r"\d"
+At parse/UnknownStringEscape.baro:3:34
+3 | { digits: RegExFind[Expression = "(\d+)\s"](text) }
+                                     ^^^^^^^^^
+
+Error: Unknown escape '\s' in a string. Write '\\' for a backslash, or use a raw string: r"\s"
+At parse/UnknownStringEscape.baro:3:34
+3 | { digits: RegExFind[Expression = "(\d+)\s"](text) }
+                                     ^^^^^^^^^
+

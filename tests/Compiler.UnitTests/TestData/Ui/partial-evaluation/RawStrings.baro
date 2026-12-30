@@ -1,0 +1,12 @@
+// compile-flags: --stop-after=PartialEvaluation
+input text
+
+{
+    digits: RegExFind[Expression = r"(\d+)\s*", UseCaptureGroup = true](text),
+    quoted: RegExFind[Expression = r"""(\w+)"""](text),
+    greeting: r"say ""hi"" and \ stays",
+    only_quote: r"""",
+    empty: r"",
+    same: r"\n" == "\\n",
+    named_r: text
+}

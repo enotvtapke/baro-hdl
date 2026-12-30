@@ -1,0 +1,13 @@
+// compile-flags: --stop-after=PartialEvaluation
+const GREETING = "say \"hi\""
+
+input text
+
+{
+    greeting: GREETING,
+    backslash: "a\\b",
+    lines: "first\nsecond\tindented\r",
+    only_quote: "\"",
+    empty: "",
+    folded: "a\"b" == r"a""b"
+}

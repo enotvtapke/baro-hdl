@@ -1,0 +1,5 @@
+input text
+
+tmp1 = RegExFind["(\\d+)\\s*", "1", "0", true, false, true, 200](text, _, _)
+tmp2 = RegExFind["\"(\\w+)\"", "1", "0", false, false, true, 200](text, _, _)
+{ digits: tmp1, quoted: tmp2, greeting: "say \"hi\" and \\ stays", only_quote: "\"", empty: "", same: true, named_r: text }

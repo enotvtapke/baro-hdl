@@ -52,7 +52,7 @@ stmt
     ;
 
 expr 
-    : STRING                                                            # StringLiteralExpr
+    : value=(STRING | RAW_STRING)                                       # StringLiteralExpr
     | neg='-'? DECIMAL                                                  # IntLiteralExpr
     | neg='-'? FLOAT                                                    # FloatLiteralExpr
     | value=(TRUE | FALSE)                                              # BoolLiteralExpr
@@ -106,8 +106,8 @@ LINE_COMMENT : '//' ~[\r\n]* -> skip ;
 WS : [ \t]+ -> skip ;
 
 NOT_CONNECTED: '_';
+RAW_STRING: 'r"' ('""' | ~["])* '"' ;
 IDENT: [A-Za-z_][a-zA-Z_0-9]* ;
 DECIMAL: [0-9]+ ;
 FLOAT: DECIMAL[.]DECIMAL ;
-// TODO add escaping
-STRING: '"' (~["])* '"' ;
+STRING: '"' ('\\' . | ~["\\])* '"' ;

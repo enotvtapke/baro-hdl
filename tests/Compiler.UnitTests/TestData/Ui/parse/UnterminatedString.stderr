@@ -1,0 +1,10 @@
+Error: token recognition error at: '"unfinished \" }\n'
+At parse/UnterminatedString.baro:3:8
+3 | { out: "unfinished \" }
+           ^^^^^^^^^^^^^^^^
+
+Error: mismatched input '<EOF>' expecting {'-', '+', '!', 'true', 'false', '(', '[', '{', NEWLINE, '_', RAW_STRING, IDENT, DECIMAL, FLOAT, STRING}
+At parse/UnterminatedString.baro:4:1
+4 | 
+    ^
+

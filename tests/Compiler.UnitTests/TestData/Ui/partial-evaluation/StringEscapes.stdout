@@ -1,0 +1,3 @@
+input text
+
+{ greeting: "say \"hi\"", backslash: "a\\b", lines: "first\nsecond\tindented\r", only_quote: "\"", empty: "", folded: true }

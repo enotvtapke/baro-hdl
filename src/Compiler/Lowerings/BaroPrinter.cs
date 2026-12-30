@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Compiler.Ir;
+using Compiler.Support;
 
 namespace Compiler.Lowerings;
 
@@ -220,7 +221,7 @@ public sealed class BaroPrinter(bool showSymbolIds = false, bool extractMain = t
     private static string VisibilityPrefix(Visibility visibility) =>
         visibility == Visibility.Public ? "pub " : "";
 
-    private static string Quote(string value) => $"\"{value}\"";
+    private static string Quote(string value) => $"\"{StringEscapes.Escape(value)}\"";
 
     private static Precedence PrecedenceOf(IBaroExpression expression) =>
         expression switch

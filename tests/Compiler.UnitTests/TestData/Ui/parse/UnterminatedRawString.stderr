@@ -1,0 +1,10 @@
+Error: token recognition error at: '"quote }\n'
+At parse/UnterminatedRawString.baro:3:22
+3 | { out: r"unfinished ""quote }
+                         ^^^^^^^^
+
+Error: mismatched input '<EOF>' expecting {',', '}', NEWLINE}
+At parse/UnterminatedRawString.baro:4:1
+4 | 
+    ^
+

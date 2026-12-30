@@ -3,7 +3,7 @@
 import "lib.baro"
 import "geometry/../../Imports.baro"
 import "geometry/vector.txt"
-import "/auxiliary\lib.baro"
+import "/auxiliary\\lib.baro"
 
 input x
 { x }

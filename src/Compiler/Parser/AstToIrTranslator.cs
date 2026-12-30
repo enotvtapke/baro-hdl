@@ -1,3 +1,4 @@
+using System.Text;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using Compiler.Diagnostics;
@@ -74,7 +75,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     }
 
     public override BaroImport VisitBaroImport(BaroParser.BaroImportContext context) =>
-        new(Path: Unescape(context.path.Text), Alias: context.alias is not null ? Ident(context.IDENT()) : null)
+        new(Path: Unescape(context.path), Alias: context.alias is not null ? Ident(context.IDENT()) : null)
             { SourceSection = Section(context) };
 
     public override BaroConstDefinition VisitConst(BaroParser.ConstContext context) =>
@@ -169,7 +170,7 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
         new(VisitExpr(context.expr())) { SourceSection = Section(context)};
 
     public override BaroStringLiteral VisitStringLiteralExpr(BaroParser.StringLiteralExprContext context) =>
-        new(Unescape(context.STRING().GetText()))
+        new(context.value.Type == BaroLexer.RAW_STRING ? Unquote(context.value.Text) : Unescape(context.value))
         {
             SourceSection = Section(context)
         };
@@ -354,9 +355,35 @@ public class AstToIrTranslator(DiagnosticsContainer diagnosticsContainer, Source
     private BaroIdentifier Ident(ITerminalNode node) =>
         new(node.GetText()) { SourceSection = Section(node) };
 
-    private static string Unescape(string s)
+    private static string Unquote(string rawString) => rawString[2..^1].Replace("\"\"", "\"");
+
+    private string Unescape(IToken literal)
     {
-        return s[1..^1];
+        var text = literal.Text;
+        var value = new StringBuilder();
+        for (var i = 1; i < text.Length - 1; i++)
+        {
+            if (text[i] != '\\')
+            {
+                value.Append(text[i]);
+                continue;
+            }
+
+            var escape = text[++i];
+            if (StringEscapes.TryUnescape(escape, out var character))
+            {
+                value.Append(character);
+                continue;
+            }
+
+            value.Append(escape);
+            diagnosticsContainer.Error(
+                Section(literal, literal),
+                $"Unknown escape '\\{escape}' in a string. Write '\\\\' for a backslash, or use a raw string: r\"\\{escape}\""
+            );
+        }
+
+        return value.ToString();
     }
 
     private static BinaryOp ToBinaryOp(string op) =>

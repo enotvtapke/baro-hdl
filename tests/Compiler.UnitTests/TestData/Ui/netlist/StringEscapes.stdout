@@ -1,0 +1,14 @@
+input text
+
+output digits
+output greeting
+output path
+
+Memory#0[Value="say "hi""]
+Memory#1[Value="C:\subs"]
+RegExFind#2[Expression="(\d+)", Output="1", FalseOutput="0", UseCaptureGroup="False", OutputEmptyCaptureGroup="False", ContinuousOutput="True", MaxOutputLength="200"]
+
+text -> RegExFind#2.signal_in
+RegExFind#2.signal_out -> digits
+Memory#0.signal_out -> greeting
+Memory#1.signal_out -> path

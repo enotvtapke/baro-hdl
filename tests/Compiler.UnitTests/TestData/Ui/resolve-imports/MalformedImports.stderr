@@ -15,6 +15,6 @@ At resolve-imports/MalformedImports.baro:5:1
 
 Error: Cannot resolve import '/auxiliary\lib.baro': each part between '/' must be a name made of letters, digits, '.', '-' and '_'
 At resolve-imports/MalformedImports.baro:6:1
-6 | import "/auxiliary\lib.baro"
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | import "/auxiliary\\lib.baro"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
