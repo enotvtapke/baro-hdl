@@ -1,0 +1,5 @@
+Error: Parameter 'signal_in1' must be a signal, but its value is a struct
+At partial-evaluation/StructAsPin.baro:4:14
+4 | { out: Adder({ a: 1 }, x) }
+                 ^^^^^^^^
+

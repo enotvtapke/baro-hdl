@@ -54,7 +54,9 @@ public class OutputSelectionChecker(DiagnosticsContainer diagnostics)
                 diagnostics.Error(output, $"Merged signals have no output {output} to select");
                 break;
             case BaroMemberAccess { Target: var target, MemberName: var output }:
-                if (ComponentOf(target) is { } selected && selected.Outputs.All(o => o.Name != output.Name))
+                if (ComponentOf(target) is not { } selected)
+                    diagnostics.Error(output, $"Output {output} is selected from a signal, but only a component has outputs");
+                else if (selected.Outputs.All(o => o.Name != output.Name))
                     diagnostics.Error(
                         output, $"Component {selected.Name} has no output {output}. Existing outputs: {Outputs(selected)}"
                     );

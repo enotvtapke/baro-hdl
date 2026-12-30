@@ -1,0 +1,5 @@
+Error: Merged value must be a signal, but its value is a struct
+At partial-evaluation/StructInMerge.baro:4:17
+4 | { out: Merge(x, { a: x }) }
+                    ^^^^^^^^
+

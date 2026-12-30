@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input x
+{ out: Adder((v) = v, Memory) }

@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input x
+{ first: Delay[Delay = { seconds: 1 }](x), second: Delay[Delay = (v) = v](x) }

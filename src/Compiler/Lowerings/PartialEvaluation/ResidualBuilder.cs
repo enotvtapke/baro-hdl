@@ -48,8 +48,19 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
     {
         if (value is BaroDynamic) diagnostics.Error(at, $"{subject} must be static, but its value is a signal");
         if (value is BaroNotConnected) diagnostics.Error(at, $"{subject} must have a value, but it is not connected");
-        return Materialize(value, at);
+        return Materialize(Scalar(value, at, $"{subject} must be a single value"), at);
     }
+
+    internal IBaroExpression MaterializeSignal(IValue value, SourceSection at, string subject) =>
+        Materialize(Scalar(value, at, $"{subject} must be a signal"), at);
+
+    private IValue Scalar(IValue value, SourceSection at, string expectation) =>
+        value switch
+        {
+            BaroStruct => diagnostics.ErrorValue(at, $"{expectation}, but its value is a struct"),
+            BaroClosure or BaroBuiltin => diagnostics.ErrorValue(at, $"{expectation}, but its value is a macro"),
+            _ => value
+        };
 
     internal IBaroExpression Materialize(IValue value, SourceSection at) =>
         value switch
@@ -65,6 +76,6 @@ public class ResidualBuilder(DiagnosticsContainer diagnostics, SymbolFactory sym
                 )).ToList()) { SourceSection = at },
             BaroNotConnected => new BaroNotConnectedLiteral { SourceSection = at },
             BaroError baroError => new BaroErrorExpression(baroError.Cause) { SourceSection = at },
-            _ => Materialize(diagnostics.ErrorValue(at, $"Cannot materialize value {value} to language construct"), at)
+            _ => Materialize(diagnostics.ErrorValue(at, "A macro cannot be used as a signal or as a static value"), at)
         };
 }

@@ -1,0 +1,5 @@
+Error: Output 'foo' is selected from a signal, but only a component has outputs
+At check-output-selection/OutputSelectedFromInput.baro:3:10
+3 | { out: a.foo }
+             ^^^
+

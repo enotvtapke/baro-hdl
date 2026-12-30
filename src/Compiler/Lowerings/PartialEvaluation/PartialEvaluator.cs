@@ -136,12 +136,15 @@ public class PartialEvaluator(
         if (callee.Def.Kind == BuiltIn.Merge) return Merged(args, node.SourceSection);
         var call = new BaroDynamic(BuiltInCall(callee.Def, node.SourceSection,
             callee.Def.Settings.Zip(settings, MaterializeSetting).ToArray(),
-            args.Select(value => residualBuilder.Materialize(Visit(value.Value), value.At)).ToArray()
+            callee.Def.Parameters.Zip(args, MaterializePin).ToArray()
         ));
         return new BaroDynamic(residualBuilder.DefineTmpVar(call.Residual));
         
         IBaroExpression MaterializeSetting(BaroParameter setting, BoundArg bound) => 
             residualBuilder.MaterializeStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}");
+
+        IBaroExpression MaterializePin(BaroParameter pin, BoundArg bound) =>
+            residualBuilder.MaterializeSignal(Visit(bound.Value), bound.At, $"Parameter {pin.Name}");
     }
 
     private IValue Merged(List<BoundArg> args, SourceSection at)
@@ -150,7 +153,7 @@ public class PartialEvaluator(
             .Where(arg => arg.Value is not BaroNotConnected).ToList();
         if (connected.Count == 0) return new BaroNotConnected();
         if (connected is [(var single and (BaroDynamic or BaroError), _)]) return single;
-        var wires = connected.Select(arg => residualBuilder.Materialize(arg.Value, arg.At)).ToList();
+        var wires = connected.Select(arg => residualBuilder.MaterializeSignal(arg.Value, arg.At, "Merged value")).ToList();
         return new BaroDynamic(wires is [var only] ? only : new BaroWireMerge(wires) { SourceSection = at });
     }
 

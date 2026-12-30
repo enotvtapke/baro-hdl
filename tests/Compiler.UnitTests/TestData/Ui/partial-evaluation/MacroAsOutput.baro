@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input x
+f = (v) = v
+{ out: f }

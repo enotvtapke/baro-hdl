@@ -1,0 +1,5 @@
+Error: A macro cannot be used as a signal or as a static value
+At partial-evaluation/MacroAsOutput.baro:5:1
+5 | { out: f }
+    ^^^^^^^^^^
+

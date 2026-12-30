@@ -1,0 +1,10 @@
+Error: Parameter 'signal_in1' must be a signal, but its value is a macro
+At partial-evaluation/MacroAsPin.baro:4:14
+4 | { out: Adder((v) = v, Memory) }
+                 ^^^^^^^
+
+Error: Parameter 'signal_in2' must be a signal, but its value is a macro
+At partial-evaluation/MacroAsPin.baro:4:23
+4 | { out: Adder((v) = v, Memory) }
+                          ^^^^^^
+

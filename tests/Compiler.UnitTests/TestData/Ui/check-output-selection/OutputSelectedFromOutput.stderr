@@ -1,0 +1,10 @@
+Error: Output 'foo' is selected from a signal, but only a component has outputs
+At check-output-selection/OutputSelectedFromOutput.baro:4:26
+4 | { pin: relay.signal_out1.foo, sum: Adder(a, a).signal_out.signal_out }
+                             ^^^
+
+Error: Output 'signal_out' is selected from a signal, but only a component has outputs
+At check-output-selection/OutputSelectedFromOutput.baro:4:59
+4 | { pin: relay.signal_out1.foo, sum: Adder(a, a).signal_out.signal_out }
+                                                              ^^^^^^^^^^
+

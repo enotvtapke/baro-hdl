@@ -1,0 +1,10 @@
+Error: Setting 'Delay' must be a single value, but its value is a struct
+At partial-evaluation/StructAsSetting.baro:4:24
+4 | { first: Delay[Delay = { seconds: 1 }](x), second: Delay[Delay = (v) = v](x) }
+                           ^^^^^^^^^^^^^^
+
+Error: Setting 'Delay' must be a single value, but its value is a macro
+At partial-evaluation/StructAsSetting.baro:4:66
+4 | { first: Delay[Delay = { seconds: 1 }](x), second: Delay[Delay = (v) = v](x) }
+                                                                     ^^^^^^^
+
