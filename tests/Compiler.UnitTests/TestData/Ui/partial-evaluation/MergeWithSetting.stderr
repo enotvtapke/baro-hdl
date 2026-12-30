@@ -1,0 +1,5 @@
+Error: Unknown setting 'TimeFrame': macro 'Merge' takes no settings
+At partial-evaluation/MergeWithSetting.baro:5:14
+5 | { out: Merge[TimeFrame = 1](a, b) }
+                 ^^^^^^^^^
+

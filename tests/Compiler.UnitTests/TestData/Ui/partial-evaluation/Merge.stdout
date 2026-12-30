@@ -1,0 +1,9 @@
+input a
+input b
+input c
+input d
+
+tmp1 = Not[false](Merge(a, b))
+tmp2 = Merge(Merge(a, b), Merge(c, d)) + 1
+tmp3 = Adder[-999999.0, 999999.0, 0.0](a, _)
+{ pair: tmp1, triple: Merge(a, b, c), nested: tmp2, single: a, none: tmp3, named: Merge(a, b), passed: Merge(c, d), with_constant: Merge(a, 5) }

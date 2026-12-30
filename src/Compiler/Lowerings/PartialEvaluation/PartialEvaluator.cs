@@ -1,5 +1,6 @@
 using Compiler.Diagnostics;
 using Compiler.Ir;
+using Compiler.Lowerings.NameResolution;
 using Compiler.Pipeline;
 using Compiler.Source;
 using Compiler.Support;
@@ -126,12 +127,13 @@ public class PartialEvaluator(
         return diagnostics.ErrorValue(node, "Value is not callable");
     }
     
-    private BaroDynamic VisitBaroCallBuiltin(BaroCall node, BaroBuiltin callee)
+    private IValue VisitBaroCallBuiltin(BaroCall node, BaroBuiltin callee)
     {
         var argByParamName = _callHelper.ResolveArgs(callee.Def.Name, "parameter", callee.Def.Parameters, node.Arguments);
         var args = EvaluateArguments(node, "parameter", callee.Def.Parameters, argByParamName);
         var settingByParamName = _callHelper.ResolveArgs(callee.Def.Name, "setting", callee.Def.Settings, node.Settings);
         var settings = EvaluateArguments(node, "setting", callee.Def.Settings, settingByParamName);
+        if (callee.Def.Kind == BuiltIn.Merge) return Merged(args, node.SourceSection);
         var call = new BaroDynamic(BuiltInCall(callee.Def, node.SourceSection,
             callee.Def.Settings.Zip(settings, MaterializeSetting).ToArray(),
             args.Select(value => residualBuilder.Materialize(Visit(value.Value), value.At)).ToArray()
@@ -140,6 +142,16 @@ public class PartialEvaluator(
         
         IBaroExpression MaterializeSetting(BaroParameter setting, BoundArg bound) => 
             residualBuilder.MaterializeStatic(Visit(bound.Value), bound.At, $"Setting {setting.Name}");
+    }
+
+    private IValue Merged(List<BoundArg> args, SourceSection at)
+    {
+        var connected = args.Select(arg => (Value: Visit(arg.Value), arg.At))
+            .Where(arg => arg.Value is not BaroNotConnected).ToList();
+        if (connected.Count == 0) return new BaroNotConnected();
+        if (connected is [(var single and (BaroDynamic or BaroError), _)]) return single;
+        var wires = connected.Select(arg => residualBuilder.Materialize(arg.Value, arg.At)).ToList();
+        return new BaroDynamic(wires is [var only] ? only : new BaroWireMerge(wires) { SourceSection = at });
     }
 
     private IValue VisitBaroCallClosure(BaroCall node, BaroClosure callee)

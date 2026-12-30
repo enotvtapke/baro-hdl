@@ -1,0 +1,5 @@
+Error: Setting 'Delay' must be static, but its value is a signal
+At partial-evaluation/MergeOfOneStaticValueAsSetting.baro:4:22
+4 | { out: Delay[Delay = Merge(5, _)](a) }
+                         ^^^^^^^^^^^
+

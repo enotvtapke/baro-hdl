@@ -1,0 +1,5 @@
+// check-fail
+input a
+input b
+relay = Relay(signal_in1 = a)
+{ out: Not(Merge(relay, b)) }

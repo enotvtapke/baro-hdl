@@ -1,0 +1,4 @@
+// check-fail
+input a
+input b
+{ out: Not(Merge(a, b).signal_out) }

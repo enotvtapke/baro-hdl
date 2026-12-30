@@ -1,0 +1,17 @@
+input set
+input clear
+
+output state
+output any
+
+SignalCheck#0[TargetSignal="1", Output="1", FalseOutput="", MaxOutputLength="200"]
+SignalCheck#1[TargetSignal="1", Output="0", FalseOutput="", MaxOutputLength="200"]
+Memory#2[Value="0", Writeable="True", MaxValueLength="200"]
+
+set -> SignalCheck#0.signal_in
+clear -> SignalCheck#1.signal_in
+SignalCheck#0.signal_out -> Memory#2.signal_in
+SignalCheck#1.signal_out -> Memory#2.signal_in
+Memory#2.signal_out -> state
+set -> any
+clear -> any

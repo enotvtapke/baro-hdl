@@ -1,0 +1,5 @@
+// compile-flags: --emit=netlist
+input a
+input b
+input c
+{ nested: Not(Merge(Merge(a, b), c)), constant: Merge(5, _) }

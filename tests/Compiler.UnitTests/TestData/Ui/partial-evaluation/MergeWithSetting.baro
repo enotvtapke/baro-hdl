@@ -1,0 +1,5 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+input b
+{ out: Merge[TimeFrame = 1](a, b) }

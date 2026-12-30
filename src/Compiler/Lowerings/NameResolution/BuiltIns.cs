@@ -48,6 +48,7 @@ public enum BuiltIn
     Wifi,
     InputSelector,
     OutputSelector,
+    Merge,
 }
 
 public static class BuiltIns
@@ -184,6 +185,7 @@ public static class BuiltIns
                 [Pin("signal_in"), Optional("set_output"), Optional("move_output")],
                 [..Numbered("signal_out", 0, 10), "selected_output_out"]
             ),
+            Component(Merge, [], [Pin("signal_in1"), Pin("signal_in2"), ..OptionalNumbered("signal_in", 3, 3)], []),
         ],
         new BaroMacroDefinition(
             Visibility.Public, Constants.MainIdentifier, [], [],

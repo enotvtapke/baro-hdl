@@ -1,0 +1,15 @@
+input a
+input b
+input c
+
+output nested
+output constant
+
+Memory#0[Value="5"]
+Not#1[ContinuousOutput="False"]
+
+a -> Not#1.signal_in
+b -> Not#1.signal_in
+c -> Not#1.signal_in
+Not#1.signal_out -> nested
+Memory#0.signal_out -> constant

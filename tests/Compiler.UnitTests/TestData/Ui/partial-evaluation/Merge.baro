@@ -1,0 +1,26 @@
+// compile-flags: --stop-after=PartialEvaluation
+macro either(combine, a, b) = combine(a, b)
+
+input a
+input b
+input c
+input d
+
+pair = Merge(a, b)
+triple = Merge(a, b, c)
+nested = Merge(pair, Merge(c, d))
+single = Merge(a, _)
+none = Merge(_, _)
+named = Merge(signal_in2 = b, signal_in1 = a)
+passed = either(Merge, c, d)
+
+{
+    pair: Not(pair),
+    triple,
+    nested: nested + 1,
+    single,
+    none: Adder(a, none),
+    named,
+    passed,
+    with_constant: Merge(a, 5)
+}

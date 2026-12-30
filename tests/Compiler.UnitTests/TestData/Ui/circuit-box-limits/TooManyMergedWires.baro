@@ -1,0 +1,8 @@
+// check-fail
+input a
+input b
+input c
+input d
+input e
+input f
+{ out: Not(Merge(Merge(!a, !b, !c, !d, !e), !f)) }

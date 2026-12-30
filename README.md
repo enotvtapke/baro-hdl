@@ -94,6 +94,8 @@ gate = Relay[IsOn = false](signal_in1 = Average(reactor, turbine), set_state = c
   properties are settings, their input pins are parameters, and a component with several outputs is used through
   `.pin`.
 * Arguments can be positional or named, and parameters can have defaults.
+* `Merge(a, b)` wires two to five signals to the same pin, the way several wires on one pin do in the game. It is a
+  built-in macro that uses no component; when two of its signals arrive in the same tick, the pin sees both.
 * A lambda is a macro written where it is used: `(value) = value > limit`, or `(value) { ... }` with a block as its
   body.
 * Arithmetic, comparison and logic operators work on static values and on signals alike; on signals they become

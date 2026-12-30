@@ -23,7 +23,10 @@ public sealed class AliasMerger(DiagnosticsContainer diagnostics) : BaroTransfor
             : node;
 
     private static bool IsAlias(IBaroStatement statement) =>
-        statement is BaroDefineVarStatement { Value: BaroReference or BaroMemberAccess or IBaroStaticLiteral };
+        statement is BaroDefineVarStatement
+        {
+            Value: BaroReference or BaroMemberAccess or BaroWireMerge or IBaroStaticLiteral
+        };
 
     private BaroNode Driver(BaroDefineVarStatement alias)
     {

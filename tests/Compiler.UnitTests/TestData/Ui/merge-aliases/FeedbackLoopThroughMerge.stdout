@@ -1,0 +1,6 @@
+input set
+input clear
+
+tmp2 = SignalCheck["1", "0", "", 200](clear, Merge(tmp3, set), _, _)
+tmp3 = Memory[0, true, 200](Merge(set, tmp2), _)
+{ state: Merge(tmp3, set) }

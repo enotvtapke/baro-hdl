@@ -1,0 +1,5 @@
+Error: Merged signals have no output 'signal_out' to select
+At check-output-selection/MergeOutputSelected.baro:4:24
+4 | { out: Not(Merge(a, b).signal_out) }
+                           ^^^^^^^^^^
+

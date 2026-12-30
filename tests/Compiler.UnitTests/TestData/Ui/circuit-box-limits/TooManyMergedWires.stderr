@@ -1,0 +1,5 @@
+Error: Pin 'signal_in' of Not is wired to 6 component pins, but a pin holds at most 5 wires
+At circuit-box-limits/TooManyMergedWires.baro:8:8
+8 | { out: Not(Merge(Merge(!a, !b, !c, !d, !e), !f)) }
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

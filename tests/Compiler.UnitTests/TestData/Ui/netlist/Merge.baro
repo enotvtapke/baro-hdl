@@ -1,0 +1,9 @@
+// compile-flags: --emit=netlist
+input set
+input clear
+
+store = SignalCheck[TargetSignal = "1", Output = "1", FalseOutput = ""](set)
+erase = SignalCheck[TargetSignal = "1", Output = "0", FalseOutput = ""](clear)
+state = Memory[Value = 0](Merge(store, erase))
+
+{ state, any: Merge(set, clear) }

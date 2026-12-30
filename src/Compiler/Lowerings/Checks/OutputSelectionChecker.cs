@@ -50,6 +50,9 @@ public class OutputSelectionChecker(DiagnosticsContainer diagnostics)
             case BaroWireMerge merge:
                 foreach (var merged in merge.Wires) CheckWire(merged, atFieldName);
                 break;
+            case BaroMemberAccess { Target: BaroWireMerge, MemberName: var output }:
+                diagnostics.Error(output, $"Merged signals have no output {output} to select");
+                break;
             case BaroMemberAccess { Target: var target, MemberName: var output }:
                 if (ComponentOf(target) is { } selected && selected.Outputs.All(o => o.Name != output.Name))
                     diagnostics.Error(

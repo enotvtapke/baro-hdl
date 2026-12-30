@@ -1,0 +1,4 @@
+// compile-flags: --stop-after=PartialEvaluation
+// check-fail
+input a
+{ out: Delay[Delay = Merge(5, _)](a) }

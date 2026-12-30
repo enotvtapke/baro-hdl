@@ -1,0 +1,10 @@
+// compile-flags: --stop-after=MergeAliases
+input set
+input clear
+
+state = {
+    erase = SignalCheck[TargetSignal = "1", Output = "0", FalseOutput = ""](clear, set_output = state)
+    Merge(Memory[Value = 0](Merge(set, erase)), set)
+}
+
+{ state }
