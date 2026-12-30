@@ -60,8 +60,8 @@ public static class BuiltIns
             Component(And, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
             Component(Or, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
             Component(Xor, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component(BuiltIn.Equals, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
-            Component(Greater, BooleanOperatorSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(BuiltIn.Equals, ComparisonSettings(), BinaryComparisonPins(), ["signal_out"]),
+            Component(Greater, ComparisonSettings(), BinaryComparisonPins(), ["signal_out"]),
             Component(Not, [Setting("ContinuousOutput", false)], [Pin("signal_in")], ["signal_out"]),
             Component(
                 SignalCheck,
@@ -204,6 +204,9 @@ public static class BuiltIns
         Setting("FalseOutput", "0"),
         Setting("MaxOutputLength", 200),
     ];
+
+    private static List<BaroParameter> ComparisonSettings() =>
+        [..BooleanOperatorSettings(), Setting("Value1", ""), Setting("Value2", "")];
 
     private static List<BaroParameter> ArithmeticSettings() =>
         [Setting("ClampMin", -999999.0), Setting("ClampMax", 999999.0), Setting("TimeFrame", 0.0)];

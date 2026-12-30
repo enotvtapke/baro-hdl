@@ -1,0 +1,8 @@
+// compile-flags: --emit=netlist
+input water
+input name
+{
+    flooded: Greater[Value2 = 60](water, _),
+    below: Greater[Value1 = 10](_, water),
+    captain: Equals[Value2 = "captain"](name, _)
+}

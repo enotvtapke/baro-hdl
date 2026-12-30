@@ -1,0 +1,17 @@
+input water
+input name
+
+output flooded
+output below
+output captain
+
+Greater#0[TimeFrame="0", Output="1", FalseOutput="0", MaxOutputLength="200", Value1="", Value2="60"]
+Greater#1[TimeFrame="0", Output="1", FalseOutput="0", MaxOutputLength="200", Value1="10", Value2=""]
+Equals#2[TimeFrame="0", Output="1", FalseOutput="0", MaxOutputLength="200", Value1="", Value2="captain"]
+
+water -> Greater#0.signal_in1
+water -> Greater#1.signal_in2
+name -> Equals#2.signal_in1
+Greater#0.signal_out -> flooded
+Greater#1.signal_out -> below
+Equals#2.signal_out -> captain
