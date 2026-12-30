@@ -1,0 +1,5 @@
+Error: Component 'Relay' has 9 outputs, one of them must be selected: 'power_out', 'signal_out1', 'signal_out2', 'signal_out3', 'signal_out4', 'signal_out5', 'state_out', 'load_value_out', 'power_value_out'
+At check-output-selection/FeedbackLoopOutputNotSelected.baro:3:28
+3 | relay = Relay(signal_in1 = relay, set_state = a)
+                               ^^^^^
+

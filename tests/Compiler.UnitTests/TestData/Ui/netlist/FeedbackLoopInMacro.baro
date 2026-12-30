@@ -1,0 +1,10 @@
+// compile-flags: --emit=netlist
+macro latch(set, reset) {
+    q = set || (q && !reset)
+    q
+}
+input s1
+input r1
+input s2
+input r2
+{ a: latch(s1, r1), b: latch(s2, r2) }

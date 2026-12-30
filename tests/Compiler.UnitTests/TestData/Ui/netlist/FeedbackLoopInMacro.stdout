@@ -1,0 +1,27 @@
+input s1
+input r1
+input s2
+input r2
+
+output a
+output b
+
+Not#0
+And#1
+Or#2
+Not#3
+And#4
+Or#5
+
+r1 -> Not#0.signal_in
+Or#2.signal_out -> And#1.signal_in1
+Not#0.signal_out -> And#1.signal_in2
+s1 -> Or#2.signal_in1
+And#1.signal_out -> Or#2.signal_in2
+r2 -> Not#3.signal_in
+Or#5.signal_out -> And#4.signal_in1
+Not#3.signal_out -> And#4.signal_in2
+s2 -> Or#5.signal_in1
+And#4.signal_out -> Or#5.signal_in2
+Or#2.signal_out -> a
+Or#5.signal_out -> b

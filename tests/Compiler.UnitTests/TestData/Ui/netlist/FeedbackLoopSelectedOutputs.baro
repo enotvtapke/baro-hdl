@@ -1,0 +1,8 @@
+// compile-flags: --emit=netlist
+input a
+relay = Relay(signal_in1 = relay.signal_out1, set_state = a)
+passed = {
+    gate = Relay(signal_in1 = passed, signal_in2 = a)
+    gate.signal_out2
+}
+{ state: relay.state_out, passed }

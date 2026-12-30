@@ -1,0 +1,15 @@
+input set
+input reset
+
+output held
+
+Not#0
+And#1
+Or#2
+
+reset -> Not#0.signal_in
+Or#2.signal_out -> And#1.signal_in1
+Not#0.signal_out -> And#1.signal_in2
+set -> Or#2.signal_in1
+And#1.signal_out -> Or#2.signal_in2
+Or#2.signal_out -> held

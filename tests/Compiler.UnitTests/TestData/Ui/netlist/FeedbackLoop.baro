@@ -1,0 +1,4 @@
+// compile-flags: --emit=netlist
+input a
+counter = Adder(counter, a)
+{ counter }

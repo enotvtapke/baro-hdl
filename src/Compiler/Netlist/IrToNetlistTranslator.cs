@@ -18,7 +18,8 @@ public class IrToNetlistTranslator
         var main = module.Main;
         foreach (var input in main.Parameters)
             _inputs.Add(input.Symbol!.Id, new InputPort(input.Name.Name, input.SourceSection));
-        foreach (var statement in main.Body.Statements) Translate(statement);
+        var instances = main.Body.Statements.Select(Translate).ToList();
+        foreach (var (component, call) in instances) ConnectInputs(component, call);
         var outputs = Outputs(main.Body.Expression).Select(output => Expose(output.Name, output.Signal)).ToList();
         return new Netlist(_components, _wires, _inputs.Values.ToList(), outputs);
     }
@@ -35,16 +36,16 @@ public class IrToNetlistTranslator
         return output;
     }
 
-    private void Translate(IBaroStatement statement)
+    private (Component Component, BaroCall Call) Translate(IBaroStatement statement)
     {
         switch (statement)
         {
             case BaroDefineVarStatement { Symbol: { } symbol, Value: BaroCall call }:
-                _variables.Add(symbol.Id, Instantiate(call));
-                break;
+                var component = Instantiate(call);
+                _variables.Add(symbol.Id, component);
+                return (component, call);
             case BaroExprStatement { Expr: BaroCall call }:
-                Instantiate(call);
-                break;
+                return (Instantiate(call), call);
             default:
                 throw new BaroCompilationException($"Cannot translate statement {statement.SourceSection} to netlist");
         }
@@ -52,9 +53,7 @@ public class IrToNetlistTranslator
 
     private Component Instantiate(BaroCall call)
     {
-        if (call.Callee is not BaroReference { Symbol: BuiltInSymbol { Owner: var definition } })
-            throw new BaroCompilationException($"Call to non-builtin {call.Callee} in netlist translator");
-
+        var definition = Definition(call);
         var component = new Component(
             definition.Kind,
             definition.Settings.Zip(call.Settings, (setting, value) =>
@@ -64,11 +63,20 @@ public class IrToNetlistTranslator
             definition.Outputs.Select(output => output.Name).ToList(),
             call.SourceSection
         );
-        foreach (var (parameter, argument) in definition.Parameters.Zip(call.Arguments))
-            Connect(argument.Expression, new Pin(parameter.Name.Name, component));
         _components.Add(component);
         return component;
     }
+
+    private void ConnectInputs(Component component, BaroCall call)
+    {
+        foreach (var (parameter, argument) in Definition(call).Parameters.Zip(call.Arguments))
+            Connect(argument.Expression, new Pin(parameter.Name.Name, component));
+    }
+
+    private static BaroBuiltInDefinition Definition(BaroCall call) =>
+        call.Callee is BaroReference { Symbol: BuiltInSymbol { Owner: var definition } }
+            ? definition
+            : throw new BaroCompilationException($"Call to non-builtin {call.Callee} in netlist translator");
 
     private void Connect(IBaroExpression signal, Endpoint to)
     {

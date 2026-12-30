@@ -1,0 +1,9 @@
+input a
+
+output counter
+
+Adder#0[ClampMin="-999999", ClampMax="999999", TimeFrame="0"]
+
+Adder#0.signal_out -> Adder#0.signal_in1
+a -> Adder#0.signal_in2
+Adder#0.signal_out -> counter

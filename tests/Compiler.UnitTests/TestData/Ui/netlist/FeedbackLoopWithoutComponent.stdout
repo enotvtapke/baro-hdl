@@ -1,0 +1,16 @@
+input a
+
+output fixed
+output echoed
+
+Memory#0[Value="5"]
+Memory#1[Value="5"]
+Adder#2[ClampMin="-999999", ClampMax="999999", TimeFrame="0"]
+Adder#3[ClampMin="-999999", ClampMax="999999", TimeFrame="0"]
+
+Memory#0.signal_out -> Adder#2.signal_in1
+a -> Adder#2.signal_in2
+a -> Adder#3.signal_in1
+a -> Adder#3.signal_in2
+Memory#1.signal_out -> fixed
+a -> echoed
