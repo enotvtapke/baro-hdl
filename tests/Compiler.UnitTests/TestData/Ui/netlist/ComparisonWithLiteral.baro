@@ -1,0 +1,4 @@
+// compile-flags: --emit=netlist
+input water
+input name
+{ flooded: water > 60, dry: water <= 10, captain: name == "captain", unnamed: name == "" }

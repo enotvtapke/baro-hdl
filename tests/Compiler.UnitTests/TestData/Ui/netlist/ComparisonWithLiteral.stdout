@@ -1,0 +1,23 @@
+input water
+input name
+
+output flooded
+output dry
+output captain
+output unnamed
+
+Memory#0[Value=""]
+Greater#1[TimeFrame="0", Output="1", FalseOutput="0", MaxOutputLength="200", Value1="", Value2="60"]
+Greater#2[TimeFrame="0", Output="0", FalseOutput="1", MaxOutputLength="200", Value1="", Value2="10"]
+Equals#3[TimeFrame="0", Output="1", FalseOutput="0", MaxOutputLength="200", Value1="", Value2="captain"]
+Equals#4
+
+water -> Greater#1.signal_in1
+water -> Greater#2.signal_in1
+name -> Equals#3.signal_in1
+name -> Equals#4.signal_in1
+Memory#0.signal_out -> Equals#4.signal_in2
+Greater#1.signal_out -> flooded
+Greater#2.signal_out -> dry
+Equals#3.signal_out -> captain
+Equals#4.signal_out -> unnamed

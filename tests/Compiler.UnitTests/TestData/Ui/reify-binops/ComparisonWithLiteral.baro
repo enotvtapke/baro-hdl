@@ -1,0 +1,9 @@
+// compile-flags: --stop-after=ReifyBinOps
+input a
+input b
+input name
+{
+    gt: a > 60, lt: a < 60, ge: a >= 60, le: a <= 60,
+    flipped: 60 > a, eq: a == 5, ne: a != 5, text: name == "captain", on: a == true,
+    blank: name == "", both: a > b, half: a > 0.5, negative: a > -5
+}

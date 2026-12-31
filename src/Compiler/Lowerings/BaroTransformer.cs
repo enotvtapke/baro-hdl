@@ -2,10 +2,6 @@ using Compiler.Ir;
 
 namespace Compiler.Lowerings;
 
-// Visits of expression nodes return BaroNode rather than their own type, because a pass may
-// legitimately replace one kind of expression with another: name resolution turns a member
-// access into a reference, const folding will turn a binary op into a literal. Statements and
-// declarations keep their narrow return type - nothing rewrites those across kinds.
 public abstract class BaroTransformer : BaroVisitor<BaroNode>
 {
     protected TNode VisitAndCast<TNode>(TNode node) where TNode : IBaroNode

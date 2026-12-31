@@ -1,0 +1,18 @@
+input a
+input b
+input name
+
+tmp1 = Greater[0.0, "1", "0", 200, "", 60](a, _)
+tmp2 = Greater[0.0, "1", "0", 200, 60, ""](_, a)
+tmp3 = Greater[0.0, "0", "1", 200, 60, ""](_, a)
+tmp4 = Greater[0.0, "0", "1", 200, "", 60](a, _)
+tmp5 = Greater[0.0, "1", "0", 200, 60, ""](_, a)
+tmp6 = Equals[0.0, "1", "0", 200, "", 5](a, _)
+tmp7 = Equals[0.0, "0", "1", 200, "", 5](a, _)
+tmp8 = Equals[0.0, "1", "0", 200, "", "captain"](name, _)
+tmp9 = Equals[0.0, "1", "0", 200, "", "1"](a, _)
+tmp10 = Equals(name, "")
+tmp11 = Greater(a, b)
+tmp12 = Greater[0.0, "1", "0", 200, "", 0.5](a, _)
+tmp13 = Greater[0.0, "1", "0", 200, "", -5](a, _)
+{ gt: tmp1, lt: tmp2, ge: tmp3, le: tmp4, flipped: tmp5, eq: tmp6, ne: tmp7, text: tmp8, on: tmp9, blank: tmp10, both: tmp11, half: tmp12, negative: tmp13 }

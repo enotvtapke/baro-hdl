@@ -245,16 +245,16 @@ tmp4 = tmp2 && tmp3
 ```
 
 After the lowerings (`--emit=ir`). There is no component for `>=` or `<=`, so each becomes a `Greater` whose outputs are
-inverted through its settings; the constant is held by a `Memory`:
+inverted through its settings. The constant needs no component either: it becomes the fixed first value of its
+comparison, and that input is left unconnected:
 
 ```
 input temperature
 input limit
 
-literal1 = Memory[1000]()
 tmp1 = Greater(temperature, limit)
-tmp2 = Greater[0.0, "0", "1", 200](literal1, temperature)
-tmp3 = Greater[0.0, "0", "1", 200](temperature, limit)
+tmp2 = Greater[0.0, "0", "1", 200, 1000, ""](_, temperature)
+tmp3 = Greater[0.0, "0", "1", 200, "", ""](temperature, limit)
 tmp4 = And(tmp2, tmp3)
 { overheated: tmp1, normal: tmp4 }
 ```
@@ -268,22 +268,20 @@ input limit
 output overheated
 output normal
 
-Memory#0[Value="1000"]
-Greater#1
-Greater#2[TimeFrame="0", Output="0", FalseOutput="1", MaxOutputLength="200"]
-Greater#3[TimeFrame="0", Output="0", FalseOutput="1", MaxOutputLength="200"]
-And#4
+Greater#0
+Greater#1[TimeFrame="0", Output="0", FalseOutput="1", MaxOutputLength="200", Value1="1000", Value2=""]
+Greater#2[TimeFrame="0", Output="0", FalseOutput="1", MaxOutputLength="200", Value1="", Value2=""]
+And#3
 
-temperature -> Greater#1.signal_in1
-limit -> Greater#1.signal_in2
-Memory#0.signal_out -> Greater#2.signal_in1
-temperature -> Greater#2.signal_in2
-temperature -> Greater#3.signal_in1
-limit -> Greater#3.signal_in2
-Greater#2.signal_out -> And#4.signal_in1
-Greater#3.signal_out -> And#4.signal_in2
-Greater#1.signal_out -> overheated
-And#4.signal_out -> normal
+temperature -> Greater#0.signal_in1
+limit -> Greater#0.signal_in2
+temperature -> Greater#1.signal_in2
+temperature -> Greater#2.signal_in1
+limit -> Greater#2.signal_in2
+Greater#1.signal_out -> And#3.signal_in1
+Greater#2.signal_out -> And#3.signal_in2
+Greater#0.signal_out -> overheated
+And#3.signal_out -> normal
 ```
 
 A diagnostic, for a program `examples/bad.baro` that uses a signal as a setting and compares a signal with a string.

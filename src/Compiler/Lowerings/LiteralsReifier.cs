@@ -25,8 +25,8 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef, SymbolFactory symb
     public override BaroNode VisitBaroStringLiteral(BaroStringLiteral node) => Memory(node);
 
     public override BaroNode VisitBaroBoolLiteral(BaroBoolLiteral node) =>
-        Memory(new BaroStringLiteral(node.Value ? "1" : "0") { SourceSection = node.SourceSection });
-
+        Memory(ToStringLiteral(node));
+    
     private BaroReference Memory(IBaroStaticLiteral value)
     {
         var at = value.SourceSection;
@@ -37,4 +37,8 @@ public class LiteralsReifier(BaroBuiltInDefinition memoryDef, SymbolFactory symb
         _memories.Add(memory);
         return new BaroReference(memory.Name) { SourceSection = at, Symbol = memory.Symbol };
     }
+    
+    internal static BaroStringLiteral ToStringLiteral(BaroBoolLiteral node) => 
+        new(node.Value ? "1" : "0") { SourceSection = node.SourceSection };
+
 }
