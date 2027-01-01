@@ -4,13 +4,16 @@ using Compiler.Source;
 
 namespace Compiler.Target;
 
-public sealed class CircuitBoxLimits(DiagnosticsContainer diagnostics)
+public sealed record CircuitBoxCapacity(int Components, int Wires)
+{
+    public static CircuitBoxCapacity Vanilla { get; } = new(64, 10 * CircuitBoxLimits.WiresPerSlot);
+}
+
+public sealed class CircuitBoxLimits(DiagnosticsContainer diagnostics, CircuitBoxCapacity capacity)
 {
     public const int WiresPerSlot = 32;
 
     private const int Ports = 10;
-    private const int Components = 64;
-    private const int WireSlots = 10;
     private const int WiresPerPin = 5;
     private const int LabelLength = 32;
 
@@ -19,10 +22,10 @@ public sealed class CircuitBoxLimits(DiagnosticsContainer diagnostics)
         var wires = netlist.InternalWires.ToList();
         CheckCount(netlist.Inputs, Ports, input => input.Origin, "inputs", $"has only {Ports} input pins");
         CheckCount(netlist.Outputs, Ports, output => output.Origin, "outputs", $"has only {Ports} output pins");
-        CheckCount(netlist.Components, Components, component => component.Origin, "components",
-            $"holds at most {Components}");
-        CheckCount(wires, WireSlots * WiresPerSlot, wire => wire.From.Owner.Origin, "wires between components",
-            $"holds at most {WireSlots * WiresPerSlot}");
+        CheckCount(netlist.Components, capacity.Components, component => component.Origin, "components",
+            $"holds at most {capacity.Components}");
+        CheckCount(wires, capacity.Wires, wire => wire.From.Owner.Origin, "wires between components",
+            $"holds at most {capacity.Wires}");
         CheckWiresPerPin(wires);
         CheckLabels(netlist.Inputs, "input", input => input.Origin);
         CheckLabels(netlist.Outputs, "output", output => output.Origin);

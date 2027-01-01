@@ -2,5 +2,6 @@
 <contentpackage name="Programmable Circuit Box" modversion="1.0.0" corepackage="false" steamworkshopid="3859754860" gameversion="1.15.40.0">
   <PluginInfo file="%ModDir%/PluginInfo.xml" />
   <Item file="%ModDir%/Items/programmablecircuitbox.xml" />
+  <Item file="%ModDir%/Items/largeprogrammablecircuitbox.xml" />
   <Text file="%ModDir%/Texts/English.xml" />
 </contentpackage>

@@ -15,12 +15,15 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     private static readonly Identifier Fpga = "fpgacircuit".ToIdentifier();
 
+    private readonly ItemContainer? _fpgaContainer;
     private CircuitAssembler? _assembly;
 
     public BaroCompiler(Item item, ContentXElement element) : base(item, element)
     {
         IsActive = true;
-        MoveFpgaContainerBehindCircuitContainers();
+        _fpgaContainer = Item.GetComponents<ItemContainer>()
+            .FirstOrDefault(container => container.CanBeContained(ItemPrefab.Prefabs[Fpga]));
+        if (_fpgaContainer is not null) MoveBehindCircuitContainers(_fpgaContainer);
         InitProjSpecific();
     }
 
@@ -38,7 +41,10 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     public CircuitBox Box => Item.GetComponent<CircuitBox>();
 
-    public int InstalledFpgas => FpgaContainer.Inventory.AllItems.Count(fpga => fpga.Prefab.Identifier == Fpga);
+    public bool NeedsFpgas => _fpgaContainer is not null;
+
+    public int InstalledFpgas =>
+        _fpgaContainer?.Inventory.AllItems.Count(fpga => fpga.Prefab.Identifier == Fpga) ?? 0;
 
     public int RequiredFpgas => Box.Components.Count(IsCompiled);
 
@@ -49,7 +55,8 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
     private List<ushort> HandPlacedComponents =>
         Box.Components.Where(component => !IsCompiled(component)).Select(component => component.ID).ToList();
 
-    private ItemContainer FpgaContainer => Item.GetComponent<ItemContainer>();
+    private CircuitBoxCapacity Capacity =>
+        new(Box.ComponentContainer!.Capacity, Box.WireContainer!.Capacity * Box.WireContainer.MaxStackSize);
 
     public static BaroCompiler? Find(ushort itemId) => (Entity.FindEntityByID(itemId) as Item)?.GetComponent<BaroCompiler>();
 
@@ -57,8 +64,8 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
 
     public override void Update(float deltaTime, Camera cam)
     {
-        FpgaContainer.Locked = CompilationLocked;
-        IsStarved = !CompilationLocked && InstalledFpgas < RequiredFpgas;
+        if (_fpgaContainer is not null) _fpgaContainer.Locked = CompilationLocked;
+        IsStarved = NeedsFpgas && !CompilationLocked && InstalledFpgas < RequiredFpgas;
     }
 
     public void Submit(string source, Character? user)
@@ -66,7 +73,7 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         if (IsAssembling || CompilationLocked) return;
 
         Source = source;
-        var options = new CompilationOptions { SourceRoots = ModPackages.SourceRoots };
+        var options = new CompilationOptions { SourceRoots = ModPackages.SourceRoots, BoxCapacity = Capacity };
         Output = Build(Compilation.OfText(source, options), user);
         PublishState();
     }
@@ -77,7 +84,7 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         if (result is not CircuitResult { Circuit: var circuit }) return diagnostics;
 
         var required = circuit.Netlist.Components.Count;
-        if (required > InstalledFpgas)
+        if (NeedsFpgas && required > InstalledFpgas)
             return $"Error: Circuit needs {required} FPGA circuits, but the box holds {InstalledFpgas}";
 
         Rebuild(circuit, user);
@@ -94,8 +101,8 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         _assembly.Assemble(onAssembled: () => PublishCircuit());
     }
 
-    private void MoveFpgaContainerBehindCircuitContainers() =>
-        Box.containers.Where(container => container != FpgaContainer).Append(FpgaContainer).ToArray()
+    private void MoveBehindCircuitContainers(ItemContainer fpgaContainer) =>
+        Box.containers.Where(container => container != fpgaContainer).Append(fpgaContainer).ToArray()
             .CopyTo(Box.containers, 0);
 
     partial void InitProjSpecific();

@@ -2,6 +2,7 @@ using Compiler.Diagnostics;
 using Compiler.Lowerings.NameResolution;
 using Compiler.Pipeline;
 using Compiler.Source;
+using Compiler.Target;
 
 namespace Compiler.UnitTests;
 
@@ -103,6 +104,21 @@ public class CompilationTest
 
         Assert.IsType<FailResult>(result);
         Assert.Contains(result.Diagnostics.Errors, error => error.Message.Contains("input pins"));
+    }
+
+    [Fact]
+    public void BoxCapacity_DecidesHowManyComponentsFit()
+    {
+        var chain = string.Concat(Enumerable.Range(1, 65).Select(index => $"m{index} = Memory(m{index - 1})\n"));
+        var program = $"input m0\n{chain}{{ out: m65 }}\n";
+
+        var vanilla = Compilation.OfText(program);
+        var large = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(65, 64) });
+        var shortOfWires = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(65, 63) });
+
+        Assert.Contains(vanilla.Diagnostics.Errors, error => error.Message.Contains("holds at most 64"));
+        Assert.Equal(65, Assert.IsType<CircuitResult>(large).Circuit.Netlist.Components.Count);
+        Assert.Contains(shortOfWires.Diagnostics.Errors, error => error.Message.Contains("holds at most 63"));
     }
 
     [Fact]

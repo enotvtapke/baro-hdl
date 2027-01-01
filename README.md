@@ -337,6 +337,10 @@ last until the next compilation. FPGA circuits stay in the slot and are not cons
 slot holds one FPGA per component, and a compiled circuit stops passing signals while the slot holds fewer than it
 needs.
 
+The mod also adds the Large Programmable Circuit Box, for circuits that do not fit into 64 components. It holds up to
+1024 components and 5120 wires between them, has no FPGA slot and compiles without FPGA circuits. It cannot be
+fabricated; it is placed in the submarine editor.
+
 A box has two locks, both set in the submarine editor. Every box is locked by default, as a vanilla circuit box can
 be: its circuit can only be viewed, and compiling is the way to change it. A compilation-locked box cannot be compiled
 either, and its circuit runs without FPGA circuits.

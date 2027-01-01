@@ -12,7 +12,7 @@ public sealed partial class Plugin
 
     partial void RegisterDebugCommands()
     {
-        Register("pcb_spawn", "pcb_spawn: spawn a Programmable Circuit Box next to the submarine", _ => Spawn());
+        Register("pcb_spawn", "pcb_spawn [large]: spawn a Programmable Circuit Box next to the submarine", Spawn);
         Register("pcb_fpgas", "pcb_fpgas <count>: set the number of FPGA circuits in the box", OnBox(SetFpgas));
         Register("pcb_compile", "pcb_compile <file>: compile a Baro program into the box", OnBox(Compile));
         Register("pcb_signal", "pcb_signal <pin>=<value>...: send signals into pins of the box", OnBox(SendSignals));
@@ -33,11 +33,14 @@ public sealed partial class Plugin
             else GameConsole.ThrowError("There is no Programmable Circuit Box; spawn one with pcb_spawn");
         };
 
-    private static void Spawn() =>
+    private static void Spawn(string[] args)
+    {
+        var prefab = ItemPrefab.Prefabs[args is ["large"] ? "largeprogrammablecircuitbox" : "programmablecircuitbox"];
         Entity.Spawner.AddItemToSpawnQueue(
-            ItemPrefab.Prefabs["programmablecircuitbox"], Submarine.MainSub.WorldPosition,
-            onSpawned: item => GameConsole.NewMessage($"Spawned Programmable Circuit Box {item.ID}")
+            prefab, Submarine.MainSub.WorldPosition,
+            onSpawned: item => GameConsole.NewMessage($"Spawned {prefab.Identifier} {item.ID}")
         );
+    }
 
     private static void SetFpgas(BaroCompiler box, string[] args)
     {

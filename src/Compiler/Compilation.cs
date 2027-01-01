@@ -19,6 +19,7 @@ public sealed record CompilationOptions
 {
     public IReadOnlyList<AbsolutePath> SourceRoots { get; init; } = [];
     public CompilerLimits Limits { get; init; } = new();
+    public CircuitBoxCapacity BoxCapacity { get; init; } = CircuitBoxCapacity.Vanilla;
     public CompilationGoal Goal { get; init; } = CompilationGoal.Circuit;
     public Stage? StopAfter { get; init; }
     public Action<Diagnostic>? OnDiagnostic { get; init; }
@@ -66,7 +67,7 @@ public static class Compilation
         var netlist = new IrToNetlistTranslator().Translate(program.EntryModule);
         if (options.Goal == CompilationGoal.Netlist) return new NetlistResult(netlist, diagnostics);
 
-        return Circuit.Place(netlist, diagnostics) is { } circuit
+        return Circuit.Place(netlist, diagnostics, options.BoxCapacity) is { } circuit
             ? new CircuitResult(circuit, diagnostics)
             : new FailResult(diagnostics);
     }

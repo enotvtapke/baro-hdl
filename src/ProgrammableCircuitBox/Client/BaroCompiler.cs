@@ -26,7 +26,7 @@ public sealed partial class BaroCompiler
 
     public override void UpdateHUDComponentSpecific(Character character, float deltaTime, Camera cam)
     {
-        _window?.ShowRequiredFpgas(RequiredFpgas, IsStarved);
+        if (NeedsFpgas) _window?.ShowRequiredFpgas(RequiredFpgas, IsStarved);
         _window?.ShowLocked(CompilationLocked);
     }
 
@@ -57,7 +57,7 @@ public sealed partial class BaroCompiler
     protected override void CreateGUI()
     {
         _window = new CompilerWindow(GuiFrame, Compile, showCircuit: () => ShowCompiler(false));
-        FpgaContainer.Inventory.RectTransform = _window.FpgaSlots;
+        if (_fpgaContainer is not null) _fpgaContainer.Inventory.RectTransform = _window.FpgaSlots;
         AddCompilerButtonToCircuitWindow(_window.CircuitButtonPlacement);
         ShowState();
     }
@@ -86,7 +86,9 @@ public sealed partial class BaroCompiler
     private void ShowCompiler(bool open)
     {
         _compilerOpen = open;
-        FpgaContainer.CanBeSelected = open;
-        FpgaContainer.DrawInventory = open;
+        if (_fpgaContainer is null) return;
+
+        _fpgaContainer.CanBeSelected = open;
+        _fpgaContainer.DrawInventory = open;
     }
 }
