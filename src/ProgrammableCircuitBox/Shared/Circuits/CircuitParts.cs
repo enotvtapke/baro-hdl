@@ -6,6 +6,7 @@ namespace ProgrammableCircuitBox.Circuits;
 public enum CircuitEventKind : byte
 {
     Reset,
+    OutputPorts,
     Parts
 }
 

@@ -19,8 +19,7 @@ public readonly record struct PortNode(Vector2 Position, ImmutableArray<PinLabel
     }
 }
 
-[NetworkSerialize]
-public readonly record struct PortLayout(PortNode Inputs, PortNode Outputs) : INetSerializableStruct
+public readonly record struct PortLayout(PortNode Inputs, PortNode Outputs)
 {
     public void ApplyTo(CircuitBox box)
     {
@@ -28,6 +27,6 @@ public readonly record struct PortLayout(PortNode Inputs, PortNode Outputs) : IN
         Outputs.ApplyTo(Node(box, NodeType.Output));
     }
 
-    private static CircuitBoxInputOutputNode Node(CircuitBox box, NodeType type) =>
+    public static CircuitBoxInputOutputNode Node(CircuitBox box, NodeType type) =>
         box.InputOutputNodes.First(node => node.NodeType == type);
 }

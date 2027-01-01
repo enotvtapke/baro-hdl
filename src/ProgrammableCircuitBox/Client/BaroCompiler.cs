@@ -2,6 +2,7 @@ using Barotrauma;
 using Barotrauma.Networking;
 using ProgrammableCircuitBox.Circuits;
 using ProgrammableCircuitBox.Networking;
+using NodeType = Barotrauma.CircuitBoxInputOutputNode.Type;
 
 namespace ProgrammableCircuitBox;
 
@@ -43,7 +44,10 @@ public sealed partial class BaroCompiler
         {
             case CircuitEventKind.Reset:
                 CircuitWiper.Wipe(Box);
-                INetSerializableStruct.Read<PortLayout>(msg).ApplyTo(Box);
+                INetSerializableStruct.Read<PortNode>(msg).ApplyTo(PortLayout.Node(Box, NodeType.Input));
+                break;
+            case CircuitEventKind.OutputPorts:
+                INetSerializableStruct.Read<PortNode>(msg).ApplyTo(PortLayout.Node(Box, NodeType.Output));
                 break;
             case CircuitEventKind.Parts:
                 Add(INetSerializableStruct.Read<CircuitParts>(msg));

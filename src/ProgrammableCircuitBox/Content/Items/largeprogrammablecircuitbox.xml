@@ -33,8 +33,20 @@
       <output name="signal_out8" displayname="connection.signaloutx~[num]=8" />
       <input name="signal_in0" displayname="connection.signalinx~[num]=0" displayorderoverride="-1" />
       <input name="signal_in9" displayname="connection.signalinx~[num]=9" />
+      <input name="signal_in10" displayname="connection.signalinx~[num]=10" />
+      <input name="signal_in11" displayname="connection.signalinx~[num]=11" />
+      <input name="signal_in12" displayname="connection.signalinx~[num]=12" />
+      <input name="signal_in13" displayname="connection.signalinx~[num]=13" />
+      <input name="signal_in14" displayname="connection.signalinx~[num]=14" />
+      <input name="signal_in15" displayname="connection.signalinx~[num]=15" />
       <output name="signal_out0" displayname="connection.signaloutx~[num]=0" displayorderoverride="-1" />
       <output name="signal_out9" displayname="connection.signaloutx~[num]=9" />
+      <output name="signal_out10" displayname="connection.signaloutx~[num]=10" />
+      <output name="signal_out11" displayname="connection.signaloutx~[num]=11" />
+      <output name="signal_out12" displayname="connection.signaloutx~[num]=12" />
+      <output name="signal_out13" displayname="connection.signaloutx~[num]=13" />
+      <output name="signal_out14" displayname="connection.signaloutx~[num]=14" />
+      <output name="signal_out15" displayname="connection.signaloutx~[num]=15" />
     </ConnectionPanel>
     <ItemContainer capacity="1024" maxstacksize="1" canbeselected="false" allowdraganddrop="false" drawinventory="false" QuickUseMovesItemsInside="false">
       <Containable items="circuitboxcomponent" />

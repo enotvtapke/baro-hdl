@@ -22,7 +22,11 @@ public sealed partial class BaroCompiler
 
     partial void PublishState() => GameNetwork.Broadcast(CompilerMessage.State, State);
 
-    partial void PublishReset(PortLayout ports) => Publish(CircuitEventKind.Reset, ports);
+    partial void PublishReset(PortLayout ports)
+    {
+        Publish(CircuitEventKind.Reset, ports.Inputs);
+        Publish(CircuitEventKind.OutputPorts, ports.Outputs);
+    }
 
     partial void PublishCircuit()
     {

@@ -4,24 +4,25 @@ using Compiler.Source;
 
 namespace Compiler.Target;
 
-public sealed record CircuitBoxCapacity(int Components, int Wires)
+public sealed record CircuitBoxCapacity(int Components, int Wires, int Inputs, int Outputs)
 {
-    public static CircuitBoxCapacity Vanilla { get; } = new(64, 10 * CircuitBoxLimits.WiresPerSlot);
+    public static CircuitBoxCapacity Vanilla { get; } = new(64, 10 * CircuitBoxLimits.WiresPerSlot, 10, 10);
 }
 
 public sealed class CircuitBoxLimits(DiagnosticsContainer diagnostics, CircuitBoxCapacity capacity)
 {
     public const int WiresPerSlot = 32;
 
-    private const int Ports = 10;
     private const int WiresPerPin = 5;
     private const int LabelLength = 32;
 
     public void Check(Netlist.Netlist netlist)
     {
         var wires = netlist.InternalWires.ToList();
-        CheckCount(netlist.Inputs, Ports, input => input.Origin, "inputs", $"has only {Ports} input pins");
-        CheckCount(netlist.Outputs, Ports, output => output.Origin, "outputs", $"has only {Ports} output pins");
+        CheckCount(netlist.Inputs, capacity.Inputs, input => input.Origin, "inputs",
+            $"has only {capacity.Inputs} input pins");
+        CheckCount(netlist.Outputs, capacity.Outputs, output => output.Origin, "outputs",
+            $"has only {capacity.Outputs} output pins");
         CheckCount(netlist.Components, capacity.Components, component => component.Origin, "components",
             $"holds at most {capacity.Components}");
         CheckCount(wires, capacity.Wires, wire => wire.From.Owner.Origin, "wires between components",

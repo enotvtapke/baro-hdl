@@ -113,12 +113,28 @@ public class CompilationTest
         var program = $"input m0\n{chain}{{ out: m65 }}\n";
 
         var vanilla = Compilation.OfText(program);
-        var large = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(65, 64) });
-        var shortOfWires = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(65, 63) });
+        var large = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(65, 64, 10, 10) });
+        var shortOfWires = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(65, 63, 10, 10) });
 
         Assert.Contains(vanilla.Diagnostics.Errors, error => error.Message.Contains("holds at most 64"));
         Assert.Equal(65, Assert.IsType<CircuitResult>(large).Circuit.Netlist.Components.Count);
         Assert.Contains(shortOfWires.Diagnostics.Errors, error => error.Message.Contains("holds at most 63"));
+    }
+
+    [Fact]
+    public void BoxCapacity_DecidesHowManyPinsThereAre()
+    {
+        var inputs = string.Concat(Enumerable.Range(0, 16).Select(index => $"input i{index}\n"));
+        var outputs = string.Join(", ", Enumerable.Range(0, 16).Select(index => $"o{index}: i{index}"));
+        var program = $"{inputs}{{ {outputs} }}\n";
+
+        var vanilla = Compilation.OfText(program);
+        var large = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(64, 320, 16, 16) });
+        var oneShort = Compilation.OfText(program, new CompilationOptions { BoxCapacity = new CircuitBoxCapacity(64, 320, 16, 15) });
+
+        Assert.Contains(vanilla.Diagnostics.Errors, error => error.Message.Contains("has only 10 input pins"));
+        Assert.Equal(16, Assert.IsType<CircuitResult>(large).Circuit.Netlist.Outputs.Count);
+        Assert.Contains(oneShort.Diagnostics.Errors, error => error.Message.Contains("has only 15 output pins"));
     }
 
     [Fact]

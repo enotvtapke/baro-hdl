@@ -56,7 +56,10 @@ public sealed partial class BaroCompiler : ItemComponent, IServerSerializable
         Box.Components.Where(component => !IsCompiled(component)).Select(component => component.ID).ToList();
 
     private CircuitBoxCapacity Capacity =>
-        new(Box.ComponentContainer!.Capacity, Box.WireContainer!.Capacity * Box.WireContainer.MaxStackSize);
+        new(
+            Box.ComponentContainer!.Capacity, Box.WireContainer!.Capacity * Box.WireContainer.MaxStackSize,
+            Box.Inputs.Length, Box.Outputs.Length
+        );
 
     public static BaroCompiler? Find(ushort itemId) => (Entity.FindEntityByID(itemId) as Item)?.GetComponent<BaroCompiler>();
 
